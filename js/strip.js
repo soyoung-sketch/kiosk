@@ -387,7 +387,7 @@
     if (!o.samples && c.bgImg) { const src = c.bgImg; c.bgImg = ''; addBg(src).then(() => o.save && o.save()); }
     const bgb = $('[data-a=b]', el);
     if (o.samples) bgb.remove(); else bgb.onclick = async () => { const src = await o.pick(); if (src) addBg(src); };
-    $('[data-a=i]', el).onclick = async () => { const src = await o.pick(); if (src) add({ type: 'img', src, x: 50, y: 50, w: 22 }); };
+    $('[data-a=i]', el).onclick = async () => { const src = await o.pick({ cut: true }); if (!src) return; add(KX.editor.isCut(src) ? { type: 'img', src, x: 50, y: 50, w: 26, frame: 'orig', rad: 0, bw: 0, sh: false, ds: 'soft' } : { type: 'img', src, x: 50, y: 50, w: 22 }); };
     $('[data-a=s]', el).onclick = () => el.classList.toggle('stk-on');
 
     const NAME = (L) => (L.type === 'text' ? '글자 · ' + (L.text || '').slice(0, 14) : L.type === 'img' ? (L.bgl ? '바탕 사진' : '사진') : '스티커 · ' + (L.e || (STK[L.k] || {}).l));
@@ -447,7 +447,7 @@
       } else {
         if (L.type === 'img') {
           const b = h('<div class="ef full"><div class="ef-l"><span>사진</span></div><div class="ef-c sb-ib"><button type="button" class="kb soft sm" data-a="ch">' + KX.ic('image') + '다른 사진</button><button type="button" class="kb soft sm" data-a="cut">' + KX.ic('spark') + '누끼 따기</button><button type="button" class="kb soft sm" data-a="ai">' + KX.ic('edit') + 'AI 이미지 편집</button></div></div>');
-          $('[data-a=ch]', b).onclick = async () => { const src = await o.pick(); if (src) { L.src = src; o.refresh(); paint(); } };
+          $('[data-a=ch]', b).onclick = async () => { const src = await o.pick({ cut: true }); if (src) { L.src = src; if (KX.editor.isCut(src)) Object.assign(L, { frame: 'orig', rad: 0, bw: 0, sh: false, ds: L.ds || 'soft' }); o.refresh(); paint(); } };
           // 누끼: 배경을 지워 메뉴만 남겨요 (처음엔 모델을 받느라 조금 걸려요)
           $('[data-a=cut]', b).onclick = async (e) => {
             const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; const t0 = btn.innerHTML; btn.innerHTML = '배경 지우는 중…';
@@ -569,7 +569,7 @@
         refresh: () => draw(),
         redraw: () => draw(),
         reopen: () => { draw(); paintBg(); if (panel) panel.paint(); },
-        pick: async () => { const r = await KX.editor.pickSource(false); return r && r[0] ? KX.banner.resolve(r[0]) : null; },
+        pick: async (po) => { const r = await KX.editor.pickSource(false, po); return r && r[0] ? KX.banner.resolve(r[0]) : null; },
         ai: (x) => KX.editor.aiStudio(x),
         cut: (x) => KX.editor.makeCut(x),
         samples: S.SLIDES, fromSample: (i) => S.fromSlide(i, ar), sar: ar

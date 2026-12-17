@@ -866,3 +866,8 @@ body.dw-resizing-v, body.dw-resizing-v * { cursor: ns-resize !important; user-se
 .fq-c .fq-k i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--line-2); color: var(--gray); }
 .fq-ed .fld small { font-weight: 500; color: var(--gray); margin-left: 6px; }
 @media (max-width: 760px) { .fq-top { grid-template-columns: 1fr; } .fq-mr { flex-wrap: wrap; } .fq-mr span { flex-basis: 100%; white-space: normal; } }
+
+/* 사진 고르기 — 배경 없는 메뉴 사진(누끼)은 잘리지 않게 통째로 */
+.psrc h4 small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--line); font-size: .8em; font-weight: 700; color: var(--gray); vertical-align: middle; }
+.psrc-g.psrc-cut button { background-color: var(--card, #fff); background-size: 82% auto; background-repeat: no-repeat; background-position: center; box-shadow: inset 0 0 0 1px var(--line); }
+.psrc-g.psrc-cut button.on { box-shadow: inset 0 0 0 5px var(--ac); }

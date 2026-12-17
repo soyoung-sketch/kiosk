@@ -433,7 +433,7 @@
     refresh: () => { menuSave(); KX.editor.saved(); stripRedraw(); },
     redraw: () => stripRedraw(),
     reopen: () => { if (sbOpen) openMwInsp(sbOpen); },
-    pick: async () => { const r = await KX.editor.pickSource(false); return r && r[0] ? KX.banner.resolve(r[0]) : null; },
+    pick: async (po) => { const r = await KX.editor.pickSource(false, po); return r && r[0] ? KX.banner.resolve(r[0]) : null; },
     ai: (src) => KX.editor.aiStudio(src),
     cut: (src) => KX.editor.makeCut(src)
   };

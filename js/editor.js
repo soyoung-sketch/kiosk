@@ -898,11 +898,14 @@
   };
 
   /* 사진 고르기 창 (메뉴 사진 · 내 배너 · 올리기 · 무료 사진 찾기) → Promise<[{src}|{bannerId}]> */
-  E.pickSource = function (multi) {
+  E.pickSource = function (multi, opt) {
+    opt = opt || {};
     return new Promise((res) => {
       const chosen = [];
       const menuPh = Array.from(new Set(KX.state.menu.items.map((i) => i.img).filter((s) => s && s.indexOf('emoji:') !== 0)));
-      const el = h('<div class="psrc"><div class="psrc-acts"><button class="kb soft" data-a="up">' + KX.ic('image') + '사진 올리기</button><button class="kb soft" data-a="find">' + KX.ic('search') + '무료 사진 찾기</button></div><h4>내 배너</h4><div class="psrc-g" data-g="bn"></div><h4>메뉴 사진</h4><div class="psrc-g" data-g="m"></div></div>');
+      // 누끼 딴 사진(투명 바탕)이 있는 메뉴 사진 → assets/menu/<폴더>-cut/<이름>.webp
+      const cutPh = opt.cut ? Array.from(new Set(menuPh.map(E.cutOf).filter(Boolean))) : [];
+      const el = h('<div class="psrc"><div class="psrc-acts"><button class="kb soft" data-a="up">' + KX.ic('image') + '사진 올리기</button><button class="kb soft" data-a="find">' + KX.ic('search') + '무료 사진 찾기</button></div>' + (cutPh.length ? '<h4>배경 없는 메뉴 사진 <small>누끼</small></h4><div class="psrc-g psrc-cut" data-g="c"></div>' : '') + '<h4>내 배너</h4><div class="psrc-g" data-g="bn"></div><h4>메뉴 사진</h4><div class="psrc-g" data-g="m"></div></div>');
       const cell = (src, val) => { const b = h('<button type="button"><i class="ck">' + KX.ic('check', 3) + '</i></button>'); b.style.backgroundImage = 'url("' + src + '")'; b.onclick = () => { if (!multi) return s.close([val]); const i = chosen.indexOf(val); if (i > -1) { chosen.splice(i, 1); b.classList.remove('on'); } else { chosen.push(val); b.classList.add('on'); } paintFoot(); }; return b; };
       const bnG = $('[data-g=bn]', el);
       if (!KX.state.banners.length) bnG.innerHTML = '<p class="muted">아직 만든 배너가 없어요. 관리자 화면의 배너 메뉴에서 만들 수 있어요.</p>';
@@ -911,6 +914,7 @@
         if (b.kind === 'deco' && KX.strip) { c.style.backgroundImage = b.src ? 'url("' + b.src + '")' : ''; if (!b.src && b.bg) c.style.background = KX.colOf(b.bg) || b.bg; c.insertAdjacentHTML('afterbegin', KX.strip.decoHtml(b.deco)); c.classList.add('bn-deco'); }
         bnG.appendChild(c);
       });
+      cutPh.forEach((s2) => $('[data-g=c]', el).appendChild(cell(s2, { src: s2 })));
       menuPh.forEach((s2) => $('[data-g=m]', el).appendChild(cell(s2, { src: s2 })));
       const s = ui.sheet({ title: multi ? '사진 · 배너 추가' : '사진 고르기', sub: multi ? '여러 장 고를 수 있어요' : '', mode: 'center', cls: 'psrc-sheet', body: el, foot: multi ? '<button class="kb ghost" data-a="no">취소</button><button class="kb pri" data-a="ok">추가</button>' : '', onClose: (v) => res(v || []) });
       const paintFoot = () => { const b = s.foot && $('[data-a=ok]', s.foot); if (b) b.textContent = chosen.length ? chosen.length + '장 추가' : '추가'; };
@@ -919,6 +923,15 @@
       $('[data-a=find]', el).onclick = async () => { const r = await E.searchPhoto(''); if (r) s.close([{ src: r.src }]); };
     });
   };
+  /* 메뉴 사진 주소 → 누끼 딴 사진 주소 (없으면 '') — 지금은 카페 메뉴 사진만 누끼본이 있어요 */
+  const CUT_DIRS = { cafe: 1 };
+  E.cutOf = function (src) {
+    const m = /^(assets\/menu\/)([a-z0-9-]+)\/([^/?#]+)\.(jpg|jpeg|png|webp)$/i.exec(src || '');
+    if (!m) return '';
+    if (/-cut$/.test(m[2])) return src;
+    return CUT_DIRS[m[2]] ? m[1] + m[2] + '-cut/' + m[3] + '.webp' : '';
+  };
+  E.isCut = (src) => /assets\/menu\/[a-z0-9-]+-cut\//i.test(src || '');
   /* 무료 사진 찾기 — 글자로 찾아서 골라 쓰기
      [API] 지금은 Openverse(키 없이 쓰는 무료 사진 모음 · 상업적 이용 가능한 것만)
            KX_CONFIG.photoSearch(q) 를 넣으면 그 함수로 찾아요 (예: Pexels · Unsplash 키를 쓰는 서버)
