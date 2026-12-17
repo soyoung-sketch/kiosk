@@ -211,10 +211,22 @@
     xSteam: { x: 1, l: '피어오르는 김', svg: steamSvg }
   });
   const R = (L, r) => Object.assign(L, { _r: r });
-  // 이벤트 견본: 참고 배너 그림을 바탕 사진 칸으로 깔고, 제목은 고칠 수 있는 글자로 얹어요
-  const evArt = (k, b) => ({ type: 'img', src: 'assets/tpl/ev_' + k + '_' + b + '.webp', x: 50, y: 50, w: 100, r: 0, o: 100, frame: 'orig', rad: 0, bw: 0, sh: false, bgl: true, _r: 'art' });
+  // 이벤트 견본: 단색 바탕 위에 그림(누끼)을 하나씩 올리고, 제목은 고칠 수 있는 글자로 얹어요
+  // EVL[견본][높이] = [이름, x, y, 폭] — 그림 파일은 assets/tpl/ev_견본_높이_이름.webp
+  const EVL = {"happy":{"120":[["raysL",21.1,32.9,5.7],["raysR",78.4,49.6,8.5],["alarm",30.1,54.2,9.8],["ribbon",54.2,50.8,41.3],["ice",7.7,51.7,9.5],["latte",89.9,51.7,12.9]],"350":[["raysL",23.8,25.1,8.8],["raysR",70.9,19.1,10.9],["alarm",49.3,21.4,27.4],["ribbon",53.2,60.1,68.7],["ice",11.8,62,22.4],["latte",89.2,70.7,21.6]],"600":[["raysL",27.9,23.4,9],["raysR",75.2,21.4,10.2],["alarm",52.4,22.8,29.2],["ribbon",56.9,51.6,68.3],["ice",15.5,65.8,26.5],["latte",86.3,77.3,26.5]]},"oneplus":{"120":[["wave",50,50,100],["raysY",22.8,45,6.1],["raysW1",77.5,60,7],["cups",10.6,50,13.3],["cup2",90,50,14.3]],"350":[["wave",50,50,100],["raysY",5.3,18.7,7.5],["raysW1",70.6,20.4,4.5],["raysW2",95.5,66.9,4.4],["cups",83.7,48.7,30.6]],"600":[["wave",50,50.6,100],["raysY",10.2,14.3,10.7],["raysW1",62.3,28.1,7.3],["raysW2",94.6,71.8,6.4],["cups",77.3,54.8,43.1]]},"winter":{"120":[["ground",50,83.3,100],["trees",9.4,56.3,11.3],["flake1",12.4,18.3,4],["flake2",92.9,18.8,4.3],["swoosh",48.6,72.1,32.5],["rays",70,22.1,5.2],["drinks",79.8,50.8,18.7],["snowman",19.2,49.6,10.5]],"350":[["ground",50,87.4,100],["trees",7.5,64,15],["flake1",9.3,17.1,8.6],["flake2",95.7,12.9,5.1],["swoosh",37.3,69.9,37],["rays",63.4,19.3,7.9],["drinks",75.5,51.7,37.8],["snowman",92.3,69.3,15.5]],"600":[["ground",50,82.1,100],["trees",12.2,63.8,24.4],["flake1",8.8,10.8,8.3],["flake2",92.3,15.8,7.2],["swoosh",34.1,45.9,39.4],["rays",59.8,12.1,9.4],["drinks",64.1,54.3,57.3],["snowman",87.3,73.8,21.7]]},"bday":{"120":[["confetti",39.2,44.6,76],["hat",41.3,16.3,5.5],["heart",83.3,17.1,3.1],["cake",12.3,54.2,14.8],["gifts",87.3,52.5,14.5]],"350":[["confetti",57.4,13.7,30.6],["hat",34.4,19.1,9.6],["heart",86.5,23.1,6],["cake",11.7,54.7,23.4],["gifts",89.8,63.6,20.4]],"600":[["confetti",50.2,43.1,86.9],["hat",33.8,11.2,11.9],["heart",89.3,14.8,8.9],["cake",17.4,66.3,34.9],["gifts",77.5,72.6,42]]},"stamp":{"120":[["bands",45.9,50,91.8],["raysL",23.4,21.7,4.5],["raysR",73.5,24.6,4.6],["swoosh",48.7,90.8,36.3],["stamp",17.9,50.8,13.3],["card",78.5,65,13.8],["cup",86.9,47.9,9.4]],"350":[["bands",50,50,100],["raysL",20.5,23.1,8.5],["raysR",80.8,18.3,7.5],["swoosh",38.2,78.1,38.4],["stamp",10.8,47.4,18.7],["card",75.7,75.4,29.1],["cup",91.4,56.6,17.2]],"600":[["bands",50,48.3,100],["raysL",19.3,12.3,9.9],["raysR",88,11.2,10.9],["swoosh",43.9,49.7,43.8],["stamp",18.4,73.2,27.1],["card",51.8,74.7,41.3],["cup",81.5,69.1,25.7]]},"coupon":{"120":[["wave",46,84.2,92],["rays",20.3,25.4,4.2],["coupon",60,50,63.6],["hand",78.2,75.8,7],["cups",16.2,51.3,15.6]],"350":[["wave",48.9,84,97.8],["rays",20.1,19.1,7.3],["coupon",60.9,48.1,73.9],["hand",73.6,81.6,10.3],["cups",13.2,56.7,26.4]],"600":[["wave",50,82.9,100],["rays",20.4,17.4,11.9],["coupon",60.4,41.8,74.1],["hand",72.8,65.5,13],["cups",17.9,58.4,33.4]]}};
+  const evPics = (k, b) => {
+    // 높이마다 그림 이름이 조금 달라요 → 모든 이름을 다 넣고, 그 높이에 없는 그림은 숨겨 둬요
+    const order = []; ['600', '350', '120'].forEach((h) => EVL[k][h].forEach((l, i) => { if (order.indexOf(l[0]) < 0) order.splice(Math.min(i, order.length), 0, l[0]); }));
+    return order.map((r) => {
+      const own = EVL[k][b].find((l) => l[0] === r), l = own || EVL[k]['600'].find((q) => q[0] === r) || EVL[k]['350'].find((q) => q[0] === r) || EVL[k]['120'].find((q) => q[0] === r);
+      const hb = own ? b : ['600', '350', '120'].find((h) => EVL[k][h].some((q) => q[0] === r));
+      const L = { type: 'img', src: 'assets/tpl/ev_' + k + '_' + hb + '_' + r + '.webp', x: l[1], y: l[2], w: l[3], r: 0, o: 100, frame: 'orig', rad: 0, bw: 0, sh: false, _r: r };
+      if (!own) { L.hid = true; L._th = true; }
+      return L;
+    });
+  };
   const ev = (n, k, bg, txt) => {
-    const gen = (b) => { const L = [evArt(k, b)].concat(txt(b)); L.bg = bg; return L; };
+    const gen = (b) => { const L = evPics(k, b).concat(txt(b)); L.bg = bg; return L; };
     return { n, gen, bands: [120, 350, 600], c: { h: 350, bg, layers: gen(350) } };
   };
   S.SAMPLES = [
@@ -227,33 +239,33 @@
     cream('티 & 논커피', '티 & 논커피', '부드럽고 향긋한 인기 음료', 'btnMenu', 'cbRec', ['matcha_latte_ice', 'chocolate_latte_ice', 'chamomile_hot'], { a: '#DCE5CC', b: '#EAEBD6' }),
     cream('콜드브루 추천', '콜드브루 추천', '깊고 깔끔한 풍미를 시원하게', 'btnOrder', 'cbPrem', ['cold_brew_ice', 'cold_brew_latte_ice', 'einspanner_ice']),
 
-    ev('1+1 이벤트', 'oneplus', '#E3141B', (b) => b <= 120 ? [
-      R(T('1+1', 46, 52, 92, '#FFE600', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', r: -3 }), 't1'), R(T('이벤트', 47.5, 54, 66, '#FFFFFF', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', r: -3 }), 't2')
+    ev('1+1 이벤트', 'oneplus', '#FCF3E6', (b) => b <= 120 ? [
+      R(T('1+1', 46, 52, 92, '#FFE600', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -3 }), 't1'), R(T('이벤트', 47.5, 54, 66, '#FFFFFF', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -3 }), 't2')
     ] : b <= 350 ? [
-      R(T('1+1', 35.5, 50, 60, '#FFE600', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', r: -4 }), 't1'), R(T('이벤트', 37.5, 46, 38, '#FFFFFF', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', r: -4 }), 't2')
+      R(T('1+1', 35.5, 50, 60, '#FFE600', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't1'), R(T('이벤트', 37.5, 46, 38, '#FFFFFF', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't2')
     ] : [
-      R(T('1+1', 28, 34, 44, '#FFE600', { al: 'c', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', r: -4 }), 't1'), R(T('이벤트', 31.5, 69, 30, '#FFFFFF', { al: 'c', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', r: -4 }), 't2')
+      R(T('1+1', 28, 34, 44, '#FFE600', { al: 'c', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't1'), R(T('이벤트', 31.5, 69, 30, '#FFFFFF', { al: 'c', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't2')
     ]),
-    ev('겨울 시즌', 'winter', '#1B3A93', (b) => {
+    ev('겨울 시즌', 'winter', '#1A3A94', (b) => {
       const W = (x, y, s) => [R(T('겨울', x, y, s, '#FFFFFF', { al: 'r', font: 'jua', fw: 900 }), 't1'), R(T('시즌', x + 0.4, y, s, '#FFE600', { al: 'l', font: 'jua', fw: 900 }), 't2')];
       const F = R(Object.assign(K('xSnow' + b, 50, 50, 100), { lock: true }), 'snow');
       return b <= 120 ? [F, ...W(50.5, 44, 80), R(Object.assign(K('xSteam', 87, 12, 2.6), { lock: true }), 'st1'), R(Object.assign(K('xSteam', 80.5, 30, 2.4), { lock: true }), 'st2')]
         : b <= 350 ? [F, ...W(38.7, 45, 48), R(Object.assign(K('xSteam', 80, 9, 5.5), { lock: true }), 'st1'), R(Object.assign(K('xSteam', 71.5, 24, 5), { lock: true }), 'st2')]
           : [F, ...W(35, 29, 30), R(Object.assign(K('xSteam', 73.5, 19, 8), { lock: true }), 'st1'), R(Object.assign(K('xSteam', 61, 32, 7), { lock: true }), 'st2')];
     }),
-    ev('생일 축하', 'bday', '#FFD21E', (b) => {
-      const W = (x, y, s) => [R(T('생일', x, y, s, '#0B1E5B', { al: 'r', font: 'jua', fw: 900 }), 't1'), R(T('축하', x + 0.4, y, s, '#F0287A', { al: 'l', font: 'jua', fw: 900 }), 't2')];
+    ev('생일 축하', 'bday', '#FFDB0A', (b) => {
+      const W = (x, y, s) => [R(T('생일', x, y, s, '#0B1E5B', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#FFFFFF', lw: 26 }), 't1'), R(T('축하', x + 0.4, y, s, '#F0287A', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#FFFFFF', lw: 26 }), 't2')];
       return b <= 120 ? W(51, 54, 66) : b <= 350 ? W(52, 57, 52) : W(51.5, 36, 33);
     }),
-    ev('스탬프 적립', 'stamp', '#FFC81E', (b) => {
-      const W = (x, y, s, r) => [R(T('스탬프', x, y, s, '#4A2312', { al: 'r', font: 'jua', fw: 900, r }), 't1'), R(T('적립', x + 0.4, y, s, '#D7141B', { al: 'l', font: 'jua', fw: 900, r }), 't2')];
+    ev('스탬프 적립', 'stamp', '#FFC61A', (b) => {
+      const W = (x, y, s, r) => [R(T('스탬프', x, y, s, '#4A2312', { al: 'r', font: 'jua', fw: 900, r, fx: 'pop', lc: '#FFFFFF', lw: 26 }), 't1'), R(T('적립', x + 0.4, y, s, '#D7141B', { al: 'l', font: 'jua', fw: 900, r, fx: 'pop', lc: '#FFFFFF', lw: 26 }), 't2')];
       return b <= 120 ? W(53, 47, 70, -2) : b <= 350 ? W(53.6, 46, 46, -3) : W(56.4, 31, 30, -3);
     }),
-    ev('할인 쿠폰', 'coupon', '#D9141B', (b) => {
+    ev('할인 쿠폰', 'coupon', '#D7121B', (b) => {
       const W = (x, y, s) => [R(T('할인', x, y, s, '#D7141B', { al: 'r', font: 'bhs', fw: 400 }), 't1'), R(T('쿠폰', x + 0.3, y, s, '#1A1A1A', { al: 'l', font: 'bhs', fw: 400 }), 't2')];
       return b <= 120 ? W(54.4, 48, 80) : b <= 350 ? W(53.2, 47, 40) : W(52.6, 41, 26);
     }),
-    ev('해피아워', 'happy', '#D3141C', (b) => {
+    ev('해피아워', 'happy', '#D9141E', (b) => {
       const W = (x, y, s, r) => [R(T('해피', x, y, s, '#D3121B', { al: 'r', font: 'bhs', fw: 400, r }), 't1'), R(T('아워', x + 0.4, y, s, '#4A1A0E', { al: 'l', font: 'bhs', fw: 400, r }), 't2')];
       return b <= 120 ? W(54.6, 52, 76, -4) : b <= 350 ? W(51, 60, 46, -5) : W(55.5, 51, 31, -5);
     }),
@@ -304,6 +316,10 @@
       const by = {}; tmp.layers.forEach((L) => { by[L._r] = L; });
       c.layers.forEach((L) => {
         const N = L._r && by[L._r]; if (!N) return;
+        if (L.type === 'img' && !L.bgl && (L.src || '').indexOf('assets/tpl/ev_') === 0 && N.src) {
+          L.src = N.src;
+          if (N._th && !L.hid) { L.hid = true; L._th = true; } else if (!N._th && L._th) { L.hid = false; delete L._th; }
+        }
         if (L.bgl) { // 바탕 그림: 높이에 맞는 그림으로 바꾸고 꽉 채워요
           if ((L.src || '').indexOf('assets/tpl/') === 0 && N.src) { L.src = N.src; L.x = 50; L.y = 50; L.r = 0; L.w = Math.round(Math.max(100, (100 * hNew) / bH) * 10) / 10; }
           return;
@@ -330,9 +346,29 @@
     if (L.type !== 'text') st += 'width:' + L.w + '%;';
     return st;
   }
-  function tstyle(L) {
-    const fx = L.fx === 'shadow' ? 'text-shadow:0 .06em .18em rgba(0,0,0,.45);' : L.fx === 'pop' ? '-webkit-text-stroke:.16em ' + (col(L.lc) || '#fff') + ';paint-order:stroke fill;filter:drop-shadow(0 .07em 0 rgba(0,0,0,.28));letter-spacing:-.04em;' : L.fx === 'line' ? '-webkit-text-stroke:.06em ' + (col(L.lc) || '#fff') + ';paint-order:stroke fill;' : '';
-    return 'font-size:' + L.s + 'cqh;color:' + col(L.col, '#111') + ';font-weight:' + (L.fw || 800) + ';font-family:' + (FONTS[L.font || ''] || 'inherit') + ';' + fx;
+  const hasOl = (L) => L.type === 'text' && (L.fx === 'pop' || L.fx === 'line');
+  function tstyle(L, part) {
+    let fx = L.fx === 'shadow' ? 'text-shadow:0 .06em .18em rgba(0,0,0,.45);' : L.fx === 'pop' ? '-webkit-text-stroke:' + ((L.lw || 16) / 100) + 'em ' + (col(L.lc) || '#fff') + ';paint-order:stroke fill;filter:drop-shadow(0 .07em 0 rgba(0,0,0,.28));letter-spacing:-.04em;' : L.fx === 'line' ? '-webkit-text-stroke:' + ((L.lw || 6) / 100) + 'em ' + (col(L.lc) || '#fff') + ';paint-order:stroke fill;' : '';
+    if (part === 'fill' && hasOl(L)) fx = L.fx === 'pop' ? 'letter-spacing:-.04em;' : '';
+    return 'font-size:' + L.s + 'cqh;color:' + col(L.col, '#111') + ';font-weight:' + (L.fw || 800) + ';font-family:' + (FONTS[L.font || ''] || 'inherit') + ';' + fx + (part === 'ol' ? 'color:transparent;' : '');
+  }
+  // 테두리 글자: 테두리를 글자들 뒤에 먼저 깔아요 → 옆 글자의 테두리가 글자를 덮지 않아요
+  const olHtml = (L) => '<div class="sb-l sbt-text sb-ol" data-ol="' + L.id + '" aria-hidden="true" style="' + lstyle(L) + 'pointer-events:none;"><span class="sb-t" style="' + tstyle(L, 'ol') + '">' + esc(L.text || '') + '</span></div>';
+  function layersHtml(Ls) {
+    let out = '';
+    for (let i = 0; i < Ls.length;) {
+      if (!hasOl(Ls[i])) { out += layerHtml(Ls[i]); i++; continue; }
+      let j = i; while (j < Ls.length && hasOl(Ls[j])) j++;
+      const run = Ls.slice(i, j).filter((L) => !L.hid);
+      out += run.map(olHtml).join('') + run.map(layerHtml).join(''); i = j;
+    }
+    return out;
+  }
+  // 움직이는 중에도 글자 · 테두리 판을 같이 옮겨요
+  function tSync(n, L) {
+    const t = $('.sb-t', n); if (t) t.setAttribute('style', tstyle(L, 'fill'));
+    const ol = n.parentNode && n.parentNode.querySelector('[data-ol="' + L.id + '"]');
+    if (ol) { ol.setAttribute('style', lstyle(L) + 'pointer-events:none;'); const q = $('.sb-t', ol); if (q) q.setAttribute('style', tstyle(L, 'ol')); }
   }
   // 그림자 진하기 (0~100) — 예전 '은은하게 · 진하게' 값도 읽어요
   const dsV = (L) => L.dsv != null ? Number(L.dsv) : ({ soft: 40, deep: 75 }[L.ds] || 0);
@@ -368,7 +404,7 @@
   function layerHtml(L) {
     if (L.hid) return ''; // 숨김
     let inner = '';
-    if (L.type === 'text') inner = '<span class="sb-t" style="' + tstyle(L) + '">' + esc(L.text || '') + '</span>';
+    if (L.type === 'text') inner = '<span class="sb-t" style="' + tstyle(L, 'fill') + '">' + esc(L.text || '') + '</span>';
     else if (L.type === 'img') inner = gsHtml(L) + '<img src="' + esc(L.src || '') + '" alt="" draggable="false" style="' + imgStyle(L) + '">';
     else inner = stkSvg(L);
     // go: 버튼 링크 ('item:메뉴id' · 'cat:카테고리id') — 손님 화면에서 누르면 이동해요
@@ -391,7 +427,7 @@
     }
     // 바탕: 사진 > 색(그라데이션도 돼요)
     const bg = 'background:' + (c.bgImg ? 'url(&quot;' + esc(c.bgImg) + '&quot;) center / cover no-repeat, ' : '') + col(c.bg, '#FFE7D1') + ';';
-    return '<div class="mw-sb ' + (cls || '') + '"' + dw + ' style="' + base + bg + '">' + bgLayersHtml(c) + '<div class="sb-c">' + (c.layers || []).map(layerHtml).join('') + '</div></div>';
+    return '<div class="mw-sb ' + (cls || '') + '"' + dw + ' style="' + base + bg + '">' + bgLayersHtml(c) + '<div class="sb-c">' + layersHtml(c.layers || []) + '</div></div>';
   };
 
   /* ── 편집: 끌어서 옮기기 · 크기 · 각도 ─────────────────
@@ -403,7 +439,7 @@
     if (!box || c.mode === 'img') return;
     box.classList.add('sb-ed');
     const lay = $('.sb-c', box);
-    box.querySelectorAll('.sb-l').forEach((n) => {
+    box.querySelectorAll('.sb-l:not(.sb-ol)').forEach((n) => {
       n.insertAdjacentHTML('beforeend', '<i class="sb-h sb-rs" title="크기"></i><i class="sb-h sb-rt" title="각도"></i><i class="sb-h sb-x" title="빼기">' + KX.ic('x') + '</i>');
       n.classList.toggle('sel', n.dataset.id === o.sel());
     });
@@ -445,7 +481,7 @@
         const a = Math.min(x0, ev.clientX), b = Math.min(y0, ev.clientY), a2 = Math.max(x0, ev.clientX), b2 = Math.max(y0, ev.clientY);
         Object.assign(mq.style, { left: ((a - r.left) / r.width) * 100 + '%', top: ((b - r.top) / r.height) * 100 + '%', width: ((a2 - a) / r.width) * 100 + '%', height: ((b2 - b) / r.height) * 100 + '%' });
         ids = [];
-        lay.querySelectorAll('.sb-l:not(.bgl):not(.lk)').forEach((n) => {
+        lay.querySelectorAll('.sb-l:not(.bgl):not(.lk):not(.sb-ol)').forEach((n) => {
           const q = n.getBoundingClientRect(), cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
           const inn = cx >= a && cx <= a2 && cy >= b && cy <= b2;
           n.classList.toggle('gsel', inn); if (inn) ids.push(n.dataset.id);
@@ -491,7 +527,7 @@
           else if (mode === 'rs') { px *= k; py *= k; if (L.type === 'text') L.s = Math.round(clamp(L0.s * k, 3, 150) * 10) / 10; else L.w = R1(clamp(L0.w * k, 1, 150)); }
           else { const nx = px * cs - py * sn, ny = px * sn + py * cs; px = nx; py = ny; L.r = Math.round(((((L0.r || 0) + da + 180) % 360) + 360) % 360 - 180); }
           L.x = R1(clamp(((cx + px - r.left) / r.width) * 100, -30, 130)); L.y = R1(clamp(((cy + py - r.top) / r.height) * 100, -40, 140));
-          if (n) { n.setAttribute('style', lstyle(L)); const t = $('.sb-t', n); if (t) t.setAttribute('style', tstyle(L)); }
+          if (n) { n.setAttribute('style', lstyle(L)); tSync(n, L); }
           if (o.live) o.live(L);
         });
         // 테두리 상자도 같이 따라와요
@@ -570,7 +606,7 @@
         }
         n.setAttribute('style', lstyle(L));
         if (L.bgl) { const tw = box.querySelector('.sb-bgc [data-bid="' + L.id + '"]'); if (tw) tw.setAttribute('style', lstyle(L)); }
-        const t = $('.sb-t', n); if (t) t.setAttribute('style', tstyle(L));
+        tSync(n, L);
         if (o.live) o.live(L);
       };
       const up = () => {
@@ -749,6 +785,7 @@
         F.push({ k: 'font', type: 'seg', l: '글꼴', opts: [{ v: '', l: '기본' }, { v: 'round', l: '둥근' }, { v: 'serif', l: '명조' }, { v: 'hand', l: '손글씨' }, { v: 'jua', l: '동글' }, { v: 'bhs', l: '굵은 제목' }] });
         F.push({ k: 'fw', type: 'seg', l: '굵기', opts: [{ v: 500, l: '보통' }, { v: 700, l: '굵게' }, { v: 900, l: '아주 굵게' }] });
         F.push({ k: 'fx', type: 'seg', l: '꾸밈', opts: [{ v: 'none', l: '없음' }, { v: 'shadow', l: '그림자' }, { v: 'line', l: '외곽선' }, { v: 'pop', l: '굵은 테두리' }] });
+        if (L.fx === 'line' || L.fx === 'pop') { if (!L.lw) L.lw = L.fx === 'pop' ? 16 : 6; F.push({ k: 'lw', type: 'range', l: '테두리 굵기', min: 2, max: 50, step: 1, unit: '' }); }
         F.push({ k: 'al', type: 'seg', l: '맞춤', opts: [{ v: 'l', l: '왼쪽' }, { v: 'c', l: '가운데' }, { v: 'r', l: '오른쪽' }] });
         if (!L.al) L.al = 'c';
         F.push({ k: 's', type: 'range', l: '글자 크기', min: 5, max: 150, step: 1, unit: '%' });
@@ -834,7 +871,7 @@
   // 슬라이드 위에 얹는 꾸미기 (사진 위에 겹쳐요)
   S.decoHtml = function (d) {
     if (!d || !(d.layers || []).length) return '';
-    return '<div class="rs-deco"><div class="sb-c">' + d.layers.map(layerHtml).join('') + '</div></div>';
+    return '<div class="rs-deco"><div class="sb-c">' + layersHtml(d.layers) + '</div></div>';
   };
   const PK = (n, x, y, w, o) => Object.assign({ type: 'img', src: P(n), x, y, w, r: 0, o: 100, frame: 'orig', rad: 0, bw: 0, sh: false, ds: 'soft' }, o || {});
   const CI = (n, x, y, w, o) => IM(P(n), x, y, w, Object.assign({ bw: 8 }, o || {}));
