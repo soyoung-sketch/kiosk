@@ -194,6 +194,42 @@
   // 색이 큰 이벤트 띠: 메뉴 사진 뒤에 크림색 둥근 판
   // r: 배너 폭 대비 반지름(%) — 1000×300 띠에서 동그랗게 보이도록 세로는 3.3배
   const plate = (x, y, r, k) => 'radial-gradient(' + r * (k || 1) + '% ' + (r * 3.3).toFixed(1) + '% at ' + x + '% ' + y + '%, ' + CREAM + ' 0 96%, transparent 100%)';
+
+  /* 이벤트 띠 배너 그림 — 참고 배너(해피아워 · 1+1 · 겨울 · 생일 · 스탬프 · 할인쿠폰)를 보고 그렸어요 */
+  const EVS = (vb, body) => '<svg viewBox="' + vb + '" overflow="visible">' + body + '</svg>';
+  const rays = (c, flip) => EVS('0 0 100 100', '<g' + (flip ? ' transform="matrix(-1 0 0 1 100 0)"' : '') + ' stroke="' + c + '" stroke-width="10" stroke-linecap="round"><path d="M30 64 22 22"/><path d="M46 66 70 30"/><path d="M54 80 92 68"/></g>');
+  const swo = (c) => EVS('0 0 220 34', '<path d="M6 24C70 8 150 6 214 12" fill="none" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/><path d="M40 31C100 21 160 19 200 21" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round" opacity=".7"/>');
+  const STARP = (cx, cy, r1, r2, n) => { const p = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 : r1; p.push((cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1)); } return p.join(' '); };
+  const gift = (box, lid, rib) => EVS('0 0 160 160', '<ellipse cx="80" cy="150" rx="66" ry="8" fill="#000" opacity=".12"/><rect x="20" y="64" width="120" height="86" rx="6" fill="' + box + '"/><rect x="12" y="46" width="136" height="26" rx="6" fill="' + lid + '"/><rect x="68" y="46" width="24" height="104" fill="' + rib + '"/><path d="M80 46C60 14 28 18 40 40c6 10 26 8 40 6zM80 46c20-32 52-28 40-6-6 10-26 8-40 6z" fill="' + rib + '"/><circle cx="80" cy="44" r="9" fill="' + rib + '"/><rect x="20" y="72" width="120" height="8" fill="#000" opacity=".08"/>');
+  Object.assign(STK, {
+    xRayY: { x: 1, l: '노랑 반짝 선', svg: rays('#FFD21E') }, xRayYL: { x: 1, l: '노랑 반짝 선 (왼쪽)', svg: rays('#FFD21E', 1) },
+    xRayR: { x: 1, l: '빨강 반짝 선', svg: rays('#E0352B') }, xRayRL: { x: 1, l: '빨강 반짝 선 (왼쪽)', svg: rays('#E0352B', 1) },
+    xRayW: { x: 1, l: '흰 반짝 선', svg: rays('#FFFFFF') }, xRayWL: { x: 1, l: '흰 반짝 선 (왼쪽)', svg: rays('#FFFFFF', 1) },
+    xSwooshR: { x: 1, l: '빨강 밑줄', svg: swo('#D7262E') }, xSwooshY: { x: 1, l: '노랑 밑줄', svg: swo('#FFD21E') },
+    // 해피아워: 기울어진 노랑 띠 · 자명종
+    xRibbon: { x: 1, l: '노랑 띠', svg: EVS('0 0 700 260', '<path d="M46 74 690 12 664 206 12 252Z" fill="#B8121A" opacity=".35" transform="translate(8 10)"/><path d="M46 74 690 12 664 206 12 252Z" fill="#FFD21E"/><path d="M70 236 330 214M380 44 650 22" stroke="#FFF6B8" stroke-width="7" stroke-linecap="round"/>') },
+    xRibbonT: { x: 1, l: '노랑 띠 (얇은)', svg: EVS('0 0 700 170', '<path d="M34 30 690 8 668 150 10 166Z" fill="#B8121A" opacity=".35" transform="translate(6 6)"/><path d="M34 30 690 8 668 150 10 166Z" fill="#FFD21E"/>') },
+    xAlarm2: { x: 1, l: '자명종', svg: EVS('0 0 200 196', '<path d="M30 58a36 36 0 0 1 50-38z" fill="#FFF3E3" stroke="#D81E28" stroke-width="9" stroke-linejoin="round"/><path d="M170 58a36 36 0 0 0-50-38z" fill="#FFF3E3" stroke="#D81E28" stroke-width="9" stroke-linejoin="round"/><path d="M58 172 44 190M142 172l14 18" stroke="#FFF3E3" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="110" r="76" fill="#FFF3E3" stroke="#D81E28" stroke-width="14"/><g stroke="#D81E28" stroke-width="6" stroke-linecap="round"><path d="M100 48v12M100 160v12M38 110h12M150 110h12M69 57l5 9M131 57l-5 9M69 163l5-9M131 163l-5-9"/></g><path d="M100 110V66M100 110l26 22" stroke="#D81E28" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="110" r="8" fill="#D81E28"/>') },
+    // 할인쿠폰: 쿠폰 종이 (보통 · 얇은) · 누르는 손
+    xCoupon: { x: 1, l: '할인 쿠폰', svg: EVS('0 0 720 300', '<g transform="translate(6 10)" opacity=".18"><path d="M32 14H514V108A42 42 0 0 0 514 192V286H32A20 20 0 0 1 12 266V192A42 42 0 0 0 12 108V34A20 20 0 0 1 32 14Z"/></g><path d="M32 14H514V108A42 42 0 0 0 514 192V286H32A20 20 0 0 1 12 266V192A42 42 0 0 0 12 108V34A20 20 0 0 1 32 14Z" fill="#FFFFFF"/><path d="M526 14H688A20 20 0 0 1 708 34V266A20 20 0 0 1 688 286H526V192A42 42 0 0 0 526 108Z" fill="#FFD21E"/><path d="M520 22V100M520 200V280" stroke="#E0352B" stroke-width="6" stroke-dasharray="14 10"/><polygon points="' + STARP(617, 150, 66, 56, 14) + '" fill="#D9141B"/><circle cx="617" cy="150" r="48" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><text x="617" y="152" text-anchor="middle" dominant-baseline="middle" font-size="74" font-weight="900" fill="#fff">%</text>') },
+    xCouponT: { x: 1, l: '할인 쿠폰 (얇은)', svg: EVS('0 0 640 110', '<path d="M14 4H470V36A19 19 0 0 0 470 74V106H14A10 10 0 0 1 4 96V74A19 19 0 0 0 4 36V14A10 10 0 0 1 14 4Z" fill="#FFFFFF"/><path d="M480 4H626A10 10 0 0 1 636 14V96A10 10 0 0 1 626 106H480V74A19 19 0 0 0 480 36Z" fill="#FFD21E"/><path d="M475 8V32M475 78V102" stroke="#E0352B" stroke-width="4" stroke-dasharray="7 5"/><polygon points="' + STARP(558, 55, 38, 32, 12) + '" fill="#D9141B"/><text x="558" y="57" text-anchor="middle" dominant-baseline="middle" font-size="40" font-weight="900" fill="#fff">%</text>') },
+    xHand: { x: 1, l: '누르는 손', svg: EVS('0 0 110 120', '<g stroke="#111" stroke-width="5" stroke-linecap="round"><path d="M14 22 4 14M30 12 28 2M8 40H0"/></g><path d="M40 24a8 8 0 0 1 16 0v34l3-2a7 7 0 0 1 12 3v2a7 7 0 0 1 12 3v2a7 7 0 0 1 12 4v24c0 15-10 26-26 26H58c-10 0-17-5-23-13L20 86a7 7 0 0 1 11-9l9 8Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/><path d="M59 58v16M71 62v13M83 67v10" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>') },
+    // 스탬프: 빨간 도장 · 적립 카드
+    xStamp2: { x: 1, l: '빨간 도장', svg: EVS('0 0 200 220', '<ellipse cx="100" cy="196" rx="78" ry="14" fill="#000" opacity=".14"/><circle cx="100" cy="46" r="38" fill="#C8232C"/><ellipse cx="88" cy="32" rx="14" ry="9" fill="#fff" opacity=".28"/><path d="M80 80H120L128 122H72Z" fill="#B01E26"/><rect x="54" y="116" width="92" height="24" rx="11" fill="#C8232C"/><ellipse cx="100" cy="164" rx="82" ry="42" fill="#A61A22"/><ellipse cx="100" cy="160" rx="72" ry="34" fill="#FFF6EC"/><ellipse cx="100" cy="160" rx="60" ry="26" fill="none" stroke="#C8232C" stroke-width="5"/><path d="M80 150h34v10a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14z" fill="#C8232C"/><path d="M114 153a7 7 0 0 1 0 12" fill="none" stroke="#C8232C" stroke-width="4"/><path d="M76 178h46" stroke="#C8232C" stroke-width="4" stroke-linecap="round"/><path d="M90 142c-3-4 3-6 0-10M100 142c-3-4 3-6 0-10" stroke="#C8232C" stroke-width="3" fill="none" stroke-linecap="round"/>') },
+    xCard2: { x: 1, l: '적립 카드', svg: (() => { let c = ''; for (let i = 0; i < 8; i++) { const cx = 56 + (i % 4) * 62, cy = 56 + Math.floor(i / 4) * 64; c += i < 3 ? '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#FFF" stroke="#D7262E" stroke-width="4" stroke-dasharray="6 4"/><path d="M' + (cx - 11) + ' ' + (cy - 3) + 'h18v5a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z" fill="#D7262E"/><path d="M' + (cx + 7) + ' ' + (cy - 1) + 'a4 4 0 0 1 0 7" fill="none" stroke="#D7262E" stroke-width="2.5"/>' : '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="none" stroke="#9AA0A8" stroke-width="3" stroke-dasharray="6 5"/>'; } return EVS('0 0 300 176', '<rect x="10" y="14" width="284" height="160" rx="20" fill="#000" opacity=".14"/><rect x="4" y="6" width="284" height="160" rx="20" fill="#FFF8EE" stroke="#4A2616" stroke-width="6"/>' + c.replace(/cy="(\d+)"/g, (m, v) => 'cy="' + (+v + 6) + '"').replace(/ (\d+(?:\.\d+)?)h18/g, (m, v) => ' ' + (+v + 6) + 'h18').replace(/ (\d+(?:\.\d+)?)a4 4/g, (m, v) => ' ' + (+v + 6) + 'a4 4')); })() },
+    // 생일: 고깔모자 · 케이크 · 선물 상자 · 색종이 · 하트
+    xHat: { x: 1, l: '고깔모자', svg: EVS('0 0 100 116', '<path d="M50 12 86 100Q50 112 14 100Z" fill="#FFFFFF"/><path d="M41 34 59 30 64 42 37 48ZM31 58 69 52 75 66 25 74ZM21 82 79 76 84 92 16 98Z" fill="#F0287A"/><path d="M14 100Q50 112 86 100" fill="none" stroke="#F0287A" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="10" r="10" fill="#F0287A"/><circle cx="46" cy="7" r="3" fill="#fff" opacity=".6"/>') },
+    xCake: { x: 1, l: '생일 케이크', svg: EVS('0 0 240 220', '<ellipse cx="120" cy="200" rx="112" ry="18" fill="#E9E9EE"/><ellipse cx="120" cy="196" rx="104" ry="13" fill="#FFFFFF"/><path d="M30 110h180v70c0 9-40 16-90 16s-90-7-90-16Z" fill="#F7D9A8"/><path d="M30 128h180v18H30z" fill="#FFF8F0"/>' + [44, 72, 100, 128, 156, 184].map((x) => '<path d="M' + x + ' 196c0-18 6-26 13-26s13 8 13 26z" fill="#E0303A"/><path d="M' + (x + 13) + ' 176v14" stroke="#FFF" stroke-width="2" opacity=".7"/>').join('') + '<path d="M26 110c0-16 42-26 94-26s94 10 94 26c0 10-8 10-12 18-6-10-14-10-18 0-6-10-14-10-20 0-6-10-14-10-20 0-6-10-14-10-20 0-6-10-14-10-20 0-6-10-14-10-20 0-6-10-14-10-20 0-6-10-14-10-20 0-4-8-18-8-18-18z" fill="#FFFFFF"/>' + [[70, 96, '#7FC8FF'], [96, 92, '#FFB020'], [150, 94, '#FF6FA8'], [176, 98, '#9B7BFF'], [122, 90, '#4FD18B']].map((p) => '<rect x="' + p[0] + '" y="' + p[1] + '" width="7" height="3" rx="1.5" fill="' + p[2] + '"/>').join('') + [[90, '#7FC8FF'], [120, '#FF6FA8'], [150, '#FFC531']].map((p) => '<rect x="' + (p[0] - 6) + '" y="36" width="12" height="52" rx="4" fill="#FFFFFF"/><path d="M' + (p[0] - 6) + ' 46l12-6M' + (p[0] - 6) + ' 60l12-6M' + (p[0] - 6) + ' 74l12-6" stroke="' + p[1] + '" stroke-width="5"/><path d="M' + p[0] + ' 8c8 10 8 18 0 24-8-6-8-14 0-24z" fill="#FFB020"/><path d="M' + p[0] + ' 16c4 6 4 10 0 14-4-4-4-8 0-14z" fill="#FFF3B0"/>').join('')) },
+    xGiftP: { x: 1, l: '분홍 선물 상자', svg: gift('#FFF1F4', '#FFFFFF', '#F0287A') },
+    xGiftB: { x: 1, l: '파랑 선물 상자', svg: gift('#62AEF5', '#7DBCF7', '#FFFFFF') },
+    xConf: { x: 1, l: '색종이', svg: EVS('0 0 200 120', [[20, 20, '#F0287A', 30], [70, 10, '#3B82F6', -20], [120, 30, '#FFFFFF', 45], [170, 14, '#7C3AED', 10], [40, 80, '#3B82F6', 60], [100, 96, '#F0287A', -35], [150, 76, '#FFFFFF', 20], [186, 100, '#22C55E', -50]].map((p) => '<rect x="' + (p[0] - 9) + '" y="' + (p[1] - 4) + '" width="18" height="8" rx="2" fill="' + p[2] + '" transform="rotate(' + p[3] + ' ' + p[0] + ' ' + p[1] + ')"/>').join('')) },
+    xHeartO: { x: 1, l: '하트 선', svg: EVS('0 0 100 92', '<path d="M50 84S8 58 8 30C8 16 19 8 30 8c9 0 16 5 20 13 4-8 11-13 20-13 11 0 22 8 22 22 0 28-42 54-42 54Z" fill="none" stroke="#F0287A" stroke-width="8" stroke-linejoin="round"/>') },
+    // 겨울: 눈 덮인 나무 · 눈송이
+    xTree: { x: 1, l: '눈 덮인 나무', svg: EVS('0 0 100 140', '<rect x="44" y="118" width="12" height="20" fill="#6B4A2E"/><path d="M50 4 84 50H66L92 86H72L98 122H2L28 86H8L34 50H16Z" fill="#2F7D4E"/><path d="M50 4 70 31c-6 4-12-2-20 3-8-5-14 1-20-3ZM34 50h32l8 11c-8 4-14-3-24 2-10-5-16 2-24-2ZM28 86h44l8 11c-10 4-18-3-30 2-12-5-20 2-30-2Z" fill="#FFFFFF"/>') },
+    xFlake: { x: 1, l: '눈송이', svg: EVS('0 0 100 100', '<g stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none">' + [0, 60, 120].map((a) => '<g transform="rotate(' + a + ' 50 50)"><path d="M50 6V94M50 20 40 10M50 20 60 10M50 80 40 90M50 80 60 90"/></g>').join('') + '</g>') }
+  });
+  const R = (L, r) => Object.assign(L, { _r: r });
+  const ev = (n, gen) => { const L0 = gen(350); return { n, gen, bands: [120, 350, 600], c: { h: 350, bg: L0.bg, layers: L0 } }; };
   S.SAMPLES = [
     cream('시그니처 커피', '시그니처 커피', '매일 가장 많이 찾는 베스트 커피', 'btnOrder', 'cbBest', ['americano_ice', 'cafe_latte_ice', 'einspanner_ice']),
     cream('시원한 에이드', '시원한 에이드', '톡 쏘는 상큼함으로 기분 전환', 'btnOrder', 'cbFresh', ['lemon_ade', 'grapefruit_ade', 'green_grape_ade']),
@@ -203,49 +239,119 @@
     cream('모닝 세트', '모닝 세트', '커피와 브레드로 가볍고 맛있게', 'btnSet', 'cbSet', ['americano_hot', 'croissant', 'ham_cheese_sandwich'], { tw: 27 }),
     cream('티 & 논커피', '티 & 논커피', '부드럽고 향긋한 인기 음료', 'btnMenu', 'cbRec', ['matcha_latte_ice', 'chocolate_latte_ice', 'chamomile_hot'], { a: '#DCE5CC', b: '#EAEBD6' }),
     cream('콜드브루 추천', '콜드브루 추천', '깊고 깔끔한 풍미를 시원하게', 'btnOrder', 'cbPrem', ['cold_brew_ice', 'cold_brew_latte_ice', 'einspanner_ice']),
-    { n: '1+1 이벤트', c: { h: 300, bg: plate(81, 54, 15, 1.35) + ', linear-gradient(100deg, #E3262B 0%, #F0433A 100%)', layers: [
-      K('dash3Y', 6, 18, 6, -20),
-      POP('1+1', 9, 52, 52, '#FFE23A', '#B8121A', { al: 'l', r: -4 }),
-      POP('이벤트', 37, 52, 34, '#FFFFFF', '#B8121A', { al: 'l', r: -4 }),
-      PS('americano_ice', 75, 56, 20), PS('cafe_latte_ice', 87, 50, 20),
-      K('spark', 66, 22, 5)
-    ] } },
-    { n: '겨울 시즌', c: { h: 300, bg: plate(78, 54, 13, 1.25) + ', radial-gradient(60% 40% at 30% 112%, #FFFFFF 0 70%, transparent 72%), linear-gradient(180deg, #1D3F9E 0%, #2C59C8 100%)', layers: [
-      EM('❄️', 6, 22, 6, -10), EM('❄️', 58, 16, 4.5, 15), EM('❄️', 95, 16, 4, 0),
-      POP('겨울', 44, 48, 38, '#FFFFFF', '#14306F', { al: 'r', r: -3 }),
-      POP('시즌', 45, 46, 38, '#FFE23A', '#14306F', { al: 'l', r: -3 }),
-      K('swooshW', 33, 74, 34, -3),
-      PS('cafe_mocha_hot', 72, 54, 18), PS('yuzu_tea_hot', 84, 54, 18),
-      K('snowman', 95, 70, 7, 6)
-    ] } },
-    { n: '생일 축하', c: { h: 300, bg: plate(14, 54, 13) + ', linear-gradient(120deg, #FFD53A 0%, #FFE680 100%)', layers: [
-      PS('strawberry_shortcake', 14, 56, 18),
-      POP('생일', 50, 50, 38, '#1E2A78', '#FFFFFF', { al: 'r', r: -3 }),
-      POP('축하', 51, 48, 38, '#F0287A', '#FFFFFF', { al: 'l', r: -3 }),
-      T('생일 고객님께 케이크 한 조각 선물!', 51, 84, 9, '#3A2A00', { fw: 800 }),
-      EM('🎁', 88, 58, 13, 8), EM('🎉', 75, 22, 8, -10), EM('🎈', 95, 18, 6, 10), K('dash3', 30, 18, 4.5, -30)
-    ] } },
-    { n: '스탬프 적립', c: { h: 300, bg: plate(89, 50, 12) + ', radial-gradient(90% 60% at 50% 120%, #FFE680 0 60%, transparent 62%), #FFD23A', layers: [
-      K('stamp', 11, 46, 13, -14),
-      POP('스탬프', 46, 44, 34, '#4A2616', '#FFFFFF', { al: 'r' }),
-      POP('적립', 47, 44, 34, '#E0352B', '#FFFFFF', { al: 'l' }),
-      T('10개 모으면 음료 한 잔 무료', 45, 78, 9.5, '#4A2616', { fw: 800 }),
-      K('card', 74, 64, 16, -6), PS('americano_ice', 89, 50, 17), K('dash3', 26, 16, 4.5, -30)
-    ] } },
-    { n: '할인 쿠폰', c: { h: 300, bg: plate(16, 56, 13, 1.2) + ', linear-gradient(160deg, #E3262B 0%, #E3262B 70%, #FFD23A 70.5%, #FFD23A 100%)', layers: [
-      PS('americano_ice', 11, 50, 17), PS('cafe_latte_hot', 22, 66, 15),
-      K('ticket', 60, 50, 56, -2),
-      T('할인쿠폰', 51, 46, 34, '#C4121B', { r: -2, fw: 900 }),
-      T('지금 바로 받기!', 51, 76, 9, '#4A2616', { r: -2, fw: 800 }),
-      K('dash3Y', 34, 16, 5, -30)
-    ] } },
-    { n: '해피아워', c: { h: 300, bg: plate(13, 58, 12) + ', ' + plate(87, 58, 12) + ', linear-gradient(100deg, #E3262B 0%, #E3262B 62%, #FFD23A 62.4%, #FFD23A 66%, #E3262B 66.4%)', layers: [
-      PS('americano_ice', 13, 60, 17),
-      K('alarm', 50, 22, 10, -6),
-      POP('해피아워', 50, 58, 34, '#FFE23A', '#5A0A0E', { r: -4 }),
-      T('매일 오후 2시 ~ 4시 · 전 음료 500원 할인', 50, 86, 8.5, '#FFFFFF', { fw: 800 }),
-      PS('cappuccino_hot', 87, 58, 17), K('dash3Y', 34, 22, 5, -30)
-    ] } },
+
+    ev('1+1 이벤트', (b) => {
+      const L = b <= 120 ? [
+        R(PS('americano_ice', 9, 56, 11.5), 'p0'), R(K('xRayYL', 22, 36, 3.5), 'ray1'),
+        R(POP('1+1', 47, 52, 78, '#FFE23A', '#A8101A', { al: 'r', r: -3 }), 't1'), R(POP('이벤트', 47.5, 54, 58, '#FFFFFF', '#A8101A', { al: 'l', r: -3 }), 't2'),
+        R(K('xRayR', 77, 45, 3.5), 'ray2'), R(PS('cafe_latte_ice', 91, 54, 11.5), 'p1'), R(K('xRayWL', 83, 22, 2.5), 'ray3')
+      ] : b <= 350 ? [
+        R(K('xRayYL', 5, 18, 6), 'ray1'),
+        R(POP('1+1', 37, 58, 48, '#FFE23A', '#A8101A', { al: 'r', r: -3 }), 't1'), R(POP('이벤트', 37.5, 58, 33, '#FFFFFF', '#A8101A', { al: 'l', r: -3 }), 't2'),
+        R(PS('cafe_latte_ice', 89, 42, 22), 'p1'), R(PS('americano_ice', 76, 62, 23), 'p0'),
+        R(K('xRayWL', 70, 20, 4), 'ray3'), R(K('xRayW', 97, 75, 4), 'ray2')
+      ] : [
+        R(K('xRayYL', 9, 14, 9), 'ray1'),
+        R(POP('1+1', 28, 32, 33, '#FFE23A', '#A8101A', { al: 'c', r: -3 }), 't1'), R(POP('이벤트', 30, 66, 25, '#FFFFFF', '#A8101A', { al: 'c', r: -3 }), 't2'),
+        R(PS('cafe_latte_ice', 83, 40, 32), 'p1'), R(PS('americano_ice', 66, 60, 35), 'p0'),
+        R(K('xRayWL', 60, 25, 5), 'ray3'), R(K('xRayW', 95, 68, 5), 'ray2')
+      ];
+      L.bg = b <= 120 ? 'radial-gradient(90% 140% at 50% 0%, #FBF3E6 0 62%, transparent 63%), #D81B22'
+        : b <= 350 ? 'radial-gradient(62% 95% at 28% 30%, #FBF3E6 0 70%, transparent 71%), linear-gradient(160deg, #E8282E 0%, #C9151C 100%)'
+          : 'radial-gradient(58% 88% at 20% 18%, #FBF3E6 0 70%, transparent 71%), linear-gradient(160deg, #E8282E 0%, #C9151C 100%)';
+      return L;
+    }),
+    ev('겨울 시즌', (b) => {
+      const W1 = (x, y, s, o) => R(T('겨울', x, y, s, '#FFFFFF', Object.assign({ al: 'r' }, o)), 't1');
+      const W2 = (x, y, s, o) => R(T('시즌', x + 0.3, y, s, '#FFE23A', Object.assign({ al: 'l' }, o)), 't2');
+      const L = b <= 120 ? [
+        R(K('xTree', 7, 66, 5), 'tr1'), R(K('xTree', 11, 72, 3.5), 'tr2'), R(K('snowman', 18, 60, 5.5), 'sm'), R(K('xFlake', 12, 24, 3), 'f1'),
+        W1(50, 48, 74), W2(50, 48, 74), R(K('xRayY', 74, 22, 3), 'ray'),
+        R(PS('grapefruit_tea_hot', 87, 50, 10.5), 'p1'), R(PS('cafe_mocha_hot', 80, 66, 10), 'p0'), R(K('xFlake', 93, 26, 3), 'f2'), R(K('swooshW', 50, 90, 26), 'sw')
+      ] : b <= 350 ? [
+        R(K('xFlake', 8, 16, 6), 'f1'), R(K('xFlake', 96, 12, 4.5), 'f2'),
+        W1(39, 40, 37), W2(39, 40, 37), R(K('swooshW', 38, 60, 38), 'sw'), R(K('xRayY', 63, 12, 5), 'ray'),
+        R(K('xTree', 5, 75, 9), 'tr1'), R(K('xTree', 11, 80, 6), 'tr2'),
+        R(PS('grapefruit_tea_hot', 79, 48, 21), 'p1'), R(PS('cafe_mocha_hot', 66, 68, 21), 'p0'), R(K('snowman', 93, 78, 11), 'sm')
+      ] : [
+        R(K('xFlake', 8, 10, 7), 'f1'), R(K('xFlake', 92, 13, 6), 'f2'),
+        W1(36, 21, 24), W2(36, 21, 24), R(K('swooshW', 33, 32, 40), 'sw'), R(K('xRayY', 61, 8, 7), 'ray'),
+        R(K('xTree', 9, 63, 14), 'tr1'), R(K('xTree', 18, 68, 9), 'tr2'),
+        R(PS('grapefruit_tea_hot', 76, 45, 31), 'p1'), R(PS('cafe_mocha_hot', 57, 66, 31), 'p0'), R(K('snowman', 90, 72, 15), 'sm')
+      ];
+      L.bg = 'radial-gradient(60% 30% at 18% 102%, #FFFFFF 0 70%, transparent 71%), radial-gradient(70% 26% at 76% 104%, #F1F5FF 0 70%, transparent 71%), radial-gradient(30% 16% at 45% 100%, #FFFFFF 0 70%, transparent 71%), linear-gradient(180deg, #1A3893 0%, #2550B8 100%)';
+      return L;
+    }),
+    ev('생일 축하', (b) => {
+      const B1 = (x, y, s) => R(POP('생일', x, y, s, '#1B2A6B', '#FFFFFF', { al: 'r' }), 't1');
+      const B2 = (x, y, s) => R(POP('축하', x + 0.3, y, s, '#F0287A', '#FFFFFF', { al: 'l' }), 't2');
+      const L = b <= 120 ? [
+        R(K('xConf', 25, 30, 7), 'c1'), R(K('xConf', 65, 25, 6), 'c2'), R(K('xConf', 72, 75, 6), 'c3'),
+        R(K('xCake', 12, 56, 12), 'cake'), R(K('xHat', 35, 18, 4, -14), 'hat'), B1(50, 54, 70), B2(50, 54, 70),
+        R(K('xHeartO', 82, 22, 3, 10), 'heart'), R(K('xGiftB', 84, 72, 7.5, -4), 'g1'), R(K('xGiftP', 91, 56, 10, 4), 'g2')
+      ] : b <= 350 ? [
+        R(K('xConf', 22, 15, 14), 'c1'), R(K('xConf', 60, 10, 12), 'c2'), R(K('xConf', 48, 88, 10), 'c3'),
+        R(K('xCake', 11, 62, 22), 'cake'), R(K('xHat', 30, 14, 8, -14), 'hat'), B1(52, 58, 40), B2(52, 58, 40),
+        R(K('xHeartO', 87, 20, 6, 10), 'heart'), R(K('xGiftB', 83, 85, 15, -4), 'g1'), R(K('xGiftP', 95, 70, 20, 4), 'g2')
+      ] : [
+        R(K('xConf', 18, 14, 18), 'c1'), R(K('xConf', 60, 12, 16), 'c2'), R(K('xConf', 46, 64, 14), 'c3'),
+        R(K('xCake', 16, 72, 32), 'cake'), R(K('xHat', 30, 9, 10, -14), 'hat'), B1(52, 32, 26), B2(52, 32, 26),
+        R(K('xHeartO', 88, 12, 8, 10), 'heart'), R(K('xGiftB', 66, 82, 21, -4), 'g1'), R(K('xGiftP', 86, 72, 29, 4), 'g2')
+      ];
+      L.bg = 'radial-gradient(60% 80% at 50% 40%, #FFE14A 0 40%, transparent 100%), #FFD21E';
+      return L;
+    }),
+    ev('스탬프 적립', (b) => {
+      const S1 = (x, y, s) => R(POP('스탬프', x, y, s, '#4A2616', '#FFFFFF', { al: 'r' }), 't1');
+      const S2 = (x, y, s) => R(POP('적립', x + 0.3, y, s, '#E0352B', '#FFFFFF', { al: 'l' }), 't2');
+      const L = b <= 120 ? [
+        R(K('xStamp2', 17, 50, 7.5, -12), 'stamp'), R(K('xRayRL', 25, 22, 3), 'r1'), S1(55, 48, 74), S2(55, 48, 74), R(K('xRayR', 72, 22, 3), 'r2'),
+        R(K('xSwooshR', 47, 92, 30), 'sw'), R(K('xCard2', 80, 58, 13, -4), 'card'), R(PS('americano_ice', 91, 48, 9.5), 'p0')
+      ] : b <= 350 ? [
+        R(K('xStamp2', 10, 40, 16, -12), 'stamp'), R(K('xRayRL', 22, 16, 5), 'r1'), S1(55, 42, 36), S2(55, 42, 36), R(K('xRayR', 82, 14, 5), 'r2'),
+        R(K('xSwooshR', 43, 74, 38), 'sw'), R(K('xCard2', 75, 88, 26, -6), 'card'), R(PS('americano_ice', 93, 56, 21), 'p0')
+      ] : [
+        R(K('xStamp2', 17, 70, 24, -12), 'stamp'), R(K('xRayRL', 20, 7, 8), 'r1'), S1(58, 21, 23), S2(58, 21, 23), R(K('xRayR', 89, 8, 8), 'r2'),
+        R(K('xSwooshR', 45, 34, 44), 'sw'), R(K('xCard2', 50, 70, 38, -3), 'card'), R(PS('americano_ice', 84, 64, 32), 'p0')
+      ];
+      L.bg = 'radial-gradient(90% 45% at 30% 40%, #FFE27A 0 55%, transparent 56%), radial-gradient(70% 35% at 90% 20%, #FFE27A 0 55%, transparent 56%), #FFC81E';
+      return L;
+    }),
+    ev('할인 쿠폰', (b) => {
+      const C1 = (x, y, s) => R(T('할인', x, y, s, '#D9141B', { al: 'r' }), 't1');
+      const C2 = (x, y, s) => R(T('쿠폰', x + 0.3, y, s, '#1A1A1A', { al: 'l' }), 't2');
+      const L = b <= 120 ? [
+        R(PS('americano_ice', 11, 46, 9), 'p0'), R(PS('cappuccino_hot', 17, 66, 9.5), 'p1'), R(K('xRayW', 23, 26, 3), 'ray'),
+        R(K('xCouponT', 58, 50, 50), 'cp'), C1(51, 48, 62), C2(51, 48, 62), R(K('xSwooshY', 51, 86, 14), 'sw'), R(K('xHand', 76, 76, 3.2, -10), 'hand')
+      ] : b <= 350 ? [
+        R(K('xCoupon', 62, 47, 66), 'cp'), C1(53, 44, 33), C2(53, 44, 33), R(K('xSwooshY', 54, 72, 28), 'sw'), R(K('xHand', 76, 85, 7, -10), 'hand'),
+        R(PS('americano_ice', 10, 38, 21), 'p0'), R(PS('cappuccino_hot', 17, 72, 22), 'p1'), R(K('xRayW', 21, 14, 6), 'ray')
+      ] : [
+        R(K('xCoupon', 59, 41, 72), 'cp'), C1(48, 36, 21), C2(48, 36, 21), R(K('xSwooshY', 48, 53, 30), 'sw'), R(K('xHand', 73, 67, 10, -10), 'hand'),
+        R(PS('americano_ice', 11, 40, 27), 'p0'), R(PS('cappuccino_hot', 20, 70, 32), 'p1'), R(K('xRayW', 21, 15, 8), 'ray')
+      ];
+      L.bg = 'radial-gradient(95% 38% at 25% 110%, #FFD21E 0 62%, transparent 63%), linear-gradient(170deg, #E3141B 0%, #D10F16 100%)';
+      return L;
+    }),
+    ev('해피아워', (b) => {
+      const H1 = (x, y, s, r) => R(T('해피', x, y, s, '#D6121C', { al: 'r', r }), 't1');
+      const H2 = (x, y, s, r) => R(T('아워', x + 0.3, y, s, '#4A1A0E', { al: 'l', r }), 't2');
+      const L = b <= 120 ? [
+        R(PS('americano_ice', 8, 54, 11.5), 'p0'), R(K('xRayYL', 22, 26, 3.5), 'r1'), R(K('xAlarm2', 29, 50, 9.5), 'alarm'),
+        R(K('xRibbonT', 57, 50, 44), 'rb'), H1(57, 51, 64, -3), H2(57, 51, 64, -3), R(K('xRayY', 80, 40, 3.5), 'r2'),
+        R(PS('cappuccino_hot', 90, 54, 11.5), 'p1')
+      ] : b <= 350 ? [
+        R(K('xRayYL', 28, 20, 6), 'r1'), R(K('xAlarm2', 50, 28, 17), 'alarm'), R(K('xRayY', 72, 18, 6), 'r2'),
+        R(K('xRibbon', 53, 66, 66), 'rb'), H1(51, 67, 34, -4), H2(51, 67, 34, -4),
+        R(PS('americano_ice', 11, 58, 25), 'p0'), R(PS('cappuccino_hot', 89, 68, 24), 'p1')
+      ] : [
+        R(K('xRayYL', 26, 18, 9), 'r1'), R(K('xAlarm2', 52, 20, 26), 'alarm'), R(K('xRayY', 78, 17, 9), 'r2'),
+        R(K('xRibbon', 56, 50, 70), 'rb'), H1(55, 50, 23, -4), H2(55, 50, 23, -4),
+        R(PS('americano_ice', 14, 55, 33), 'p0'), R(PS('cappuccino_hot', 88, 76, 28), 'p1')
+      ];
+      L.bg = 'radial-gradient(40% 60% at 100% 0%, #F0353A 0 60%, transparent 61%), linear-gradient(115deg, #D3141C 0%, #E41F26 55%, #C8121A 100%)';
+      return L;
+    }),
     { n: '오늘의 디저트 (얇은 띠)', c: { h: 150, bg: 'linear-gradient(90deg, #F46A1F 0%, #F7892F 100%)', layers: [
       PS('strawberry_shortcake', 25, 52, 11),
       T('오늘의 디저트', 50, 52, 42, '#FFFFFF', { fx: 'shadow' }),
@@ -256,7 +362,7 @@
   // 견본을 띠 배너 설정으로 (id는 새로) — 놓을 자리 · 켜짐은 그대로
   S.fromSample = function (i, keep) {
     const sm = S.SAMPLES[i] && S.SAMPLES[i].c; if (!sm) return null;
-    const out = Object.assign({}, keep || {}, { mode: 'make', h: sm.h || 220, rad: 28, bgImg: '', bg: sm.bg, tpl: i, h0: sm.h || 220, layers: sm.layers.map((L) => Object.assign({}, L, { id: uid() })) });
+    const out = Object.assign({}, keep || {}, { mode: 'make', h: sm.h || 220, rad: 28, bgImg: '', bg: sm.bg, tpl: i, h0: sm.h || 220, _bgT: sm.bg, layers: sm.layers.map((L) => Object.assign({}, L, { id: uid() })) });
     return out;
   };
 
@@ -284,13 +390,17 @@
     ancL = null;
     const sm = c.tpl != null && S.SAMPLES[c.tpl];
     if (sm && sm.gen) {
-      const bH = hNew < 170 ? 100 : hNew < 430 ? 300 : 560;
-      const tmp = { layers: sm.gen(bH), h0: bH };
+      const B = sm.bands || [100, 300, 560];
+      const bH = hNew < (B[0] + B[1]) / 2 + 20 ? B[0] : hNew < (B[1] + B[2]) / 2 ? B[1] : B[2];
+      const gl = sm.gen(bH), tmp = { layers: gl, h0: bH };
+      // 바탕도 높이에 맞는 것으로 (사장님이 바탕을 바꿨으면 그대로)
+      if (gl.bg) { if (!c._bgT || c.bg === c._bgT) c.bg = gl.bg; c._bgT = gl.bg; }
       if (bH !== hNew) S.relayout(tmp, bH, hNew);
       const by = {}; tmp.layers.forEach((L) => { by[L._r] = L; });
       c.layers.forEach((L) => {
         const N = L._r && by[L._r]; if (!N) return;
-        ['x', 'y', 'w', 's', 'r'].forEach((k) => { if (N[k] !== undefined) L[k] = N[k]; });
+        ['x', 'y', 'w', 's', 'r', 'al'].forEach((k) => { if (N[k] !== undefined) L[k] = N[k]; });
+        if (L.type === 'stk' && /^x/.test(L.k || '') && /^x/.test(N.k || '')) L.k = N.k; // 쿠폰 · 띠 그림도 높이에 맞는 모양으로
       });
     }
     // 메뉴 사진 뒤 둥근 판(바탕 그림)도 같이 — 동그란 모양이 찌그러지지 않게
