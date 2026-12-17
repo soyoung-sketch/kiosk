@@ -78,26 +78,43 @@
   // 그림 스티커 (이모지) — 폭죽 · 선물 · 풍선 · 음식 등
   S.EMO = ['🎉', '🎊', '🎁', '🎈', '🎂', '🍰', '🧁', '👑', '🎀', '👍', '💯', '🔥', '✨', '⭐', '🌟', '💖', '❤️', '💕', '🌸', '🌷', '🌈', '☀️', '❄️', '🎄', '🎃', '🎵', '⏰', '📣', '🛍️', '💸', '☕', '🧋', '🥤', '🍹', '🍦', '🍓', '🍋', '🍑', '🥐', '🍞', '🍔', '🍕', '🍗', '🍜', '🥗', '🌶️', '🥇', '🎯', '😋', '😍', '🥳', '🤩'];
   /* 도형 — '도형 색'으로 색을 바꿔요 (fn: 색 → 그림 · c: 처음 색) */
-  const SHP = {
-    shCircle: ['원 동그라미', '#FFC531', (c) => '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="' + c + '"/></svg>'],
-    shRing: ['동그라미 테 원 선', '#FF6F61', (c) => '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="' + c + '" stroke-width="8"/></svg>'],
-    shSquare: ['네모 사각형', '#4D8DFF', (c) => '<svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" fill="' + c + '"/></svg>'],
-    shRound: ['둥근 네모 사각형', '#7ED6A5', (c) => '<svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="20" fill="' + c + '"/></svg>'],
-    shPill: ['알약 둥근 띠 버튼', '#15171C', (c) => '<svg viewBox="0 0 200 80"><rect x="2" y="2" width="196" height="76" rx="38" fill="' + c + '"/></svg>'],
-    shLine: ['선 줄 밑줄', '#15171C', (c) => '<svg viewBox="0 0 200 12"><rect x="0" y="2" width="200" height="8" rx="4" fill="' + c + '"/></svg>'],
-    shTri: ['세모 삼각형', '#FF9F43', (c) => '<svg viewBox="0 0 100 92"><polygon points="50,2 98,90 2,90" fill="' + c + '" stroke="' + c + '" stroke-width="3" stroke-linejoin="round"/></svg>'],
-    shDia: ['마름모', '#A66CFF', (c) => '<svg viewBox="0 0 100 100"><polygon points="50,2 98,50 50,98 2,50" fill="' + c + '"/></svg>'],
-    shStar: ['별', '#FFC531', (c) => '<svg viewBox="0 0 100 96"><polygon points="50,3 63,35 97,37 70,58 80,92 50,73 20,92 30,58 3,37 37,35" fill="' + c + '" stroke="' + c + '" stroke-width="3" stroke-linejoin="round"/></svg>'],
-    shHeart: ['하트', '#FF4D6D', (c) => '<svg viewBox="0 0 100 92"><path d="M50 88 C50 88 4 60 4 30 C4 14 16 4 29 4 C38 4 45 9 50 17 C55 9 62 4 71 4 C84 4 96 14 96 30 C96 60 50 88 50 88 Z" fill="' + c + '"/></svg>'],
-    shArch: ['아치 문', '#F3E3D3', (c) => '<svg viewBox="0 0 100 125"><path d="M0 125 V50 A50 50 0 0 1 100 50 V125 Z" fill="' + c + '"/></svg>'],
-    shHalf: ['반원', '#F7C9CB', (c) => '<svg viewBox="0 0 100 50"><path d="M0 50 A50 50 0 0 1 100 50 Z" fill="' + c + '"/></svg>'],
-    shCloud: ['구름', '#FFFFFF', (c) => '<svg viewBox="0 0 160 72"><g fill="' + c + '"><circle cx="40" cy="46" r="24"/><circle cx="74" cy="32" r="30"/><circle cx="110" cy="42" r="24"/><circle cx="134" cy="54" r="16"/><rect x="22" y="46" width="124" height="26" rx="13"/></g></svg>'],
-    shBubble: ['말풍선', '#FFFFFF', (c) => '<svg viewBox="0 0 130 92"><path d="M16 4 H114 A12 12 0 0 1 126 16 V58 A12 12 0 0 1 114 70 H52 L30 88 L34 70 H16 A12 12 0 0 1 4 58 V16 A12 12 0 0 1 16 4 Z" fill="' + c + '"/></svg>'],
-    shBlob: ['물방울 얼룩 자연스러운', '#FCE4E4', (c) => '<svg viewBox="0 0 100 100"><path d="M52 4 C74 4 96 18 96 44 C96 70 80 96 50 96 C22 96 4 78 4 52 C4 26 28 4 52 4 Z" fill="' + c + '"/></svg>']
+  // 꼭짓점을 둥글게 깎은 다각형 (r: 깎는 길이 · 그림 단위)
+  const rpoly = (P, r) => {
+    if (!r) return 'M' + P.map((p) => p.join(' ')).join('L') + 'Z';
+    const n = P.length, f = (v) => Math.round(v * 100) / 100; let d = '';
+    for (let i = 0; i < n; i++) {
+      const p0 = P[(i + n - 1) % n], p1 = P[i], p2 = P[(i + 1) % n];
+      const l1 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), q = Math.min(r, l1 / 2, l2 / 2);
+      const a = [p1[0] + (p0[0] - p1[0]) / l1 * q, p1[1] + (p0[1] - p1[1]) / l1 * q], b = [p1[0] + (p2[0] - p1[0]) / l2 * q, p1[1] + (p2[1] - p1[1]) / l2 * q];
+      d += (i ? 'L' : 'M') + f(a[0]) + ' ' + f(a[1]) + 'Q' + p1[0] + ' ' + p1[1] + ' ' + f(b[0]) + ' ' + f(b[1]);
+    }
+    return d + 'Z';
   };
-  Object.keys(SHP).forEach((k) => { const d = SHP[k]; STK[k] = { sh: 1, l: d[0], c: d[1], fn: d[2], svg: d[2](d[1]) }; });
+  // 테두리 — 그림 단위 두께 (배너에서 크기를 바꾸면 같이 커져요)
+  const bd = (o) => (o && o.bw ? ' stroke="' + (o.bc || '#15171C') + '" stroke-width="' + o.bw + '" stroke-linejoin="round"' : '');
+  const SV2 = (vb, body) => '<svg viewBox="' + vb + '" overflow="visible">' + body + '</svg>';
+  const STAR = []; for (let i = 0; i < 10; i++) { const a = Math.PI * i / 5 - Math.PI / 2, r = i % 2 ? 19.5 : 47; STAR.push([Math.round((50 + Math.cos(a) * r) * 10) / 10, Math.round((50 + Math.sin(a) * r) * 10) / 10]); }
+  /* 도형 — [이름(찾기 말) · 처음 색 · 그리기(색, 꾸밈) · 모서리 둥글기 되는지 · 테두리 되는지] */
+  const SHP = {
+    shCircle: ['원 동그라미', '#FFC531', (c, o) => SV2('0 0 100 100', '<circle cx="50" cy="50" r="48" fill="' + c + '"' + bd(o) + '/>'), 0, 1],
+    shRing: ['동그라미 테 원 선', '#FF6F61', (c) => SV2('0 0 100 100', '<circle cx="50" cy="50" r="44" fill="none" stroke="' + c + '" stroke-width="8"/>'), 0, 0],
+    shSquare: ['네모 사각형', '#4D8DFF', (c, o) => SV2('0 0 100 100', '<path d="' + rpoly([[2, 2], [98, 2], [98, 98], [2, 98]], (o && o.rad) || 0) + '" fill="' + c + '"' + bd(o) + '/>'), 1, 1],
+    shRound: ['둥근 네모 사각형', '#7ED6A5', (c, o) => SV2('0 0 100 100', '<path d="' + rpoly([[2, 2], [98, 2], [98, 98], [2, 98]], o && o.rad != null ? o.rad : 20) + '" fill="' + c + '"' + bd(o) + '/>'), 1, 1, 20],
+    shPill: ['알약 둥근 띠 버튼', '#15171C', (c, o) => SV2('0 0 200 80', '<rect x="2" y="2" width="196" height="76" rx="38" fill="' + c + '"' + bd(o) + '/>'), 0, 1],
+    shLine: ['선 줄 밑줄', '#15171C', (c, o) => SV2('0 0 200 12', '<rect x="0" y="2" width="200" height="8" rx="' + Math.min(4, ((o && o.rad != null ? o.rad : 50) / 50) * 4) + '" fill="' + c + '"' + bd(o) + '/>'), 1, 1, 50],
+    shTri: ['세모 삼각형', '#FF9F43', (c, o) => SV2('0 0 100 92', '<path d="' + rpoly([[50, 2], [98, 90], [2, 90]], (o && o.rad) || 0) + '" fill="' + c + '"' + bd(o) + '/>'), 1, 1],
+    shDia: ['마름모', '#A66CFF', (c, o) => SV2('0 0 100 100', '<path d="' + rpoly([[50, 2], [98, 50], [50, 98], [2, 50]], (o && o.rad) || 0) + '" fill="' + c + '"' + bd(o) + '/>'), 1, 1],
+    shStar: ['별', '#FFC531', (c, o) => SV2('0 0 100 100', '<path d="' + rpoly(STAR, ((o && o.rad) || 0) / 3) + '" fill="' + c + '"' + bd(o) + '/>'), 1, 1],
+    shHeart: ['하트', '#FF4D6D', (c, o) => SV2('0 0 100 92', '<path d="M50 88 C50 88 4 60 4 30 C4 14 16 4 29 4 C38 4 45 9 50 17 C55 9 62 4 71 4 C84 4 96 14 96 30 C96 60 50 88 50 88 Z" fill="' + c + '"' + bd(o) + '/>'), 0, 1],
+    shArch: ['아치 문', '#F3E3D3', (c, o) => SV2('0 0 100 125', '<path d="M0 125 V50 A50 50 0 0 1 100 50 V125 Z" fill="' + c + '"' + bd(o) + '/>'), 0, 1],
+    shHalf: ['반원', '#F7C9CB', (c, o) => SV2('0 0 100 50', '<path d="M0 50 A50 50 0 0 1 100 50 Z" fill="' + c + '"' + bd(o) + '/>'), 0, 1],
+    shCloud: ['구름', '#FFFFFF', (c, o) => SV2('0 0 160 72', '<path d="M35 72 A13 13 0 0 1 35 46 A24 24 0 0 1 50 24 A30 30 0 0 1 100 18 A24 24 0 0 1 130 40 A16 16 0 0 1 146 59 A13 13 0 0 1 133 72 Z" fill="' + c + '"' + bd(o) + '/>'), 0, 1],
+    shBubble: ['말풍선', '#FFFFFF', (c, o) => { const r = Math.min(30, o && o.rad != null ? o.rad : 12); return SV2('0 0 130 92', '<path d="M' + (4 + r) + ' 4 H' + (126 - r) + ' A' + r + ' ' + r + ' 0 0 1 126 ' + (4 + r) + ' V' + (70 - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (126 - r) + ' 70 H52 L30 88 L34 70 H' + (4 + r) + ' A' + r + ' ' + r + ' 0 0 1 4 ' + (70 - r) + ' V' + (4 + r) + ' A' + r + ' ' + r + ' 0 0 1 ' + (4 + r) + ' 4 Z" fill="' + c + '"' + bd(o) + '/>'); }, 1, 1, 12],
+    shBlob: ['물방울 얼룩 자연스러운', '#FCE4E4', (c, o) => SV2('0 0 100 100', '<path d="M52 4 C74 4 96 18 96 44 C96 70 80 96 50 96 C22 96 4 78 4 52 C4 26 28 4 52 4 Z" fill="' + c + '"' + bd(o) + '/>'), 0, 1]
+  };
+  Object.keys(SHP).forEach((k) => { const d = SHP[k]; STK[k] = { sh: 1, l: d[0], c: d[1], fn: d[2], rd: d[3], bd: d[4], r0: d[5] || 0, svg: d[2](d[1]) }; });
   // 스티커 한 장의 그림 — 도형은 고른 색으로
-  const stkSvg = (L) => { if (L.e) return emoSvg(L.e); const st = STK[L.k] || STK.star; return st.fn ? st.fn(col(L.fc, st.c)) : st.svg; };
+  const stkSvg = (L) => { if (L.e) return emoSvg(L.e); const st = STK[L.k] || STK.star; return st.fn ? st.fn(col(L.fc, st.c), { bw: L.bw || 0, bc: col(L.bc, '#15171C'), rad: L.rad }) : st.svg; };
   S.STK = STK;
   // 그림 이름 (찾기 칸에서 써요)
   const EMN = { '🎉': '폭죽 축하 파티 이벤트', '🎊': '축하 색종이 파티', '🎁': '선물 상자 기프트', '🎈': '풍선 파티', '🎂': '생일 케이크', '🍰': '케이크 조각 디저트', '🧁': '컵케이크 디저트', '👑': '왕관 베스트 1등', '🎀': '리본', '👍': '최고 좋아요 엄지', '💯': '백점 만점 최고', '🔥': '불 인기 핫 hot', '✨': '반짝 빛', '⭐': '별 스타', '🌟': '별 반짝 스타', '💖': '하트 사랑', '❤️': '하트 사랑 빨강', '💕': '하트 두개 사랑', '🌸': '벚꽃 꽃 봄', '🌷': '튤립 꽃 봄', '🌈': '무지개', '☀️': '해 여름 날씨', '❄️': '눈 겨울 시원', '🎄': '크리스마스 트리 겨울', '🎃': '호박 할로윈', '🎵': '음악 노래', '⏰': '시계 알람 타임 시간', '📣': '확성기 공지 알림 이벤트', '🛍️': '쇼핑백 쇼핑', '💸': '돈 할인 세일', '☕': '커피 따뜻한 음료 카페', '🧋': '버블티 밀크티 음료', '🥤': '음료 컵 테이크아웃 아이스', '🍹': '칵테일 에이드 음료 여름', '🍦': '아이스크림 소프트콘 디저트', '🍓': '딸기 과일', '🍋': '레몬 과일 에이드', '🍑': '복숭아 과일', '🥐': '크루아상 빵 베이커리', '🍞': '식빵 빵 베이커리', '🍔': '햄버거 버거', '🍕': '피자', '🍗': '치킨 닭다리', '🍜': '라면 국수 면', '🥗': '샐러드', '🌶️': '고추 매운맛', '🥇': '금메달 1등 베스트', '🎯': '과녁 목표', '😋': '맛있다 냠냠 얼굴', '😍': '하트눈 좋아 얼굴', '🥳': '파티 축하 얼굴', '🤩': '별눈 신남 얼굴' };
@@ -367,7 +384,7 @@
   S.panel = function (c, o) {
     const el = h('<div class="sb-p"><div class="sb-hd"><b>꾸미기</b><small>배너 위의 것을 끌어서 옮기고, 모서리 ●로 크기 · 위 ●로 각도를 바꿔요</small></div>' +
       '<div class="sb-add"><button type="button" class="kb soft" data-a="t">' + KX.ic('edit') + '글자 넣기</button><button type="button" class="kb soft" data-a="i">' + KX.ic('image') + '사진 넣기</button><button type="button" class="kb soft" data-a="b">' + KX.ic('image') + '바탕 사진</button><button type="button" class="kb soft" data-a="s">' + KX.ic('spark') + '스티커</button>' +
-      '<label class="sb-q">' + KX.ic('search') + '<input type="search" placeholder="아이콘 찾기 · 하트, 커피, 세일"></label></div>' +
+      '<div class="sb-lk"></div><label class="sb-q">' + KX.ic('search') + '<input type="search" placeholder="아이콘 찾기 · 하트, 커피, 세일"></label></div>' +
       '<div class="sb-stk"><div class="sb-tabs"><button type="button" data-t="b" class="on">글자 배지</button><button type="button" data-t="e">그림</button><button type="button" data-t="s">도형</button><span class="sb-qn"></span></div><div class="sb-row"></div></div>' +
       '<button type="button" class="sb-lh"><b>레이어</b><small></small>' + KX.ic('down') + '</button><div class="sb-ls"></div><div class="sb-sel"></div></div>');
     // 견본으로 시작 — 눌러서 바꾸고, 그 위에서 고쳐 써요
@@ -473,9 +490,24 @@
     }
     // 고른 것 자세히 (숫자로도 맞출 수 있게)
     const det = {}; // 그림자 '자세히' 펼침 상태
+    // 위 줄 '버튼 링크' — 고른 꾸밈(글자 · 사진 · 스티커)을 누르면 갈 곳
+    function paintLink(L) {
+      const box = $('.sb-lk', el); box.innerHTML = '';
+      const ok = L && !L.bgl;
+      if (!ok) { const b = h('<button type="button" class="dd-btn sb-lk-off" title="배너 위에서 먼저 하나를 골라요">' + KX.ic('link') + '<span>버튼 링크</span></button>'); b.onclick = () => ui.toast('배너 위의 글자 · 사진 · 스티커를 먼저 골라요'); box.appendChild(b); return; }
+      const m = KX.state.menu;
+      const opts = [{ v: '', l: '링크 없음' }]
+        .concat(m.categories.map((x) => ({ v: 'cat:' + x.id, l: '카테고리 · ' + KX.tx(x.name) })))
+        .concat(m.items.filter((i) => !i.hidden).map((i) => ({ v: 'item:' + i.id, l: '메뉴 · ' + KX.tx(i.name) })));
+      if (L.go && !opts.some((x) => x.v === L.go)) opts.push({ v: L.go, l: '(지워진 메뉴 · 카테고리)' });
+      const b = ui.ddBtn(opts, L.go || '', (v) => { L.go = v; o.refresh(); paint(); });
+      b.title = '버튼 링크 — 손님이 누르면 이동해요'; b.insertAdjacentHTML('afterbegin', KX.ic('link'));
+      if (!L.go) b.querySelector('span').textContent = '버튼 링크';
+      box.appendChild(b);
+    }
     function paintSel() {
       selBox.innerHTML = '';
-      const L = c.layers.find((l) => l.id === o.sel()); if (!L) return;
+      const L = c.layers.find((l) => l.id === o.sel()); paintLink(L); if (!L) return;
       const ch = () => o.refresh(true);
       const F = [];
       if (L.type === 'text') {
@@ -519,6 +551,10 @@
       // 크기 | 각도 · 가로 | 세로 · 투명도 | 그림자 · (모서리 둥글기) — 숨는 칸은 맨 끝이라 줄이 밀리지 않아요
       // 각도 · 위치는 칸 대신 화면에서 끌어 옮기고 위 ● 로 돌려요
       F.push({ k: 'o', type: 'range', l: '투명도', min: 10, max: 100, step: 5, unit: '%', g3: STK[L.k] && STK[L.k].fn && !L.e ? 1 : 0 });
+      // 도형: 테두리(왼쪽 색 + 두께) | 모서리 둥글기 — 되는 도형에만
+      const shp = L.type === 'stk' && !L.e && STK[L.k] && STK[L.k].fn ? STK[L.k] : null;
+      if (shp && shp.bd) { if (L.bw == null) L.bw = 0; F.push({ k: 'bw', type: 'range', l: '테두리', min: 0, max: 12, step: 1, unit: '', bd: 1 }); }
+      if (shp && shp.rd) { if (L.rad == null) L.rad = shp.r0; F.push({ k: 'rad', type: 'range', l: '모서리 둥글기', min: 0, max: 50, step: 1, unit: '' }); }
       if (L.type === 'img') {
         if (L.soft === undefined) L.soft = false;
         // 그림자 · 바닥 그림자 — 이름 오른쪽 '자세히' 를 누르면 크기 · 진하기 · 각도 칸이 바로 아래에 펼쳐져요
@@ -561,7 +597,7 @@
         selBox.appendChild(e);
       });
       // 버튼 링크: 메뉴 하나 · 카테고리 — 버튼 스티커뿐 아니라 글자 · 사진에도 걸 수 있어요
-      if (!L.bgl) selBox.appendChild(linkRow(L));
+      paintLink(L);
       KX.editor.pairs(selBox);
     }
     paint();

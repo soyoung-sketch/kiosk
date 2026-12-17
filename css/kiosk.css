@@ -2318,3 +2318,11 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .sb-bd .cpc span { display: none; }
 .sb-bd .cpc i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
 .sb-bd .cpc i.cc-auto { background: conic-gradient(#ff5b5b, #ffc531, #4dd27a, #4d8dff, #a66cff, #ff5b5b) !important; }
+
+/* 위 버튼 줄의 '버튼 링크' (스티커 오른쪽) */
+.sb-lk { flex: none; display: flex; max-width: 260px; }
+.sb-lk .dd-btn { height: var(--sbh); max-width: 260px; padding: 0 16px; gap: 8px; border-radius: 16px; font-size: 19px; font-weight: 650; background: var(--card, #fff); }
+.sb-lk .dd-btn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.sb-lk .dd-btn svg { width: 22px; height: 22px; flex: none; color: var(--gray); }
+.sb-lk .sb-lk-off { opacity: .5; }
+.sb-lk .sb-lk-off::after { display: none; }
