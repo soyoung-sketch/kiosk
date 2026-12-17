@@ -58,6 +58,7 @@
       adminBar();
     });
     ['pointerdown', 'keydown'].forEach((e) => stage.addEventListener(e, bumpIdle, true));
+    mouseSwipe();
     // 배너(띠 배너 · 슬라이드 꾸미기)의 링크 — 편집 중엔 움직이지 않아요
     stage.addEventListener('click', (e) => {
       const g = e.target.closest('.sb-go'); if (!g || menuEdit || g.closest('.pe-part, .sb-ed, .ed-w')) return;
@@ -2013,6 +2014,67 @@
   }
 
   /* ---------- 오래 안 누르면 ---------- */
+  /* PC 시험용 — 터치로 밀던 곳(메뉴판 · 분류 탭 · 장바구니 · 말로 주문 대화 · 창 안 목록)을 마우스로 끌어도 밀리게 */
+  function mouseSwipe() {
+    const SKIP = 'input, textarea, select, [contenteditable], .no-swipe, .pe-part, .sb-ed, .ed-w';
+    const canY = (el) => { const o = getComputedStyle(el).overflowY; return (o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1; };
+    const canX = (el) => { const o = getComputedStyle(el).overflowX; return (o === 'auto' || o === 'scroll') && el.scrollWidth > el.clientWidth + 1; };
+    let eat = false; // 끌고 난 뒤 손을 뗄 때 생기는 클릭은 버려요
+    document.addEventListener('click', (e) => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    // 사진을 끌면 브라우저가 그림 끌기를 시작해 버려서 막아요
+    document.addEventListener('dragstart', (e) => { if (e.target.tagName === 'IMG' && !e.target.closest(SKIP)) e.preventDefault(); });
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (menuEdit || payEdit || cartEdit || (KX.editor && KX.editor.active)) return; // 편집 중엔 끌기가 순서 바꾸기예요
+      if (e.target.closest(SKIP)) return;
+      let el = e.target, sx = null, sy = null;
+      for (; el && el !== document.documentElement; el = el.parentElement) {
+        if (el.nodeType !== 1) continue;
+        if (!sy && canY(el)) sy = el;
+        if (!sx && canX(el)) sx = el;
+        if (sy && sx) break;
+      }
+      if (!sx && !sy) return;
+      const x0 = e.clientX, y0 = e.clientY;
+      let on = false, ax = '', tgt = null, st0 = 0, lastP = 0, lastT = 0, v = 0;
+      const mv = (ev) => {
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (!on) {
+          if (Math.abs(dx) + Math.abs(dy) < 7) return;
+          // 많이 움직인 방향으로 밀 수 있는 쪽을 골라요
+          ax = Math.abs(dx) > Math.abs(dy) ? (sx ? 'x' : 'y') : (sy ? 'y' : 'x');
+          tgt = ax === 'x' ? sx : sy; on = true;
+          st0 = ax === 'x' ? tgt.scrollLeft : tgt.scrollTop;
+          tgt.style.scrollBehavior = 'auto';
+          document.body.classList.add('m-swipe');
+          const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
+          lastP = ax === 'x' ? ev.clientX : ev.clientY; lastT = performance.now();
+        }
+        const d = ax === 'x' ? dx : dy, p = ax === 'x' ? ev.clientX : ev.clientY, t = performance.now();
+        if (ax === 'x') tgt.scrollLeft = st0 - d; else tgt.scrollTop = st0 - d;
+        if (t > lastT) v = v * 0.4 + ((p - lastP) / (t - lastT)) * 0.6;
+        lastP = p; lastT = t;
+        ev.preventDefault();
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (!on) return;
+        document.body.classList.remove('m-swipe');
+        eat = true; setTimeout(() => (eat = false), 0);
+        // 손을 놓은 뒤 조금 더 미끄러지듯
+        if (performance.now() - lastT > 80) v = 0;
+        let vel = v * 16;
+        const glide = () => {
+          if (Math.abs(vel) < 0.5) { tgt.style.scrollBehavior = ''; return; }
+          if (ax === 'x') tgt.scrollLeft -= vel; else tgt.scrollTop -= vel;
+          vel *= 0.92; requestAnimationFrame(glide);
+        };
+        requestAnimationFrame(glide);
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
+
   function bumpIdle() {
     clearTimeout(idleT);
     if (cur === 'home' || cur === 'done' || menuEdit || (KX.editor && KX.editor.active)) return;

@@ -2227,3 +2227,6 @@ em.ais-sto { font-style: normal; font-size: 13px; color: var(--ink); width: 42px
 .pm-phone span svg { display: block; width: 100%; height: 100%; }
 /* 그림 고르기 칸 — '기본' 그림도 보이게 (크기가 없는 그림 틀에 자리를 줘요) */
 .efp-v .mock > div { position: absolute; left: 0; bottom: 0; width: 166%; height: 166%; }
+
+/* 마우스로 끌어서 미는 동안 — 글자 선택 막고 손 모양 */
+body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !important; }
