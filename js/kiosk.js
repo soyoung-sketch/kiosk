@@ -425,11 +425,19 @@
     if (sbOpen) { const sb = el.matches && el.matches('[data-w="' + sbOpen + '"]') ? el : $('[data-w="' + sbOpen + '"]', el); if (sb) KX.strip.attach(sb, mw()[sbOpen], sbApi); }
   }
   /* 띠 배너 꾸미기 — 편집창이 열려 있는 동안 배너 위에서 바로 옮기고 키우고 돌려요 */
-  let sbOpen = false, sbSel = null, sbPanel = null;
+  let sbOpen = false, sbSel = null, sbPanel = null, sbPrev = null;
+  // 편집창 위쪽에 띠 배너를 고정해서 보여줘요 (아래 옵션만 넘기며 보면서 고쳐요)
+  function sbPrevDraw() {
+    if (!sbPrev || !sbPrev.isConnected || !sbOpen) return;
+    const w = mw()[sbOpen];
+    sbPrev.innerHTML = KX.strip.html(w, 'sbi-pv', 'pv');
+    sbPrev.closest('.ed-insp').style.setProperty('--sbpv', (w.h || 220) + 'px');
+    KX.strip.attach(sbPrev.firstElementChild, w, sbApi);
+  }
   const sbApi = {
     sel: () => sbSel,
     select: (id) => { sbSel = id; if (sbPanel) sbPanel.paint(); },
-    save: () => { menuSave(); KX.editor.saved(); if (sbPanel) sbPanel.paintSel(); },
+    save: () => { menuSave(); KX.editor.saved(); stripRedraw(); if (sbPanel) sbPanel.paintSel(); },
     refresh: () => { menuSave(); KX.editor.saved(); stripRedraw(); },
     redraw: () => stripRedraw(),
     reopen: () => { if (sbOpen) openMwInsp(sbOpen); },
@@ -451,6 +459,7 @@
   }
   // 화면 전체를 다시 그리지 않고 띠 배너 하나만 바꿔요 → 스크롤이 움직이지 않아요
   function stripRedraw() {
+    sbPrevDraw();
     const old = sbOpen && $('.mw-sb[data-w="' + sbOpen + '"]', scr); if (!old) return renderMenu(true);
     const n = h(KX.strip.html(mw()[sbOpen], menuEdit ? 'pe-part pe-sel' : '', sbOpen));
     old.replaceWith(n);
@@ -585,7 +594,11 @@
       },
       onClose: () => { markSel(null); if (isSB(k) && sbOpen === k) { sbOpen = false; sbSel = null; sbPanel = null; renderMenu(true); } }
     });
-    if (isSB(k)) { sbPanel = KX.strip.panel(w, sbApi); pi.body.appendChild(sbPanel.el); }
+    if (isSB(k)) {
+      pi.el.classList.add('pe-sb');
+      sbPrev = h('<div class="sbi-top"></div>'); pi.el.insertBefore(sbPrev, pi.body); sbPrevDraw();
+      sbPanel = KX.strip.panel(w, sbApi); pi.body.appendChild(sbPanel.el);
+    }
     showSel(sel());
   }
   function renderMenu(keep, dir) {

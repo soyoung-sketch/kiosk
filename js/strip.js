@@ -385,14 +385,14 @@
   /* ── 편집창 아래 '꾸미기' 칸 ─────────────────────────────
      o: { sel(), select(id), refresh() 배너 다시 그리기, pick() 사진 고르기 → src } */
   S.panel = function (c, o) {
-    const el = h('<div class="sb-p"><div class="sb-hd"><b>꾸미기</b><small>배너 위의 것을 끌어서 옮기고, 모서리 ●로 크기 · 위 ●로 각도를 바꿔요</small></div>' +
+    const el = h('<div class="sb-p"><div class="sb-hd"></div>' +
       '<div class="sb-add"><button type="button" class="kb soft" data-a="t">' + KX.ic('edit') + '글자 넣기</button><button type="button" class="kb soft" data-a="i">' + KX.ic('image') + '사진 넣기</button><button type="button" class="kb soft" data-a="b">' + KX.ic('image') + '바탕 사진</button><button type="button" class="kb soft" data-a="s">' + KX.ic('spark') + '스티커</button>' +
       '<div class="sb-lk"></div><label class="sb-q">' + KX.ic('search') + '<input type="search" placeholder="아이콘 찾기 · 하트, 커피, 세일"></label></div>' +
       '<div class="sb-stk"><div class="sb-tabs"><button type="button" data-t="b" class="on">글자 배지</button><button type="button" data-t="e">그림</button><button type="button" data-t="s">도형</button><span class="sb-qn"></span></div><div class="sb-row"></div></div>' +
       '<button type="button" class="sb-lh"><b>레이어</b><small></small>' + KX.ic('down') + '</button><div class="sb-ls"></div><div class="sb-sel"></div></div>');
     // 견본으로 시작 — 눌러서 바꾸고, 그 위에서 고쳐 써요
     const SM = o.samples || S.SAMPLES, FROM = o.fromSample || S.fromSample;
-    const smp = h('<div class="sb-smp' + (o.samples ? ' sb-smp-w' : '') + (o.sar && o.sar < 1.2 ? ' sb-smp-t' : '') + '" style="--sar:' + (o.sar || 1.78) + '"><p class="sb-sh">견본으로 시작 <small>눌러서 바로 바꾸고, 글자 · 스티커를 고쳐 써요</small></p><div class="sb-sg"></div></div>');
+    const smp = h('<div class="sb-smp' + (o.samples ? ' sb-smp-w' : '') + (o.sar && o.sar < 1.2 ? ' sb-smp-t' : '') + '" style="--sar:' + (o.sar || 1.78) + '"><p class="sb-sh">템플릿</p><div class="sb-sg"></div></div>');
     SM.forEach((sm, i) => {
       const b = h('<button type="button" class="sb-sp">' + S.html(Object.assign({}, FROM(i), { h: 64, rad: 10 }), '', null) + '<span></span></button>');
       $('span', b).textContent = sm.n;
@@ -405,6 +405,9 @@
       $('.sb-sg', smp).appendChild(b);
     });
     $('.sb-hd', el).after(smp);
+    // 템플릿은 4개만 보이고 아래로 넘겨 봐요
+    const sg = $('.sb-sg', smp), fit4 = () => { const it = sg.children; if (it.length <= 4 || !it[3].offsetHeight) return; sg.style.maxHeight = (it[3].offsetTop + it[3].offsetHeight - it[0].offsetTop + 4) + 'px'; };
+    if (window.ResizeObserver) new ResizeObserver(fit4).observe(sg); else requestAnimationFrame(fit4);
     const stk = $('.sb-stk', el), ls = $('.sb-ls', el), selBox = $('.sb-sel', el);
     c.layers = c.layers || [];
     const add = (L) => { L.id = uid(); L.o = 100; L.r = L.r || 0; c.layers.push(L); o.select(L.id); o.refresh(); paint(); };

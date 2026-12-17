@@ -2332,3 +2332,17 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 
 /* 사진 꾸미기 그림자 줄 머리 */
 .sb-sel .sb-shh { grid-column: 1 / -1; margin: 6px 0 -6px; font-size: 19px; font-weight: 750; color: var(--ink); }
+
+/* 템플릿: 4개만 보이고 아래로 넘겨 봐요 */
+.sb-p > .sb-hd:empty { display: none; }
+.sb-smp .sb-sh { font-size: 19px; font-weight: 750; margin: 0 0 10px; }
+.sb-sg { position: relative; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.sb-smp-t .sb-sg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sb-smp-t .sb-sp > span { font-size: 14px; }
+
+/* 띠 배너 편집창: 위에 띠 배너 고정 + 아래 옵션만 넘겨요 · 배너 높이만큼 창이 길어져요 */
+.ed-insp.pe.pe-sb { max-height: calc(48% + var(--sbpv, 220px) + 48px); }
+.ed-insp.pe.pe-sb.top { max-height: calc(40% + var(--sbpv, 220px) + 48px); }
+.ed-insp.pe.pe-sb.fold .sbi-top { display: none; }
+.sbi-top { flex: none; padding: 4px 36px 20px; border-bottom: 1px solid var(--line); }
+.sbi-top .mw-sb { width: 100%; margin: 0; }
