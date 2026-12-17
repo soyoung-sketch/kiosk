@@ -2329,3 +2329,6 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 
 /* 규칙: 색 팔레트는 언제나 맨 앞 */
 .ed-cpop.ecp-top { z-index: 99990 !important; }
+
+/* 사진 꾸미기 그림자 줄 머리 */
+.sb-sel .sb-shh { grid-column: 1 / -1; margin: 6px 0 -6px; font-size: 19px; font-weight: 750; color: var(--ink); }

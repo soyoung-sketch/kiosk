@@ -240,6 +240,9 @@
     const fx = L.fx === 'shadow' ? 'text-shadow:0 .06em .18em rgba(0,0,0,.45);' : L.fx === 'pop' ? '-webkit-text-stroke:.16em ' + (col(L.lc) || '#fff') + ';paint-order:stroke fill;filter:drop-shadow(0 .07em 0 rgba(0,0,0,.28));letter-spacing:-.04em;' : L.fx === 'line' ? '-webkit-text-stroke:.06em ' + (col(L.lc) || '#fff') + ';paint-order:stroke fill;' : '';
     return 'font-size:' + L.s + 'cqh;color:' + col(L.col, '#111') + ';font-weight:' + (L.fw || 800) + ';font-family:' + (FONTS[L.font || ''] || 'inherit') + ';' + fx;
   }
+  // 그림자 진하기 (0~100) — 예전 '은은하게 · 진하게' 값도 읽어요
+  const dsV = (L) => L.dsv != null ? Number(L.dsv) : ({ soft: 40, deep: 75 }[L.ds] || 0);
+  const gsV = (L) => L.gsv != null ? Number(L.gsv) : ({ soft: 45, deep: 80 }[L.gs] || 0);
   // 사진 테두리: orig 원래 비율 · sq 정사각 · circle 원형 + 모서리 둥글기 · 테두리 선
   function imgStyle(L) {
     const fr = L.frame || 'orig';
@@ -248,23 +251,23 @@
     if (L.bw) st += 'border:' + L.bw + 'px solid ' + col(L.bc, '#fff') + ';';
     if (L.sh) st += 'box-shadow:0 10px 26px rgba(0,0,0,.28);';
     // 모양 그림자: 누끼 사진은 모양 그대로 그림자가 져요 (배너 높이 기준이라 크기가 바뀌어도 같은 느낌)
-    // dsz 크기(배) · dso 진하기(%) — 그림자가 얼마나 퍼지고 진한지 따로 조절해요
-    const k = L.dsz == null ? 1 : Number(L.dsz), a = (L.dso == null ? 100 : Number(L.dso)) / 100;
-    // dsa 방향(°) — 0 은 바로 아래, 오른쪽으로 돌리면 그림자가 오른쪽 아래로 져요
-    const ang = (Number(L.dsa) || 0) * Math.PI / 180, R2 = (v) => Math.round(v * 100) / 100;
-    const D = (y, b, c, al) => 'drop-shadow(' + R2(Math.sin(ang) * y * k) + 'cqh ' + R2(Math.cos(ang) * y * k) + 'cqh ' + Math.round(b * k * 100) / 100 + 'cqh rgba(' + c + ',' + Math.round(Math.min(1, al * a) * 100) / 100 + '))';
-    const DS = { soft: D(1.8, 2.4, '60,30,10', 0.32), deep: D(0.8, 0.9, '40,20,5', 0.22) + ' ' + D(3, 3.4, '40,20,5', 0.32) };
-    if (DS[L.ds]) st += 'filter:' + DS[L.ds] + ';';
+    // dsv 진하기(0 = 없음) · dsd 거리(가깝게 0 ↔ 멀게 100) · dsa 각도(0° = 바로 아래)
+    const dv = dsV(L);
+    if (dv > 0) {
+      const d = L.dsd == null ? 30 : Number(L.dsd), ang = (Number(L.dsa) || 0) * Math.PI / 180, R2 = (v) => Math.round(v * 100) / 100;
+      const off = 0.2 + d * 0.06, blur = 0.6 + d * 0.05, al = Math.min(0.9, dv / 100 * 0.75);
+      st += 'filter:drop-shadow(' + R2(Math.sin(ang) * off) + 'cqh ' + R2(Math.cos(ang) * off) + 'cqh ' + R2(blur) + 'cqh rgba(40,20,5,' + R2(al) + '));';
+    }
     // 가장자리를 흐리게 — 메뉴 사진의 바탕이 배너 바탕에 스며들어요
     if (L.soft) st += '-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 78%,transparent 100%);';
     return st;
   }
   // 바닥 그림자: 사진 아래 바닥에 깔리는 타원 그림자 (gs 진하기 · gsw 폭 % · gsy 위아래 %)
   function gsHtml(L) {
-    const A0 = { soft: 0.26, deep: 0.48 }[L.gs]; if (!A0) return '';
-    // gsh 두께(폭 대비 %) · gso 진하기(%)
-    const A = Math.min(1, A0 * (L.gso == null ? 100 : L.gso) / 100), th = L.gsh == null ? 20 : L.gsh;
-    const w = L.gsw == null ? 80 : L.gsw, y = L.gsy == null ? 3 : L.gsy;
+    // gsv 진하기(0 = 없음) · gsd 거리(사진에 붙게 0 ↔ 멀리 100) · gsr 각도
+    const v = gsV(L); if (!v) return '';
+    const d = L.gsd == null ? 20 : Number(L.gsd), A = Math.min(0.85, v / 100 * 0.6 * (1 - d / 250));
+    const w = 70 + d * 0.5, th = 16 + d * 0.12, y = 5 - d * 0.25;
     const c = (a) => 'rgba(40,20,5,' + Math.round(a * 100) / 100 + ')';
     return '<i class="sb-gs" style="width:' + w + '%;aspect-ratio:100/' + th + ';transform:translate(-50%,50%) rotate(' + (Number(L.gsr) || 0) + 'deg);bottom:' + y + '%;background:radial-gradient(closest-side,' + c(A) + ',' + c(A * 0.45) + ' 55%,transparent)"></i>';
   }
@@ -525,7 +528,7 @@
       } else {
         if (L.type === 'img') {
           const b = h('<div class="ef full sb-imgb"><div class="ef-l"><span>사진</span></div><div class="ef-c sb-ib"><button type="button" class="kb soft sm" data-a="ch">' + KX.ic('image') + '다른 사진</button><button type="button" class="kb soft sm" data-a="cut">' + KX.ic('spark') + '누끼 따기</button><button type="button" class="kb soft sm" data-a="ai">' + KX.ic('edit') + 'AI 이미지 편집</button></div></div>');
-          $('[data-a=ch]', b).onclick = async () => { const src = await o.pick({ cut: true }); if (src) { L.src = src; if (KX.editor.isCut(src)) Object.assign(L, { frame: 'orig', rad: 0, bw: 0, sh: false, ds: L.ds || 'soft' }); o.refresh(); paint(); } };
+          $('[data-a=ch]', b).onclick = async () => { const src = await o.pick({ cut: true }); if (src) { L.src = src; if (KX.editor.isCut(src)) Object.assign(L, { frame: 'orig', rad: 0, bw: 0, sh: false, ds: L.ds || 'soft', dsv: L.dsv || 40 }); o.refresh(); paint(); } };
           // 누끼: 배경을 지워 메뉴만 남겨요 (처음엔 모델을 받느라 조금 걸려요)
           $('[data-a=cut]', b).onclick = async (e) => {
             const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; const t0 = btn.innerHTML; btn.innerHTML = '배경 지우는 중…';
@@ -557,27 +560,21 @@
       if (shp && shp.rd) { if (L.rad == null) L.rad = shp.r0; F.push({ k: 'rad', type: 'range', l: '모서리 둥글기', min: 0, max: 50, step: 1, unit: '' }); }
       if (L.type === 'img') {
         if (L.soft === undefined) L.soft = false;
-        // 그림자 · 바닥 그림자 — 이름 오른쪽 '자세히' 를 누르면 크기 · 진하기 · 각도 칸이 바로 아래에 펼쳐져요
-        if (L.dsz == null) L.dsz = 1; if (L.dso == null) L.dso = 100; if (L.dsa == null) L.dsa = 0;
-        if (L.gsw == null) L.gsw = 80; if (L.gsh == null) L.gsh = 20; if (L.gsy == null) L.gsy = 3; if (L.gso == null) L.gso = 100; if (L.gsr == null) L.gsr = 0;
-        const SH = [{ v: '', l: '없음' }, { v: 'soft', l: '은은하게' }, { v: 'deep', l: '진하게' }];
-        const dOn = (k) => (p) => !!p[k] && !!det[k];
-        // 그림자 | 바닥 그림자 한 줄 — '자세히'를 누르면 그 아래에 칸이 펼쳐져요
-        F.push({ k: 'ds', type: 'seg', l: '그림자', opts: SH, det: 'ds' });
-        F.push({ k: 'gs', type: 'seg', l: '바닥 그림자', opts: SH, det: 'gs' });
-        F.push({ k: 'dsz', type: 'range', l: '크기', min: 0.2, max: 3, step: 0.05, when: dOn('ds'), sub: 1 });
-        F.push({ k: 'dso', type: 'range', l: '진하기', min: 10, max: 300, step: 5, unit: '%', when: dOn('ds'), sub: 1 });
-        F.push({ k: 'dsa', type: 'range', l: '방향 (0° = 바로 아래)', min: -180, max: 180, step: 1, unit: '°', when: dOn('ds'), sub: 1 });
-
-        F.push({ k: 'gsw', type: 'range', l: '폭', min: 20, max: 160, step: 1, unit: '%', when: dOn('gs'), sub: 1 });
-        F.push({ k: 'gsh', type: 'range', l: '두께', min: 5, max: 60, step: 1, unit: '%', when: dOn('gs'), sub: 1 });
-        F.push({ k: 'gsy', type: 'range', l: '위아래 위치', min: -20, max: 40, step: 1, unit: '%', when: dOn('gs'), sub: 1 });
-        F.push({ k: 'gso', type: 'range', l: '진하기', min: 10, max: 250, step: 5, unit: '%', when: dOn('gs'), sub: 1 });
-        F.push({ k: 'gsr', type: 'range', l: '기울기', min: -90, max: 90, step: 1, unit: '°', when: dOn('gs'), sub: 1 });
+        // 그림자 · 바닥 그림자 — 각각 '진하기 | 거리 | 각도' 게이지 한 줄 (진하기 0 = 그림자 없음)
+        if (L.dsv == null) L.dsv = dsV(L); if (L.dsd == null) L.dsd = 30; if (L.dsa == null) L.dsa = 0;
+        if (L.gsv == null) L.gsv = gsV(L); if (L.gsd == null) L.gsd = 20; if (L.gsr == null) L.gsr = 0;
+        F.push({ type: 'head', l: '그림자', cls: 'sb-shh' });
+        F.push({ k: 'dsv', type: 'range', l: '진하기', min: 0, max: 100, step: 1, unit: '', g3: 'ds' });
+        F.push({ k: 'dsd', type: 'range', l: '거리 (가깝게↔멀게)', min: 0, max: 100, step: 1, unit: '', g3: 'ds' });
+        F.push({ k: 'dsa', type: 'range', l: '각도', min: -180, max: 180, step: 1, unit: '°', g3: 'ds' });
+        F.push({ type: 'head', l: '바닥 그림자', cls: 'sb-shh' });
+        F.push({ k: 'gsv', type: 'range', l: '진하기', min: 0, max: 100, step: 1, unit: '', g3: 'gs' });
+        F.push({ k: 'gsd', type: 'range', l: '거리 (가깝게↔멀게)', min: 0, max: 100, step: 1, unit: '', g3: 'gs' });
+        F.push({ k: 'gsr', type: 'range', l: '각도', min: -90, max: 90, step: 1, unit: '°', g3: 'gs' });
         F.push({ k: 'soft', type: 'seg', l: '가장자리', opts: [{ v: false, l: '그대로' }, { v: true, l: '흐리게' }] });
       }
       F.forEach((f) => {
-        const e = KX.editor.field(f, L, () => { if (f.k === 'fx' || f.k === 'frame' || f.k === 'sh' || f.k === 'al' || f.k === 'soft' || f.k === 'gs' || f.k === 'ds') { o.refresh(); paintSel(); } else if (/^(gsw|gsh|gsy|gso|gsr|dsz|dso|dsa)$/.test(f.k)) o.refresh(); else ch(); });
+        const e = KX.editor.field(f, L, () => { if (f.k === 'fx' || f.k === 'frame' || f.k === 'sh' || f.k === 'al' || f.k === 'soft' || f.k === 'gs' || f.k === 'ds') { o.refresh(); paintSel(); } else if (/^(gsv|gsd|gsr|dsv|dsd|dsa)$/.test(f.k)) o.refresh(); else ch(); });
         if (f.full) e.classList.add('full'); if (f.sub) e.classList.add('sb-det'); if (f.cls) e.classList.add(f.cls);
         // 테두리: 두께 줄 왼쪽에 색 동그라미 (누르면 색 고르기)
         if (f.bd) {
@@ -593,7 +590,7 @@
           $('.ef-l', e).appendChild(fb);
         }
         // 세 칸 한 줄로 묶기
-        if (f.g3) { let r3 = $('.sb-r3', selBox); if (!r3) { r3 = h('<div class="sb-r3"></div>'); selBox.appendChild(r3); } r3.appendChild(e); return; }
+        if (f.g3) { const g = String(f.g3); let r3 = $('.sb-r3[data-g="' + g + '"]', selBox); if (!r3) { r3 = h('<div class="sb-r3" data-g="' + g + '"></div>'); selBox.appendChild(r3); } r3.appendChild(e); return; }
         selBox.appendChild(e);
       });
       // 버튼 링크: 메뉴 하나 · 카테고리 — 버튼 스티커뿐 아니라 글자 · 사진에도 걸 수 있어요
