@@ -1,0 +1,133 @@
+/* 메뉴 관리 · 옵션 · 매장 설정 (키오스크 시트·관리자 페이지 공용, em 단위) */
+.ma { display: flex; flex-direction: column; gap: 1em; height: 100%; min-height: 0; }
+.ma-top { display: flex; gap: .6em; align-items: center; flex-wrap: wrap; }
+.ma-q { flex: 1; min-width: 8em; height: 2.4em; border-radius: 999px; }
+.ma-body { flex: 1; min-height: 0; }
+.ma-body:has(.ma-cats) { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 1.2em; }
+.ma-cats { display: flex; flex-direction: column; gap: .35em; }
+.ma-cat { display: flex; align-items: center; gap: .5em; padding: .75em .95em; border-radius: .9em; font-weight: 700; text-align: left; transition: background .2s; }
+.ma-cat span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-cat em { font-style: normal; font-size: .8em; color: var(--gray); }
+.ma-cat:hover { background: var(--line-2); }
+.ma-cat.on { background: var(--ink); color: #fff; }
+.ma-cat.on em { color: rgba(255,255,255,.6); }
+.ma-cat.add { color: var(--ac-deep); }
+.ma-cat.add svg { width: 1.1em; height: 1.1em; }
+.ma-tip { font-size: .75em; color: var(--gray-2); margin: .4em .3em; line-height: 1.5; }
+.ma-list { display: flex; flex-direction: column; gap: .5em; min-width: 0; }
+.ma-row { display: flex; align-items: center; gap: .8em; padding: .55em .7em .55em .55em; border-radius: 1.1em; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); animation: msgIn .35s var(--ease) both; }
+.ma-row .thumb { width: 3.6em; height: 3.6em; border-radius: .8em; flex: none; }
+.ma-row .thumb.emo span { font-size: 1.7em; }
+.ma-row.so .thumb { filter: grayscale(1); opacity: .6; }
+.ma-row.hid { opacity: .55; }
+.ma-tx { flex: 1; min-width: 0; cursor: pointer; }
+.ma-tx b { display: block; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-tx small { color: var(--gray); font-size: .85em; }
+.ma-so { display: flex; flex-direction: column; align-items: center; gap: .2em; }
+.ma-so small { font-size: .7em; color: var(--gray); font-weight: 700; }
+.ma-ord { display: flex; flex-direction: column; }
+.ma-ord .ib { width: 1.8em; height: 1.4em; border-radius: .5em; }
+.ma-empty { text-align: center; padding: 2em 1em; color: var(--gray); }
+.ma-empty img { height: 7em; margin: 0 auto .6em; }
+.ma-groups { display: flex; flex-direction: column; gap: .5em; }
+.ma-grp { display: flex; align-items: center; gap: .8em; padding: 1em 1.1em; border-radius: 1.1em; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+.ma-grp > div { flex: 1; min-width: 0; }
+.ma-grp b { display: block; font-weight: 800; }
+.ma-grp small { color: var(--gray); font-size: .85em; }
+.ma-grp em { font-style: normal; font-size: .75em; font-weight: 800; padding: .3em .7em; border-radius: 999px; background: var(--line-2); color: var(--gray); }
+.ma-grp em.req { background: var(--ac-soft); color: var(--ac-deep); }
+.ma-grp svg { width: 1.1em; height: 1.1em; color: var(--gray-2); }
+.mi-sheet { width: min(44em, 94%) !important; }
+.mi { display: grid; grid-template-columns: 13em minmax(0, 1fr); gap: 1.4em; }
+.mi-ph { display: flex; flex-direction: column; gap: .7em; }
+.mi-img { aspect-ratio: 1; border-radius: 1.2em; overflow: hidden; background: var(--line-2); }
+.mi-img .thumb { width: 100%; height: 100%; }
+.mi-img .thumb.emo span { font-size: 5em; }
+.mi-ph .row { flex-direction: column; align-items: stretch; gap: .4em; }
+.mi-bd, .mi-gr { display: flex; flex-wrap: wrap; gap: .4em; }
+.mi-tr { display: flex; flex-direction: column; gap: .4em; }
+.og-o { display: flex; align-items: center; gap: .5em; margin-bottom: .45em; }
+.og-o .inp { height: 2.5em; }
+.og-o .pr { width: 7em; flex: none; }
+.og-o .so { display: flex; align-items: center; gap: .3em; font-size: .85em; color: var(--gray); }
+.og-o .so small { font-size: .8em; }
+.ss section { padding: 1.1em 0; border-bottom: 1px solid var(--line-2); }
+.ss section:last-child { border: 0; }
+.ss h4 { margin: 0 0 .9em; font-size: 1.02em; font-weight: 800; }
+.ss-p { margin: -.4em 0 1em; color: var(--gray); font-size: .88em; }
+.ss-g { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8em; }
+.ss-logo { display: flex; gap: 1em; align-items: center; margin-bottom: 1em; }
+.ss-logo .lg { width: 4.4em; height: 4.4em; border-radius: 1.2em; background: var(--ac); color: var(--ac-ink); display: grid; place-items: center; font-size: 1.4em; font-weight: 850; overflow: hidden; }
+.ss-logo .lg img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.ss-logo > div:last-child { display: flex; gap: .4em; flex-wrap: wrap; }
+.ss-langs { display: flex; flex-wrap: wrap; gap: .4em; }
+.ss .seg { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .ma-body:has(.ma-cats) { grid-template-columns: 1fr; }
+  .ma-cats { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .ma-cat { flex: none; }
+  .ma-tip { display: none; }
+  .mi { grid-template-columns: 1fr; }
+  .mi-ph { display: grid; grid-template-columns: 7em 1fr; align-items: center; }
+  .ss-g { grid-template-columns: 1fr; }
+  .ma-ord { display: none; }
+}
+.wsub { transition: opacity .25s; }
+.wsub.off { opacity: .35; pointer-events: none; }
+
+/* 메뉴 수정 — 품절 · 숨기기 맨 위, 매운 정도 · 알레르기 접기 */
+.mi-st { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 12px; }
+.mi-sw { display: inline-flex; align-items: center; gap: 8px; font-size: .9em; font-weight: 600; color: var(--ink); }
+.mi-sw .sw { transform: scale(.8); transform-origin: left center; margin-right: -6px; }
+.mi-fold { border-radius: 16px; background: var(--line-2); padding: 0 1em; }
+.mi-fold summary { list-style: none; display: flex; align-items: center; gap: .6em; padding: .9em 0; cursor: pointer; }
+.mi-fold summary::-webkit-details-marker { display: none; }
+.mi-fold summary b { font-weight: 700; }
+.mi-fold summary small { flex: 1; color: var(--gray); font-size: .86em; }
+.mi-fold summary i { display: flex; transition: transform .25s; }
+.mi-fold[open] summary i { transform: rotate(180deg); }
+.mi-fold[open] { padding-bottom: .8em; }
+.thumb.th { background-size: auto 66%, cover !important; background-position: center 62%, center 70% !important; background-repeat: no-repeat !important; }
+
+/* 사진 테마 창 */
+.pth-sheet { width: min(860px, 94%); }
+.pth-tip { color: var(--gray); margin: 0 0 14px; line-height: 1.5; }
+.pth-tip b { color: var(--ink); }
+.pth-st { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--line-2); margin-bottom: 16px; }
+.pth-st > div { flex: 1; min-width: 0; }
+.pth-st b { display: block; font-weight: 700; }
+.pth-st small { display: block; color: var(--gray); font-size: .86em; margin-top: 2px; }
+.pth-bar { display: block; height: 6px; border-radius: 6px; background: var(--line); margin-top: 8px; overflow: hidden; }
+.pth-bar em { display: block; height: 100%; background: var(--ink); border-radius: 6px; transition: width .3s; }
+.pth-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pth-gl { grid-column: 1 / -1; font-size: 14px; font-weight: 700; color: var(--gray); margin-top: 6px; }
+.pth-c { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 18px; background: var(--line-2); font-weight: 650; box-shadow: inset 0 0 0 2px transparent; }
+.pth-c.on { background: var(--card); box-shadow: inset 0 0 0 3px var(--ink); }
+.pth-c i { display: block; aspect-ratio: 4 / 3; border-radius: 13px; background: center/cover no-repeat var(--line); }
+.pth-c i.th { background-size: auto 66%, cover; background-position: center 62%, center 70%; }
+.pth-c span { padding: 0 4px 4px; text-align: left; font-size: 15px; }
+.pth-c .rec { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 11px; font-style: normal; }
+@media (max-width: 640px) { .pth-g { grid-template-columns: repeat(2, 1fr); } }
+.ss .al-ph.off { opacity: .4; pointer-events: none; }
+.ss .ss-p { margin: 0 0 .6em; font-size: 13px; }
+.ss [data-a=notiPerm], .ss [data-a=alTest] { margin: 4px 0 10px; }
+
+/* 설정 한 줄 (이름·설명 왼쪽, 스위치·고르기 오른쪽) — 키오스크·관리자·POS 공통
+   (예전엔 키오스크 CSS 에만 있어서 관리자·POS 에선 줄이 흐트러졌어요) */
+.ps-row { display: flex; align-items: center; gap: 1em; min-height: 3.4em; padding: .7em 0; border-bottom: 1px solid var(--line-2); box-sizing: border-box; }
+.ps-row > div:first-child { flex: 1; min-width: 0; display: block; }
+.ps-row > :last-child:not(:first-child) { flex: none; }
+.ps-row b { display: block; font-weight: 700; }
+.ps-row small { display: block; color: var(--gray); font-size: .82em; margin-top: .15em; line-height: 1.4; }
+.ps-row.dd > div:first-child { flex: none; }
+.ps-row.dd b { white-space: nowrap; }
+.ps-row.dd > :last-child { flex: 1; min-width: 0; }
+.ss .ps-row + .fld, .ss .ps-row + .ss-g { margin-top: 1em; }
+/* 메뉴 관리 위쪽 도구 줄: 고르기 · 검색 · 버튼 높이를 하나로 */
+.ma-top { --h: 40px; }
+.ma-top > .seg, .ma-top > .inp, .ma-top > .kb { height: var(--h); box-sizing: border-box; }
+.ma-top > .seg { padding: .25em; align-items: stretch; }
+.ma-top > .seg button { height: auto; }
+.ma-top > .kb { padding: 0 1.1em; }
+/* 바탕이 고른 상품 사진(pk) — 잘리지 않게 통째로, 남는 곳은 사진 바탕색으로 */
+.thumb.pk { background-color: #f8efe7; background-size: contain; }

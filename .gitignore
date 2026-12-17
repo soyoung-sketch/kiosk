@@ -1,0 +1,10 @@
+# 깃허브에 안 올리는 것 (원본 이미지 · 백업 · 아티팩트 빌드 · 작업 메모)
+.claude/
+_backup_v1/
+backup-menu-photos/
+dist-artifact/
+image/
+/1.png
+/2.png
+/3.png
+검토보고서.md

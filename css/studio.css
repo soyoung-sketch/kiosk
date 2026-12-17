@@ -1,0 +1,9 @@
+/* studio.html — 관리자 화면 위에 뜨는 배너 꾸미기 창 */
+html, body.studio-body { background: transparent !important; }
+.studio-stage { background: transparent !important; box-shadow: none !important; overflow: visible !important; }
+/* 무대 높이 안에서 창이 다 보이게 */
+.studio-stage .sheet.sb-studio { max-height: calc(100% - 40px) !important; }
+/* 크기 고르기 줄 */
+.sbs-sz { display: flex; align-items: center; gap: 14px; }
+.sbs-sz > span { flex: none; font-size: 20px; font-weight: 800; color: var(--gray); }
+.sbs-sz > .seg { flex: 1; }
