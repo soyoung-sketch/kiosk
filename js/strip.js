@@ -303,17 +303,18 @@
     return '<i class="sb-gs" style="width:' + w + '%;aspect-ratio:100/' + th + ';transform:translate(-50%,50%) rotate(' + (Number(L.gsr) || 0) + 'deg);bottom:' + y + '%;background:radial-gradient(closest-side,' + c(A) + ',' + c(A * 0.45) + ' 55%,transparent)"></i>';
   }
   function layerHtml(L) {
+    if (L.hid) return ''; // 숨김
     let inner = '';
     if (L.type === 'text') inner = '<span class="sb-t" style="' + tstyle(L) + '">' + esc(L.text || '') + '</span>';
     else if (L.type === 'img') inner = gsHtml(L) + '<img src="' + esc(L.src || '') + '" alt="" draggable="false" style="' + imgStyle(L) + '">';
     else inner = stkSvg(L);
     // go: 버튼 링크 ('item:메뉴id' · 'cat:카테고리id') — 손님 화면에서 누르면 이동해요
     const go = L.go && !L.bgl ? ' sb-go" data-go="' + esc(L.go) : '';
-    return '<div class="sb-l sbt-' + L.type + (L.bgl ? ' bgl' : '') + go + '" data-id="' + L.id + '" style="' + lstyle(L) + '">' + inner + '</div>';
+    return '<div class="sb-l sbt-' + L.type + (L.bgl ? ' bgl' : '') + (L.lock ? ' lk' : '') + go + '" data-id="' + L.id + '" style="' + lstyle(L) + '">' + inner + '</div>';
   }
   // 바탕 사진은 배너 밖으로 나간 부분이 잘려 보이도록 따로 한 번 더 그려요
   function bgLayersHtml(c) {
-    const B = (c.layers || []).filter((L) => L.bgl && L.type === 'img');
+    const B = (c.layers || []).filter((L) => L.bgl && L.type === 'img' && !L.hid);
     return B.length ? '<div class="sb-bgc">' + B.map((L) => '<div class="sb-l sbt-img" data-bid="' + L.id + '" style="' + lstyle(L) + '"><img src="' + esc(L.src || '') + '" alt="" draggable="false" style="' + imgStyle(L) + '"></div>').join('') + '</div>' : '';
   }
   // cls: 편집 표시용 클래스 (pe-part 등)
@@ -381,7 +382,7 @@
         const a = Math.min(x0, ev.clientX), b = Math.min(y0, ev.clientY), a2 = Math.max(x0, ev.clientX), b2 = Math.max(y0, ev.clientY);
         Object.assign(mq.style, { left: ((a - r.left) / r.width) * 100 + '%', top: ((b - r.top) / r.height) * 100 + '%', width: ((a2 - a) / r.width) * 100 + '%', height: ((b2 - b) / r.height) * 100 + '%' });
         ids = [];
-        lay.querySelectorAll('.sb-l:not(.bgl)').forEach((n) => {
+        lay.querySelectorAll('.sb-l:not(.bgl):not(.lk)').forEach((n) => {
           const q = n.getBoundingClientRect(), cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
           const inn = cx >= a && cx <= a2 && cy >= b && cy <= b2;
           n.classList.toggle('gsel', inn); if (inn) ids.push(n.dataset.id);
@@ -456,7 +457,8 @@
     lay.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.sb-ie')) return; // 고치는 중인 글칸은 그대로
       // 묶음 상자나 묶음 안의 것을 잡으면 묶음 통째로
-      const hit = e.target.closest('.sb-l');
+      let hit = e.target.closest('.sb-l');
+      if (hit && hit.classList.contains('lk')) hit = null;
       if (e.target.closest('.sb-grp') || (hit && G.size > 1 && G.has(hit.dataset.id))) return groupDrag(e);
       // 빈 곳(바탕 사진 위 포함)을 끌면 여러 개 고르기 — 바탕 사진을 골라 둔 때만 바탕 사진을 옮겨요
       if (!hit || hit.classList.contains('bgl')) {
@@ -465,7 +467,7 @@
       }
       clearG();
       // 빈 곳을 누르면 바탕 사진을 잡아요 (바탕 사진이 있을 때)
-      const n = e.target.closest('.sb-l') || lay.querySelector('.sb-l.bgl'); if (!n) return;
+      const n = hit || lay.querySelector('.sb-l.bgl'); if (!n) return;
       // 같은 글자를 빨리 두 번 누르면 바로 고치기
       const now = Date.now();
       if (n.classList.contains('sbt-text') && lastTap.id === n.dataset.id && now - lastTap.t < 380 && !e.target.classList.contains('sb-h')) {
@@ -541,7 +543,7 @@
       '<div class="sb-add"><button type="button" class="kb soft" data-a="t">' + KX.ic('edit') + '글자 넣기</button><button type="button" class="kb soft" data-a="i">' + KX.ic('image') + '사진 넣기</button><button type="button" class="kb soft" data-a="b">' + KX.ic('image') + '바탕 사진</button><button type="button" class="kb soft" data-a="s">' + KX.ic('spark') + '스티커</button>' +
       '<div class="sb-lk"></div><label class="sb-q">' + KX.ic('search') + '<input type="search" placeholder="아이콘 찾기 · 하트, 커피, 세일"></label></div>' +
       '<div class="sb-stk"><div class="sb-tabs"><button type="button" data-t="b" class="on">글자 배지</button><button type="button" data-t="e">그림</button><button type="button" data-t="s">도형</button><span class="sb-qn"></span></div><div class="sb-row"></div></div>' +
-      '<button type="button" class="sb-lh"><b>레이어</b><small></small>' + KX.ic('down') + '</button><div class="sb-ls"></div><div class="sb-sel"></div></div>');
+      '<button type="button" class="sb-lh"><b>레이어</b><small></small><em>접기</em>' + KX.ic('down') + '</button><div class="sb-ls"></div><div class="sb-sel"></div></div>');
     // 견본으로 시작 — 눌러서 바꾸고, 그 위에서 고쳐 써요
     const SM = o.samples || S.SAMPLES, FROM = o.fromSample || S.fromSample;
     const smp = h('<div class="sb-smp' + (o.samples ? ' sb-smp-w' : '') + (o.sar && o.sar < 1.2 ? ' sb-smp-t' : '') + '" style="--sar:' + (o.sar || 1.78) + '"><p class="sb-sh">템플릿</p><div class="sb-sg"></div></div>');
@@ -613,7 +615,8 @@
     const NAME = (L) => (L.type === 'text' ? '글자 · ' + (L.text || '').slice(0, 14) : L.type === 'img' ? (L.bgl ? '바탕 사진' : '사진') : '스티커 · ' + (L.e || (STK[L.k] || {}).l));
     o._paint = () => paint(); // 배너 위 ✕ 로 뺐을 때 목록도 다시 그려요
     const lh = $('.sb-lh', el);
-    lh.onclick = () => { el.classList.toggle('ls-on'); };
+    el.classList.add('ls-on'); // 처음부터 펼쳐서 보여줘요
+    lh.onclick = () => { el.classList.toggle('ls-on'); $('em', lh).textContent = el.classList.contains('ls-on') ? '접기' : '펼치기'; };
     function paint() {
       el.style.display = c.mode === 'img' ? 'none' : '';
       $('small', lh).textContent = c.layers.length ? c.layers.length + '개' : '';
@@ -623,12 +626,16 @@
       c.layers.slice().reverse().forEach((L) => {
         const i = c.layers.indexOf(L);
         const thumb = L.type === 'text' ? '<i class="sb-tx">가</i>' : L.type === 'img' ? '<i style="background-image:url(&quot;' + esc(L.src) + '&quot;)"></i>' : '<i>' + stkSvg(L) + '</i>';
-        const r = h('<div class="sb-li' + (L.id === o.sel() ? ' on' : '') + '">' + thumb + '<span></span>' +
+        const r = h('<div class="sb-li' + (L.id === o.sel() ? ' on' : '') + (L.hid ? ' hid' : '') + (L.lock ? ' lkd' : '') + '">' + thumb + '<span></span>' +
+          '<button type="button" class="ib' + (L.hid ? ' off' : '') + '" data-a="vis" title="' + (L.hid ? '보이기' : '숨기기') + '">' + KX.ic('eye') + '</button>' +
+          '<button type="button" class="ib' + (L.lock ? ' act' : '') + '" data-a="lk" title="' + (L.lock ? '잠금 풀기' : '잠그기 (배너 위에서 안 움직여요)') + '">' + KX.ic('lock') + '</button>' +
           '<button type="button" class="ib" data-a="up" title="앞으로">' + KX.ic('up') + '</button><button type="button" class="ib" data-a="dn" title="뒤로">' + KX.ic('down') + '</button>' +
           '<button type="button" class="ib" data-a="cp" title="복사">' + KX.ic('layers') + '</button><button type="button" class="ib danger" data-a="rm" title="지우기">' + KX.ic('trash') + '</button></div>');
         $('span', r).textContent = NAME(L);
         r.onclick = (e) => { if (e.target.closest('button')) return; o.select(L.id); o.refresh(); paint(); };
         const swap = (j) => { if (j < 0 || j >= c.layers.length) return; c.layers.splice(i, 1); c.layers.splice(j, 0, L); o.refresh(); paint(); };
+        $('[data-a=vis]', r).onclick = () => { L.hid = !L.hid; if (L.hid && o.sel() === L.id) o.select(null); o.save && o.save(); o.refresh(); paint(); };
+        $('[data-a=lk]', r).onclick = () => { L.lock = !L.lock; o.save && o.save(); o.refresh(); paint(); };
         $('[data-a=up]', r).onclick = () => swap(i + 1);
         $('[data-a=dn]', r).onclick = () => swap(i - 1);
         $('[data-a=cp]', r).onclick = () => { const n = Object.assign({}, L, { id: uid(), x: L.x + 4, y: L.y + 6 }); c.layers.splice(i + 1, 0, n); o.select(n.id); o.refresh(); paint(); };

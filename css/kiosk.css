@@ -2357,3 +2357,21 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .sb-grp .sb-h { display: block; }
 .sb-grp .sb-x { display: grid; place-items: center; }
 .sb-grp .sb-gn { position: absolute; right: 8px; top: -40px; height: 30px; padding: 0 12px; border-radius: 999px; background: #2B6BFF; color: #fff; font-size: 16px; font-weight: 800; line-height: 30px; white-space: nowrap; pointer-events: none; }
+
+/* 레이어 칸 — 템플릿처럼 굵은 이름, 처음부터 펼쳐서, 버튼은 또렷하게 */
+.sb-p .sb-lh { height: 52px; padding: 0 2px; color: var(--ink); font-size: 19px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+.sb-p .sb-lh b { font-weight: 750; }
+.sb-p .sb-lh small { color: var(--gray); font-weight: 600; }
+.sb-p .sb-lh em { margin-left: auto; font-style: normal; font-size: 15px; font-weight: 600; color: var(--gray); }
+.sb-p .sb-lh svg { margin-left: 4px; }
+.sb-p .sb-li { gap: 6px; }
+.sb-p .sb-li .ib { width: 44px; height: 44px; color: #2F3238; border-radius: 12px; }
+.sb-p .sb-li .ib:hover { background: rgba(0,0,0,.06); }
+.sb-p .sb-li .ib svg { width: 21px; height: 21px; }
+.sb-p .sb-li .ib.danger { color: #E5484D; }
+.sb-p .sb-li .ib.off { color: #B4B8C0; }
+.sb-p .sb-li .ib.act { color: #2B6BFF; background: rgba(43,107,255,.10); }
+.sb-p .sb-li.hid > i, .sb-p .sb-li.hid > span { opacity: .4; }
+.sb-p .sb-li.lkd > span::after { content: ' · 잠김'; color: #2B6BFF; font-size: 15px; font-weight: 700; }
+.sb-ed .sb-l.lk { cursor: default; }
+.sb-ed .sb-l.lk:hover { outline: none; }
