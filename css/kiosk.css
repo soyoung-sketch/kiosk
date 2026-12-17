@@ -2326,3 +2326,6 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .sb-lk .dd-btn svg { width: 22px; height: 22px; flex: none; color: var(--gray); }
 .sb-lk .sb-lk-off { opacity: .5; }
 .sb-lk .sb-lk-off::after { display: none; }
+
+/* 규칙: 색 팔레트는 언제나 맨 앞 */
+.ed-cpop.ecp-top { z-index: 99990 !important; }

@@ -223,17 +223,19 @@
         paintG();
       }
       // 사진 꾸미기 같은 창(시트) 안의 색 칸이면 그 창 위에 띄워요 (편집 창 뒤로 숨지 않게)
-      const inSheet = anchor && anchor.closest ? anchor.closest('.sheet') : null;
+      // 규칙: 색 팔레트는 언제나 맨 앞 — 열린 창(시트)이 있으면 그 창 위에 띄워요
+      if (anchor && !anchor.isConnected) anchor = document.activeElement && document.activeElement.isConnected && document.activeElement !== document.body ? document.activeElement : null;
+      const inSheet = (anchor && anchor.closest ? anchor.closest('.sheet') : null) || [...document.querySelectorAll('.sheet.in')].pop() || null;
       const pin = inSheet ? null : ext ? ext.el : insp; // 지금 열린 설정 창 (홈 위젯 또는 결제·장바구니 부분)
       // 편집 화면 밖(사진 꾸미기 · 배너 만들기 창)에서는 화면 무대(#stage)에 띄워요
       const host = inSheet ? inSheet.parentElement : ext ? $("#stage") : insp ? insp.parentElement : stage || KX.uiRoot || $('#stage') || document.body;
-      if (inSheet) el.classList.add('ecp-top');
+      el.classList.add('ecp-top');
       host.appendChild(el);
       // 고르는 동안 설정 창은 잠깐 숨기고, 고치는 위젯 바로 위(자리 없으면 아래)에 띄워서 바뀌는 색이 보이게
       // 부분 편집창(ext)은 그대로 두고 그 위에 띄워요 — 홈 위젯 설정창만 잠깐 숨겨요
       if (pin && !ext) pin.classList.add("peek");
       const hr = host.getBoundingClientRect(), s = KX.stageScale || (host.offsetWidth ? hr.width / host.offsetWidth : 1) || 1, SH = KX.stageH || host.offsetHeight || 1920;
-      const wdEl = inSheet ? anchor : (ext && ext.target) || (!ext && $('.wd[data-id="' + inspId + '"]', canvas)) || anchor || pin;
+      const wdEl = inSheet ? anchor || inSheet : (ext && ext.target) || (!ext && $('.wd[data-id="' + inspId + '"]', canvas)) || anchor || pin || host;
       const ar = wdEl.getBoundingClientRect();
       const W = 460; el.style.width = W + 'px'; const PH = el.offsetHeight || 560;
       const wl = (ar.left - hr.left) / s, wt = (ar.top - hr.top) / s, wb = (ar.bottom - hr.top) / s;
@@ -245,6 +247,8 @@
         x2 = KX.clamp((an.left - hr.left) / s + (an.width / s - W) / 2, 20, 1080 - W - 20);
         y = KX.clamp((pr.top - hr.top) / s + 30, 20, SH - PH - 20);
       }
+      // 규칙: 팔레트는 항상 화면 안에 다 보이게
+      y = KX.clamp(y, 20, Math.max(20, SH - PH - 20));
       Object.assign(el.style, { left: x2 + 'px', top: y + 'px', width: W + 'px' });
       requestAnimationFrame(() => el.classList.add('in'));
       // 머리 줄을 끌어 옮기기
@@ -692,7 +696,7 @@
         b.onclick = async () => {
           const old = props[x.k];
           const isBg = x.grad || (x.grad !== false && /바탕|배경|띠 바탕/.test(x.l));
-          const col = await colorPop(hexOf(String(old || '').indexOf('gradient') > -1 ? 'ink' : old || 'ink'), x.l, wrapEl, (hex) => { props[x.k] = hex; if (ext || inspId) liveR(); else changed(); }, () => { delete props[x.k]; if (ext || inspId) liveR(); else changed(); }, isBg ? old || true : false);
+          const col = await colorPop(hexOf(String(old || '').indexOf('gradient') > -1 ? 'ink' : old || 'ink'), x.l, wrapEl.isConnected ? wrapEl : b, (hex) => { props[x.k] = hex; if (ext || inspId) liveR(); else changed(); }, () => { delete props[x.k]; if (ext || inspId) liveR(); else changed(); }, isBg ? old || true : false);
           if (col === '__reset') delete props[x.k]; else if (col) props[x.k] = col; else props[x.k] = old;
           if (props[x.k] === undefined) delete props[x.k];
           changed(); paint();

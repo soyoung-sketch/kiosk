@@ -83,8 +83,9 @@ textarea.inp { height: auto; min-height: 5.5em; padding: .8em 1em; resize: verti
 .sw.on { background: var(--ac); }
 .sw.on::after { transform: translateX(1.2em); }
 .range { -webkit-appearance: none; appearance: none; width: 100%; height: .4em; border-radius: 999px; background: var(--line); outline: 0; }
-.range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.4em; height: 1.4em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .25em var(--ac), 0 .2em .5em rgba(0,0,0,.2); cursor: pointer; }
-.range::-moz-range-thumb { width: 1.2em; height: 1.2em; border-radius: 50%; background: #fff; border: .25em solid var(--ac); }
+/* 모든 편집창 슬라이더: 작고 연한 회색 동그라미 */
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.05em; height: 1.05em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .2em #B9C0CC, 0 .1em .35em rgba(0,0,0,.15); cursor: pointer; }
+.range::-moz-range-thumb { width: .85em; height: .85em; border-radius: 50%; background: #fff; border: .2em solid #B9C0CC; }
 .chip { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: .35em; height: 2.1em; padding: 0 .9em; border-radius: 999px; background: var(--line-2); font-size: .88em; font-weight: 650; color: var(--ink-2); transition: background .2s, color .2s, transform .2s; }
 .chip.on { background: var(--ac); color: var(--ac-ink); }
 .chip:active { transform: scale(.95); }
