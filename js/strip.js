@@ -507,13 +507,14 @@
           L.sh = false;
           if (!L.frame) L.frame = 'orig'; // 처음엔 '원래 비율'
           F.push({ full: true, k: 'frame', type: 'seg', l: '사진 모양', opts: [{ v: 'orig', l: '원래 비율' }, { v: 'sq', l: '정사각' }, { v: 'circle', l: '원형' }], cls: 'sb-frame' });
-          // 세 칸 한 줄: 테두리 두께 | 테두리 색 | 크기
-          F.push({ k: 'bw', type: 'range', l: '테두리 두께', min: 0, max: 20, step: 1, unit: 'px', g3: 1 });
-          F.push({ type: 'colors', l: '테두리 색', items: [{ k: 'bc', l: '테두리 색' }], g3: 1 });
+          // 한 줄: 테두리(왼쪽 색 + 두께) | 모서리 둥글기
+          if (L.bw == null) L.bw = 0; if (L.rad == null) L.rad = 0;
+          F.push({ k: 'bw', type: 'range', l: '테두리', min: 0, max: 20, step: 1, unit: 'px', bd: 1 });
+          F.push({ k: 'rad', type: 'range', l: '모서리 둥글기', min: 0, max: 50, step: 1, unit: '%', when: (p) => p.frame !== 'circle' });
         }
         const isShp = L.type === 'stk' && !L.e && STK[L.k] && STK[L.k].fn;
         if (isShp) F.push({ type: 'colors', l: '도형 색', items: [{ k: 'fc', l: '도형 색', grad: false }], g3: 1 });
-        F.push({ k: 'w', type: 'range', l: L.type === 'img' || isShp ? '크기' : '크기 (배너 폭 대비)', min: 2, max: L.bgl ? 400 : 150, step: 1, unit: '%', g3: L.type === 'img' || isShp ? 1 : 0 });
+        F.push({ k: 'w', type: 'range', l: L.type === 'img' || isShp ? '크기' : '크기 (배너 폭 대비)', min: 2, max: L.bgl ? 400 : 150, step: 1, unit: '%', g3: isShp ? 1 : 0 });
       }
       // 크기 | 각도 · 가로 | 세로 · 투명도 | 그림자 · (모서리 둥글기) — 숨는 칸은 맨 끝이라 줄이 밀리지 않아요
       // 각도 · 위치는 칸 대신 화면에서 끌어 옮기고 위 ● 로 돌려요
@@ -538,11 +539,16 @@
         F.push({ k: 'gso', type: 'range', l: '진하기', min: 10, max: 250, step: 5, unit: '%', when: dOn('gs'), sub: 1 });
         F.push({ k: 'gsr', type: 'range', l: '기울기', min: -90, max: 90, step: 1, unit: '°', when: dOn('gs'), sub: 1 });
         F.push({ k: 'soft', type: 'seg', l: '가장자리', opts: [{ v: false, l: '그대로' }, { v: true, l: '흐리게' }] });
-        F.push({ k: 'rad', type: 'range', l: '모서리 둥글기', min: 0, max: 50, step: 1, unit: '%', when: (p) => p.frame !== 'circle' });
       }
       F.forEach((f) => {
         const e = KX.editor.field(f, L, () => { if (f.k === 'fx' || f.k === 'frame' || f.k === 'sh' || f.k === 'al' || f.k === 'soft' || f.k === 'gs' || f.k === 'ds') { o.refresh(); paintSel(); } else if (/^(gsw|gsh|gsy|gso|gsr|dsz|dso|dsa)$/.test(f.k)) o.refresh(); else ch(); });
         if (f.full) e.classList.add('full'); if (f.sub) e.classList.add('sb-det'); if (f.cls) e.classList.add(f.cls);
+        // 테두리: 두께 줄 왼쪽에 색 동그라미 (누르면 색 고르기)
+        if (f.bd) {
+          const cf = KX.editor.field({ type: 'colors', l: '테두리 색', items: [{ k: 'bc', l: '테두리 색', grad: false }] }, L, () => { if (!L.bw) { L.bw = 4; paintSel(); } ch(); });
+          const cb = $('.cpc', cf); cb.title = '테두리 색';
+          e.classList.add('sb-bd'); $('.ef-c', e).insertBefore(cb, $('.ef-c', e).firstChild);
+        }
         if (f.when && !f.when(L)) e.style.display = 'none';
         // 자세히 버튼 — 그림자를 켰을 때만 보여요 (펼침 상태는 저장하지 않아요)
         if (f.det && L[f.k]) {
@@ -718,7 +724,7 @@
     const c = { mode: 'make', bg: slide.bg || (src0 ? '#222222' : '#F8EFE7'), bgImg: src0, layers: KX.clone(((slide.deco || {}).layers) || []) };
     let sel = null;
     return new Promise((res) => {
-      const body = h('<div class="sbs"><div class="sbs-top"><div class="sbs-stage"></div></div><div class="sbs-opt"><div class="sbs-bg"><div class="sbs-bb"><button type="button" class="kb soft" data-a="ph">' + KX.ic('image') + '바탕 사진 고르기</button><button type="button" class="kb ghost" data-a="nph">바탕 사진 빼기</button></div></div><div class="sbs-p"></div></div></div>');
+      const body = h('<div class="sbs"><div class="sbs-top"><div class="sbs-stage"></div></div><div class="sbs-opt"><div class="sbs-bg"><div class="ef sbs-bbf"><div class="ef-l"><span>바탕 사진</span></div><div class="ef-c sbs-bb"><button type="button" class="kb soft" data-a="ph">' + KX.ic('image') + '바탕 사진 고르기</button><button type="button" class="kb ghost" data-a="nph">바탕 사진 빼기</button></div></div></div><div class="sbs-p"></div></div></div>');
       const stage = $('.sbs-stage', body);
       stage.style.aspectRatio = String(ar || 16 / 9);
       // 무대 최대 높이 — 아래 옵션을 밀면서도 사진이 늘 보이게 창 위쪽 절반 남짓만 써요
