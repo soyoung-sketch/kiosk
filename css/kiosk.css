@@ -2349,3 +2349,11 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 /* 띠 배너 편집창은 화면 가득 — 뒤 화면과 겹쳐 보이지 않게 */
 .ed-insp.pe.pe-sb, .ed-insp.pe.pe-sb.top { top: 30px; bottom: 30px; max-height: none; height: auto; }
 .ed-insp.pe.pe-sb.fold { top: auto; max-height: 118px; }
+
+/* 배너 편집: 여러 개 고르기 */
+.sb-mq { position: absolute; z-index: 20; border: 2px dashed #2B6BFF; background: rgba(43,107,255,.10); border-radius: 6px; pointer-events: none; }
+.sb-ed .sb-l.gsel { outline: 2px solid rgba(43,107,255,.75); outline-offset: 3px; }
+.sb-grp { position: absolute; z-index: 15; border: 3px solid #2B6BFF; border-radius: 8px; background: rgba(43,107,255,.05); cursor: move; touch-action: none; }
+.sb-grp .sb-h { display: block; }
+.sb-grp .sb-x { display: grid; place-items: center; }
+.sb-grp .sb-gn { position: absolute; right: 8px; top: -40px; height: 30px; padding: 0 12px; border-radius: 999px; background: #2B6BFF; color: #fff; font-size: 16px; font-weight: 800; line-height: 30px; white-space: nowrap; pointer-events: none; }

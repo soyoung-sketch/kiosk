@@ -332,6 +332,9 @@
 
   /* ── 편집: 끌어서 옮기기 · 크기 · 각도 ─────────────────
      o: { sel() 지금 고른 id, select(id), save() 저장, live(L) 움직이는 중 } */
+  // 여러 개 고르기(묶음) — 배너 설정마다 따로 기억해요 (다시 그려도 묶음이 그대로)
+  const GRP = new WeakMap();
+  const grp = (c) => { let g = GRP.get(c); if (!g) { g = new Set(); GRP.set(c, g); } return g; };
   S.attach = function (box, c, o) {
     if (!box || c.mode === 'img') return;
     box.classList.add('sb-ed');
@@ -341,8 +344,126 @@
       n.classList.toggle('sel', n.dataset.id === o.sel());
     });
     let lastTap = { id: '', t: 0 };
+    const G = grp(c);
+    // 지워진 것은 묶음에서 빼요
+    G.forEach((id) => { if (!(c.layers || []).some((l) => l.id === id)) G.delete(id); });
+    const nodeOf = (id) => lay.querySelector('.sb-l[data-id="' + id + '"]');
+    const markSel = (id) => box.querySelectorAll('.sb-l').forEach((x) => x.classList.toggle('sel', !!id && x.dataset.id === id));
+    // 묶음 테두리 — 고른 것들을 감싸는 상자 + 크기 · 각도 · 빼기 손잡이
+    function paintG() {
+      lay.querySelectorAll('.sb-grp').forEach((x) => x.remove());
+      box.querySelectorAll('.sb-l').forEach((n) => n.classList.toggle('gsel', G.size > 1 && G.has(n.dataset.id)));
+      if (G.size < 2) return;
+      const r = lay.getBoundingClientRect(); if (!r.width) return;
+      let a = Infinity, b = Infinity, x2 = -Infinity, y2 = -Infinity;
+      G.forEach((id) => { const n = nodeOf(id); if (!n) return; const q = n.getBoundingClientRect(); a = Math.min(a, q.left); b = Math.min(b, q.top); x2 = Math.max(x2, q.right); y2 = Math.max(y2, q.bottom); });
+      if (a === Infinity) return;
+      const P = (v, o0, w) => Math.round(((v - o0) / w) * 10000) / 100 + '%';
+      const g = h('<div class="sb-grp" title="끌어서 같이 옮겨요"><i class="sb-h sb-rs" title="크기"></i><i class="sb-h sb-rt" title="각도"></i><i class="sb-h sb-x" title="고른 것 모두 빼기">' + KX.ic('x') + '</i><b class="sb-gn">' + G.size + '개</b></div>');
+      Object.assign(g.style, { left: P(a, r.left, r.width), top: P(b, r.top, r.height), width: P(x2 - a + r.left, r.left, r.width), height: P(y2 - b + r.top, r.top, r.height) });
+      lay.appendChild(g);
+    }
+    function clearG() { if (!G.size) return; G.clear(); paintG(); }
+    // 고른 것 모두 빼기
+    function delG() {
+      c.layers = (c.layers || []).filter((l) => !G.has(l.id)); G.clear();
+      o.select(null); o.save(); o.refresh(); if (o._paint) o._paint();
+    }
+    // 빈 곳을 끌면 네모가 그려지고, 그 안에 들어온 것들을 한꺼번에 골라요 (살짝 누르기만 하면 고른 것 풀기)
+    function marquee(e, bg) {
+      e.stopPropagation(); e.preventDefault();
+      const r = lay.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+      let mq = null, on = false, ids = [];
+      const mv = (ev) => {
+        if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+        on = true;
+        if (!mq) { mq = h('<i class="sb-mq"></i>'); lay.appendChild(mq); markSel(null); }
+        const a = Math.min(x0, ev.clientX), b = Math.min(y0, ev.clientY), a2 = Math.max(x0, ev.clientX), b2 = Math.max(y0, ev.clientY);
+        Object.assign(mq.style, { left: ((a - r.left) / r.width) * 100 + '%', top: ((b - r.top) / r.height) * 100 + '%', width: ((a2 - a) / r.width) * 100 + '%', height: ((b2 - b) / r.height) * 100 + '%' });
+        ids = [];
+        lay.querySelectorAll('.sb-l:not(.bgl)').forEach((n) => {
+          const q = n.getBoundingClientRect(), cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2;
+          const inn = cx >= a && cx <= a2 && cy >= b && cy <= b2;
+          n.classList.toggle('gsel', inn); if (inn) ids.push(n.dataset.id);
+        });
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (mq) mq.remove();
+        G.clear();
+        if (!on) {
+          // 살짝 누르기: 바탕 사진이 있으면 바탕 사진 고르기, 없으면 고른 것 풀기
+          paintG();
+          if (bg) { o.select(bg.dataset.id); markSel(bg.dataset.id); } else if (o.sel()) { o.select(null); markSel(null); }
+          return;
+        }
+        if (ids.length > 1) { ids.forEach((id) => G.add(id)); o.select(null); markSel(null); paintG(); }
+        else { paintG(); o.select(ids[0] || null); markSel(ids[0] || null); }
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    // 묶음 통째로 옮기기 · 크기 · 각도 (묶음 가운데를 기준으로)
+    function groupDrag(e) {
+      e.stopPropagation(); e.preventDefault();
+      if (e.target.closest('.sb-x')) return delG();
+      const g = lay.querySelector('.sb-grp'); if (!g) return;
+      const r = lay.getBoundingClientRect(), gr = g.getBoundingClientRect();
+      const mode = e.target.classList.contains('sb-rs') ? 'rs' : e.target.classList.contains('sb-rt') ? 'rt' : 'mv';
+      const cx = (gr.left + gr.right) / 2, cy = (gr.top + gr.bottom) / 2;
+      const x0 = e.clientX, y0 = e.clientY, d0 = Math.hypot(x0 - cx, y0 - cy) || 1, a0 = Math.atan2(y0 - cy, x0 - cx);
+      const items = (c.layers || []).filter((l) => G.has(l.id)).map((L) => ({ L, L0: Object.assign({}, L), n: nodeOf(L.id) }));
+      let moved = false;
+      const R1 = (v) => Math.round(v * 10) / 10;
+      const mv = (ev) => {
+        moved = true;
+        let k = 1, da = 0;
+        if (mode === 'rs') k = clamp(Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0, 0.15, 8);
+        if (mode === 'rt') { da = ((Math.atan2(ev.clientY - cy, ev.clientX - cx) - a0) * 180) / Math.PI; [-180, -90, 0, 90, 180].forEach((sn) => { if (Math.abs(da - sn) < 4) da = sn; }); }
+        const cs = Math.cos((da * Math.PI) / 180), sn = Math.sin((da * Math.PI) / 180);
+        items.forEach(({ L, L0, n }) => {
+          // 자리(화면 점) → 묶음 가운데 기준으로 옮기고 · 키우고 · 돌려요
+          let px = r.left + (L0.x / 100) * r.width - cx, py = r.top + (L0.y / 100) * r.height - cy;
+          if (mode === 'mv') { px += ev.clientX - x0; py += ev.clientY - y0; }
+          else if (mode === 'rs') { px *= k; py *= k; if (L.type === 'text') L.s = Math.round(clamp(L0.s * k, 3, 150) * 10) / 10; else L.w = R1(clamp(L0.w * k, 1, 150)); }
+          else { const nx = px * cs - py * sn, ny = px * sn + py * cs; px = nx; py = ny; L.r = Math.round(((((L0.r || 0) + da + 180) % 360) + 360) % 360 - 180); }
+          L.x = R1(clamp(((cx + px - r.left) / r.width) * 100, -30, 130)); L.y = R1(clamp(((cy + py - r.top) / r.height) * 100, -40, 140));
+          if (n) { n.setAttribute('style', lstyle(L)); const t = $('.sb-t', n); if (t) t.setAttribute('style', tstyle(L)); }
+          if (o.live) o.live(L);
+        });
+        // 테두리 상자도 같이 따라와요
+        g.style.transformOrigin = 'center'; g.style.transform = mode === 'mv' ? 'translate(' + (ev.clientX - x0) / (r.width / lay.offsetWidth) + 'px,' + (ev.clientY - y0) / (r.height / lay.offsetHeight) + 'px)' : mode === 'rs' ? 'scale(' + k + ')' : 'rotate(' + da + 'deg)';
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (moved) { o.save(); paintG(); }
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    // 배너 밖 아무 데나 누르면 묶음 풀기
+    const offG = (ev) => {
+      if (!box.isConnected) return document.removeEventListener('pointerdown', offG, true);
+      // 같은 배너가 두 군데(실제 화면 · 편집창 위)에 그려져 있어도, 배너 위를 누른 건 풀지 않아요
+      if (G.size && !ev.target.closest('.sb-ed, .ed-cpop, .sheet .sb-sel')) clearG();
+    };
+    document.addEventListener('pointerdown', offG, true);
+    // 지우기 키로 고른 것 모두 빼기
+    const keyG = (ev) => {
+      if (!box.isConnected) return document.removeEventListener('keydown', keyG);
+      if (G.size > 1 && (ev.key === 'Delete' || ev.key === 'Backspace') && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { ev.preventDefault(); delG(); }
+    };
+    document.addEventListener('keydown', keyG);
+    requestAnimationFrame(paintG);
     lay.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.sb-ie')) return; // 고치는 중인 글칸은 그대로
+      // 묶음 상자나 묶음 안의 것을 잡으면 묶음 통째로
+      const hit = e.target.closest('.sb-l');
+      if (e.target.closest('.sb-grp') || (hit && G.size > 1 && G.has(hit.dataset.id))) return groupDrag(e);
+      // 빈 곳(바탕 사진 위 포함)을 끌면 여러 개 고르기 — 바탕 사진을 골라 둔 때만 바탕 사진을 옮겨요
+      if (!hit || hit.classList.contains('bgl')) {
+        const bg = lay.querySelector('.sb-l.bgl');
+        if (!(bg && o.sel() === bg.dataset.id)) return marquee(e, bg);
+      }
+      clearG();
       // 빈 곳을 누르면 바탕 사진을 잡아요 (바탕 사진이 있을 때)
       const n = e.target.closest('.sb-l') || lay.querySelector('.sb-l.bgl'); if (!n) return;
       // 같은 글자를 빨리 두 번 누르면 바로 고치기
@@ -410,7 +531,7 @@
       setTimeout(() => { ta.focus({ preventScroll: true }); ta.select(); }, 0);
     }
     // 빈 곳을 누르면 고른 것 풀기
-    lay.addEventListener('click', (e) => { if (!e.target.closest('.sb-l') && !lay.querySelector('.bgl') && o.sel()) { o.select(null); box.querySelectorAll('.sb-l.sel').forEach((x) => x.classList.remove('sel')); } });
+    lay.addEventListener('click', (e) => { if (!e.target.closest('.sb-l, .sb-grp') && !lay.querySelector('.bgl') && o.sel()) { o.select(null); box.querySelectorAll('.sb-l.sel').forEach((x) => x.classList.remove('sel')); } });
   };
 
   /* ── 편집창 아래 '꾸미기' 칸 ─────────────────────────────
