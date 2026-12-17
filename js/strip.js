@@ -147,16 +147,49 @@
   // 크림 띠 배너: 왼쪽 제목 · 밑줄 · 설명 · 버튼, 오른쪽 메뉴 사진 3개 · 둥근 배지
   const cream = (n, title, sub, bt, badge, imgs, o) => {
     o = o || {};
-    const tw = o.tw || 34; // 제목 끝(밑줄 · 강조 선 자리)
-    return { n, c: { h: 300, bg: creamBg(o.a, o.b), layers: [
-      K('dash3', 6 + tw + 1, 17, 4.2, 8),
-      TL(title, 6, 36, 23, '#4A2616'),
-      K('swoosh', 6 + tw * 0.72, 53, tw * 0.55),
-      TL(sub, 6.2, 66, 9, '#5C3B28', { fw: 600 }),
-      K(bt, 6 + (bt === 'btnMenu' ? 8.6 : 10.6), 86, bt === 'btnMenu' ? 17.2 : 21.2),
-      PS(imgs[0], 55, 55, 22), PS(imgs[1], 70, 59, 22), PS(imgs[2], 85, 55, 22),
-      K(badge, 93.5, 20, 8.2, 8)
-    ] } };
+    const tw = o.tw || 34; // 제목 끝(밑줄 · 강조 선 자리) — 보통 높이(300) 기준 제목 폭 %
+    const bw0 = bt === 'btnMenu' ? 17.2 : 21.2;
+    // _r: 자리 이름 — 높이를 바꾸면 이 이름끼리 새 배치로 옮겨요 (글 · 색은 그대로)
+    const R = (L, r) => Object.assign(L, { _r: r });
+    const gen = (bH) => {
+      if (bH <= 100) {
+        // 얇은 띠: 제목 · 설명이 한 줄로, 사진은 가운데 오른쪽에 모으고, 버튼은 맨 오른쪽
+        const TW = tw * 0.64, bw = bw0 * 0.62;
+        return [
+          R(K('dash3', 6 + TW + 0.8, 22, 2.6, 8), 'dash'),
+          R(TL(title, 6, 52, 44, '#4A2616'), 'title'),
+          R(K('swoosh', 6 + TW * 0.45, 86, TW * 0.75), 'swoosh'),
+          R(TL(sub, 6 + TW + 3.2, 55, 16, '#5C3B28', { fw: 600 }), 'sub'),
+          R(K(bt, 96 - bw / 2, 50, bw), 'btn'),
+          R(PS(imgs[0], 61, 36, 6.5), 'p0'), R(PS(imgs[1], 66, 68, 11), 'p1'), R(PS(imgs[2], 75.5, 60, 10.5), 'p2'),
+          R(K(badge, 80.5, 30, 5, 8), 'badge')
+        ];
+      }
+      if (bH >= 560) {
+        // 높은 배너: 제목을 크게, 사진은 크게 겹쳐서 오른쪽에 한 무리로
+        const TW = tw * 1.25, bw = bw0 * 1.15;
+        return [
+          R(K('dash3', 6 + TW + 1, 15, 5, 8), 'dash'),
+          R(TL(title, 6, 27, 15.4, '#4A2616'), 'title'),
+          R(K('swoosh', 6 + TW * 0.42, 37.5, TW * 0.62), 'swoosh'),
+          R(TL(sub, 6.2, 47, 5.3, '#5C3B28', { fw: 600 }), 'sub'),
+          R(K(bt, 6 + bw / 2, 63, bw), 'btn'),
+          R(PS(imgs[0], 70, 32, 24), 'p0'), R(PS(imgs[1], 62, 64, 33), 'p1'), R(PS(imgs[2], 84, 61, 32), 'p2'),
+          R(K(badge, 86, 27, 11, 8), 'badge')
+        ];
+      }
+      // 보통 띠 (300)
+      return [
+        R(K('dash3', 6 + tw + 1, 17, 4.2, 8), 'dash'),
+        R(TL(title, 6, 36, 23, '#4A2616'), 'title'),
+        R(K('swoosh', 6 + tw * 0.72, 53, tw * 0.55), 'swoosh'),
+        R(TL(sub, 6.2, 66, 9, '#5C3B28', { fw: 600 }), 'sub'),
+        R(K(bt, 6 + bw0 / 2, 86, bw0), 'btn'),
+        R(PS(imgs[0], 55, 55, 22), 'p0'), R(PS(imgs[1], 70, 59, 22), 'p1'), R(PS(imgs[2], 85, 55, 22), 'p2'),
+        R(K(badge, 93.5, 20, 8.2, 8), 'badge')
+      ];
+    };
+    return { n, gen, c: { h: 300, bg: creamBg(o.a, o.b), layers: gen(300) } };
   };
   // 색이 큰 이벤트 띠: 메뉴 사진 뒤에 크림색 둥근 판
   // r: 배너 폭 대비 반지름(%) — 1000×300 띠에서 동그랗게 보이도록 세로는 3.3배
@@ -223,7 +256,7 @@
   // 견본을 띠 배너 설정으로 (id는 새로) — 놓을 자리 · 켜짐은 그대로
   S.fromSample = function (i, keep) {
     const sm = S.SAMPLES[i] && S.SAMPLES[i].c; if (!sm) return null;
-    const out = Object.assign({}, keep || {}, { mode: 'make', h: sm.h || 220, rad: 28, bgImg: '', bg: sm.bg, layers: sm.layers.map((L) => Object.assign({}, L, { id: uid() })) });
+    const out = Object.assign({}, keep || {}, { mode: 'make', h: sm.h || 220, rad: 28, bgImg: '', bg: sm.bg, tpl: i, h0: sm.h || 220, layers: sm.layers.map((L) => Object.assign({}, L, { id: uid() })) });
     return out;
   };
 
@@ -249,6 +282,17 @@
     const k1 = hOld / h0, k2 = hNew / h0;
     c.layers.forEach((L) => { if (L.bgl) return; ancL = L; toDesign(L, k1); fromDesign(L, k2); });
     ancL = null;
+    const sm = c.tpl != null && S.SAMPLES[c.tpl];
+    if (sm && sm.gen) {
+      const bH = hNew < 170 ? 100 : hNew < 430 ? 300 : 560;
+      const tmp = { layers: sm.gen(bH), h0: bH };
+      if (bH !== hNew) S.relayout(tmp, bH, hNew);
+      const by = {}; tmp.layers.forEach((L) => { by[L._r] = L; });
+      c.layers.forEach((L) => {
+        const N = L._r && by[L._r]; if (!N) return;
+        ['x', 'y', 'w', 's', 'r'].forEach((k) => { if (N[k] !== undefined) L[k] = N[k]; });
+      });
+    }
     // 메뉴 사진 뒤 둥근 판(바탕 그림)도 같이 — 동그란 모양이 찌그러지지 않게
     if (typeof c.bg === 'string') c.bg = c.bg.replace(/radial-gradient\(([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%, #F8EFE7 0 96%/g, (m, a, b, x, y) => {
       const P = { type: 'img', x: +x, y: +y, w: +a }; let B = +b;
