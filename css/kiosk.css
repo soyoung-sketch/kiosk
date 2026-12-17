@@ -2290,3 +2290,18 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .sb-r3 > .ef { min-width: 0; }
 .sb-tabs button { white-space: nowrap; flex: none; }
 .sb-sel .sb-r3 > .ef { grid-column: auto !important; }
+
+/* 사진 꾸미기 — 슬라이더 동그라미는 작고 연하게 */
+.sb-p .range::-webkit-slider-thumb, .sbs-opt .range::-webkit-slider-thumb { width: 22px; height: 22px; box-shadow: 0 0 0 4px #B9C0CC, 0 2px 6px rgba(0,0,0,.15); }
+.sb-p .range::-moz-range-thumb, .sbs-opt .range::-moz-range-thumb { width: 18px; height: 18px; border: 4px solid #B9C0CC; }
+.sb-p .range, .sbs-opt .range { height: 6px; }
+/* 색 칸 — 이름 옆에 색 동그라미가 보이고 눌러서 고르는 버튼으로 */
+.sbs-opt .ef-cols1 .ef-c { display: block; }
+.sbs-opt .ef-cols1 .cpc { display: flex; align-items: center; gap: 10px; width: 100%; height: var(--sbh); padding: 0 14px 0 18px; border-radius: 16px; background: var(--card, #fff); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 18px; font-weight: 650; color: var(--ink); text-align: left; }
+.sbs-opt .ef-cols1 .cpc span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbs-opt .ef-cols1 .cpc i { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.sbs-opt .ef-cols1 .cpc i.cc-auto { background: conic-gradient(#ff5b5b, #ffc531, #4dd27a, #4d8dff, #a66cff, #ff5b5b) !important; }
+/* 색 고르기 창은 꾸미기 창 위에 */
+.sb-studio ~ .ed-cpop, #stage > .ed-cpop, body > .ed-cpop { z-index: 9600; }
+/* 도형 탭 */
+.sb-row button.shp { padding: 14px; }

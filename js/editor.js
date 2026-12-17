@@ -223,23 +223,24 @@
         paintG();
       }
       const pin = ext ? ext.el : insp; // 지금 열린 설정 창 (홈 위젯 또는 결제·장바구니 부분)
-      const host = ext ? $("#stage") : insp ? insp.parentElement : stage;
+      // 편집 화면 밖(사진 꾸미기 · 배너 만들기 창)에서는 화면 무대(#stage)에 띄워요
+      const host = ext ? $("#stage") : insp ? insp.parentElement : stage || KX.uiRoot || $('#stage') || document.body;
       host.appendChild(el);
       // 고르는 동안 설정 창은 잠깐 숨기고, 고치는 위젯 바로 위(자리 없으면 아래)에 띄워서 바뀌는 색이 보이게
       // 부분 편집창(ext)은 그대로 두고 그 위에 띄워요 — 홈 위젯 설정창만 잠깐 숨겨요
       if (pin && !ext) pin.classList.add("peek");
-      const s = KX.stageScale, hr = host.getBoundingClientRect();
+      const hr = host.getBoundingClientRect(), s = KX.stageScale || (host.offsetWidth ? hr.width / host.offsetWidth : 1) || 1, SH = KX.stageH || host.offsetHeight || 1920;
       const wdEl = (ext && ext.target) || (!ext && $('.wd[data-id="' + inspId + '"]', canvas)) || anchor || pin;
       const ar = wdEl.getBoundingClientRect();
       const W = 460; el.style.width = W + 'px'; const PH = el.offsetHeight || 560;
       const wl = (ar.left - hr.left) / s, wt = (ar.top - hr.top) / s, wb = (ar.bottom - hr.top) / s;
       const x = KX.clamp(wl + ((ar.width / s) - W) / 2, 20, 1080 - 124 - W - 10);
-      let y = wt - PH - 24 > 20 ? wt - PH - 24 : wb + 24 + PH < KX.stageH - 20 ? wb + 24 : 20, x2 = x;
+      let y = wt - PH - 24 > 20 ? wt - PH - 24 : wb + 24 + PH < SH - 20 ? wb + 24 : 20, x2 = x;
       if (ext) {
         // 편집창 위, 누른 칸 근처에
         const pr = ext.el.getBoundingClientRect(), an = (anchor || ext.el).getBoundingClientRect();
         x2 = KX.clamp((an.left - hr.left) / s + (an.width / s - W) / 2, 20, 1080 - W - 20);
-        y = KX.clamp((pr.top - hr.top) / s + 30, 20, KX.stageH - PH - 20);
+        y = KX.clamp((pr.top - hr.top) / s + 30, 20, SH - PH - 20);
       }
       Object.assign(el.style, { left: x2 + 'px', top: y + 'px', width: W + 'px' });
       requestAnimationFrame(() => el.classList.add('in'));
@@ -688,7 +689,7 @@
         b.onclick = async () => {
           const old = props[x.k];
           const isBg = x.grad || (x.grad !== false && /바탕|배경|띠 바탕/.test(x.l));
-          const col = await colorPop(hexOf(String(old || '').indexOf('gradient') > -1 ? 'ink' : old || 'ink'), x.l, wrapEl, (hex) => { props[x.k] = hex; liveR(); }, () => { delete props[x.k]; liveR(); }, isBg ? old || true : false);
+          const col = await colorPop(hexOf(String(old || '').indexOf('gradient') > -1 ? 'ink' : old || 'ink'), x.l, wrapEl, (hex) => { props[x.k] = hex; if (ext || inspId) liveR(); else changed(); }, () => { delete props[x.k]; if (ext || inspId) liveR(); else changed(); }, isBg ? old || true : false);
           if (col === '__reset') delete props[x.k]; else if (col) props[x.k] = col; else props[x.k] = old;
           if (props[x.k] === undefined) delete props[x.k];
           changed(); paint();
