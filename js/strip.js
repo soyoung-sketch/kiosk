@@ -227,6 +227,37 @@
     return out;
   };
 
+  /* ── 높이 바꾸기 — 글자 · 사진 · 스티커를 다시 배치해요 ──
+     h0 = 처음 만든 높이(템플릿 높이). 그보다 낮으면 왼쪽 · 가운데 · 오른쪽 무리별로 모아서 줄이고,
+     높으면 크기는 그대로 두고 가운데 띠에 조금 넓게 펼쳐요. (높이를 다시 돌리면 원래대로 돌아와요) */
+  const R3 = (v) => Math.round(v * 1000) / 1000;
+  // 무리 나누기: 가운데 맞춘 글자(40~60%)는 가운데, 나머지는 반을 기준으로 왼쪽 · 오른쪽 끝에 모아요
+  let ancL = null;
+  const anc = (x) => (ancL && ancL.type === 'text' && (ancL.al || 'c') === 'c' && x > 40 && x < 60 ? 50 : x < 50 ? 4 : 96);
+  const spr = (k) => Math.min(k, 1.35);
+  function toDesign(L, k) {
+    if (k <= 1) { L.x = R3(anc(L.x) + (L.x - anc(L.x)) / k); if (L.type !== 'text') L.w = R3(L.w / k); }
+    else { if (L.type === 'text') L.s = R3(L.s * k); L.y = R3(50 + (L.y - 50) * k / spr(k)); }
+  }
+  function fromDesign(L, k) {
+    if (k <= 1) { L.x = R3(anc(L.x) + (L.x - anc(L.x)) * k); if (L.type !== 'text') L.w = R3(L.w * k); }
+    else { if (L.type === 'text') L.s = R3(L.s / k); L.y = R3(50 + (L.y - 50) * spr(k) / k); }
+  }
+  S.relayout = function (c, hOld, hNew) {
+    if (!c || !c.layers || !hOld || !hNew || hOld === hNew) return;
+    const h0 = c.h0 || (c.h0 = hOld);
+    const k1 = hOld / h0, k2 = hNew / h0;
+    c.layers.forEach((L) => { if (L.bgl) return; ancL = L; toDesign(L, k1); fromDesign(L, k2); });
+    ancL = null;
+    // 메뉴 사진 뒤 둥근 판(바탕 그림)도 같이 — 동그란 모양이 찌그러지지 않게
+    if (typeof c.bg === 'string') c.bg = c.bg.replace(/radial-gradient\(([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%, #F8EFE7 0 96%/g, (m, a, b, x, y) => {
+      const P = { type: 'img', x: +x, y: +y, w: +a }; let B = +b;
+      toDesign(P, k1); if (k1 > 1) B *= k1;
+      fromDesign(P, k2); if (k2 > 1) B /= k2;
+      return 'radial-gradient(' + R3(P.w) + '% ' + R3(B) + '% at ' + R3(P.x) + '% ' + R3(P.y) + '%, #F8EFE7 0 96%';
+    });
+  };
+
   /* ── 그리기 ───────────────────────────────────────────── */
   function lstyle(L) {
     // 글자는 왼쪽 · 가운데 · 오른쪽 맞춤 — 줄 맞춤(오와 열)이 쉬워요
@@ -399,7 +430,9 @@
       if (!o.samples) $('.mw-sb', b).style.aspectRatio = (1000 / (FROM(i).h || 220)).toFixed(2);
       b.onclick = async () => {
         if (((c.layers || []).length || (o.samples && c.bgImg)) && !(await ui.ask({ title: '견본으로 바꿀까요?', msg: '“' + sm.n + '” 견본으로 바뀌어요. 지금 꾸민 ' + (o.samples ? '사진 · ' : '') + '글자 · 스티커는 없어져요.', ok: '바꾸기', cancel: '취소' }))) return;
-        const n = FROM(i); Object.keys(n).forEach((k) => { c[k] = n[k]; });
+        const hCur = c.h, n = FROM(i); Object.keys(n).forEach((k) => { c[k] = n[k]; });
+        c.h0 = n.h;
+        if (!o.samples && hCur && hCur !== n.h) { S.relayout(c, n.h, hCur); c.h = hCur; }
         o.select(null); o.reopen ? o.reopen() : (o.refresh(), paint());
       };
       $('.sb-sg', smp).appendChild(b);

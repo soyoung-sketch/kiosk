@@ -586,7 +586,10 @@
       fields: F,
       onChange: (p) => {
         // 처음엔 pos 가 비어 있어도(기본 자리) 옮긴 게 아니에요
-        const pos0 = posOf(k); Object.assign(w, p); menuSave(); const moved = posOf(k) !== pos0;
+        const pos0 = posOf(k), h0 = w.h; Object.assign(w, p);
+        // 띠 배너 높이를 바꾸면 안의 글자 · 사진을 높이에 맞게 다시 배치해요
+        if (isSB(k) && p.h !== h0) KX.strip.relayout(w, h0, p.h);
+        menuSave(); const moved = posOf(k) !== pos0;
         if (isSB(k) && !moved) { stripRedraw(); if (sbPanel) sbPanel.paint(); return; }
         // 색 · 글 · 크기만 바꿨으면 그 위젯 하나만 다시 그려요 (화면 전체를 다시 그리면 분류 탭이 움직여 보여요)
         if (!moved && mwRedraw(k)) { markSel(sel()); return; }
