@@ -8,6 +8,7 @@
   'use strict';
   const KX = window.KX;
   const { $, h, esc, ui } = KX;
+  const $$ = KX.$$ || ((q, r) => Array.from((r || document).querySelectorAll(q)));
   const S = (KX.strip = {});
   const uid = () => 'l' + Math.random().toString(36).slice(2, 8);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -77,6 +78,8 @@
   // 그림 스티커 (이모지) — 폭죽 · 선물 · 풍선 · 음식 등
   S.EMO = ['🎉', '🎊', '🎁', '🎈', '🎂', '🍰', '🧁', '👑', '🎀', '👍', '💯', '🔥', '✨', '⭐', '🌟', '💖', '❤️', '💕', '🌸', '🌷', '🌈', '☀️', '❄️', '🎄', '🎃', '🎵', '⏰', '📣', '🛍️', '💸', '☕', '🧋', '🥤', '🍹', '🍦', '🍓', '🍋', '🍑', '🥐', '🍞', '🍔', '🍕', '🍗', '🍜', '🥗', '🌶️', '🥇', '🎯', '😋', '😍', '🥳', '🤩'];
   S.STK = STK;
+  // 그림 이름 (찾기 칸에서 써요)
+  const EMN = { '🎉': '폭죽 축하 파티 이벤트', '🎊': '축하 색종이 파티', '🎁': '선물 상자 기프트', '🎈': '풍선 파티', '🎂': '생일 케이크', '🍰': '케이크 조각 디저트', '🧁': '컵케이크 디저트', '👑': '왕관 베스트 1등', '🎀': '리본', '👍': '최고 좋아요 엄지', '💯': '백점 만점 최고', '🔥': '불 인기 핫 hot', '✨': '반짝 빛', '⭐': '별 스타', '🌟': '별 반짝 스타', '💖': '하트 사랑', '❤️': '하트 사랑 빨강', '💕': '하트 두개 사랑', '🌸': '벚꽃 꽃 봄', '🌷': '튤립 꽃 봄', '🌈': '무지개', '☀️': '해 여름 날씨', '❄️': '눈 겨울 시원', '🎄': '크리스마스 트리 겨울', '🎃': '호박 할로윈', '🎵': '음악 노래', '⏰': '시계 알람 타임 시간', '📣': '확성기 공지 알림 이벤트', '🛍️': '쇼핑백 쇼핑', '💸': '돈 할인 세일', '☕': '커피 따뜻한 음료 카페', '🧋': '버블티 밀크티 음료', '🥤': '음료 컵 테이크아웃 아이스', '🍹': '칵테일 에이드 음료 여름', '🍦': '아이스크림 소프트콘 디저트', '🍓': '딸기 과일', '🍋': '레몬 과일 에이드', '🍑': '복숭아 과일', '🥐': '크루아상 빵 베이커리', '🍞': '식빵 빵 베이커리', '🍔': '햄버거 버거', '🍕': '피자', '🍗': '치킨 닭다리', '🍜': '라면 국수 면', '🥗': '샐러드', '🌶️': '고추 매운맛', '🥇': '금메달 1등 베스트', '🎯': '과녁 목표', '😋': '맛있다 냠냠 얼굴', '😍': '하트눈 좋아 얼굴', '🥳': '파티 축하 얼굴', '🤩': '별눈 신남 얼굴' };
   const emoSvg = (e) => '<svg viewBox="0 0 100 100"><text x="50" y="55" text-anchor="middle" dominant-baseline="middle" font-size="82">' + e + '</text></svg>';
   const FONTS = { '': 'inherit', round: "'SUIT Variable', 'SUIT', sans-serif", serif: "'Noto Serif KR', 'Nanum Myeongjo', serif", hand: "'Gaegu', 'Nanum Pen Script', cursive" };
 
@@ -342,8 +345,10 @@
      o: { sel(), select(id), refresh() 배너 다시 그리기, pick() 사진 고르기 → src } */
   S.panel = function (c, o) {
     const el = h('<div class="sb-p"><div class="sb-hd"><b>꾸미기</b><small>배너 위의 것을 끌어서 옮기고, 모서리 ●로 크기 · 위 ●로 각도를 바꿔요</small></div>' +
-      '<div class="sb-add"><button type="button" class="kb soft" data-a="t">' + KX.ic('edit') + '글자 넣기</button><button type="button" class="kb soft" data-a="i">' + KX.ic('image') + '사진 넣기</button><button type="button" class="kb soft" data-a="b">' + KX.ic('image') + '바탕 사진</button><button type="button" class="kb soft" data-a="s">' + KX.ic('spark') + '스티커</button></div>' +
-      '<div class="sb-stk"></div><div class="sb-ls"></div><div class="sb-sel"></div></div>');
+      '<div class="sb-add"><button type="button" class="kb soft" data-a="t">' + KX.ic('edit') + '글자 넣기</button><button type="button" class="kb soft" data-a="i">' + KX.ic('image') + '사진 넣기</button><button type="button" class="kb soft" data-a="b">' + KX.ic('image') + '바탕 사진</button><button type="button" class="kb soft" data-a="s">' + KX.ic('spark') + '스티커</button>' +
+      '<label class="sb-q">' + KX.ic('search') + '<input type="search" placeholder="아이콘 찾기 · 하트, 커피, 세일"></label></div>' +
+      '<div class="sb-stk"><div class="sb-tabs"><button type="button" data-t="b" class="on">글자 배지</button><button type="button" data-t="e">그림</button><span class="sb-qn"></span></div><div class="sb-row"></div></div>' +
+      '<button type="button" class="sb-lh"><b>레이어</b><small></small>' + KX.ic('down') + '</button><div class="sb-ls"></div><div class="sb-sel"></div></div>');
     // 견본으로 시작 — 눌러서 바꾸고, 그 위에서 고쳐 써요
     const SM = o.samples || S.SAMPLES, FROM = o.fromSample || S.fromSample;
     const smp = h('<div class="sb-smp' + (o.samples ? ' sb-smp-w' : '') + (o.sar && o.sar < 1.2 ? ' sb-smp-t' : '') + '" style="--sar:' + (o.sar || 1.78) + '"><p class="sb-sh">견본으로 시작 <small>눌러서 바로 바꾸고, 글자 · 스티커를 고쳐 써요</small></p><div class="sb-sg"></div></div>');
@@ -362,18 +367,33 @@
     const stk = $('.sb-stk', el), ls = $('.sb-ls', el), selBox = $('.sb-sel', el);
     c.layers = c.layers || [];
     const add = (L) => { L.id = uid(); L.o = 100; L.r = L.r || 0; c.layers.push(L); o.select(L.id); o.refresh(); paint(); };
-    stk.appendChild(h('<p class="sb-sh">글자 배지</p>'));
-    Object.keys(STK).forEach((k) => {
-      const b = h('<button type="button" title="' + STK[k].l + '">' + STK[k].svg + '</button>');
-      b.onclick = () => add({ type: 'stk', k, x: 50 + (Math.random() * 30 - 15), y: 50, w: 14 });
-      stk.appendChild(b);
-    });
-    stk.appendChild(h('<p class="sb-sh">그림</p>'));
-    S.EMO.forEach((e) => {
-      const b = h('<button type="button" class="emo"></button>'); b.textContent = e;
-      b.onclick = () => add({ type: 'stk', e, x: 50 + (Math.random() * 30 - 15), y: 50, w: 9 });
-      stk.appendChild(b);
-    });
+    // 스티커: '글자 배지' · '그림' 탭 — 한 줄만 보이고 좌우로 밀어서 골라요 (마우스 휠도 옆으로)
+    const row = $('.sb-row', stk), qIn = $('.sb-q input', el), qn = $('.sb-qn', stk);
+    let tab = 'b';
+    const bBtn = (k) => { const b = h('<button type="button" title="' + STK[k].l + '">' + STK[k].svg + '</button>'); b.onclick = () => add({ type: 'stk', k, x: 50 + (Math.random() * 30 - 15), y: 50, w: 14 }); return b; };
+    const eBtn = (e) => { const b = h('<button type="button" class="emo" title="' + (EMN[e] || '') + '"></button>'); b.textContent = e; b.onclick = () => add({ type: 'stk', e, x: 50 + (Math.random() * 30 - 15), y: 50, w: 9 }); return b; };
+    const BK = Object.keys(STK).filter((k) => !STK[k].x);
+    function paintStk() {
+      const q = qIn.value.trim().replace(/\s+/g, '').toLowerCase();
+      row.innerHTML = ''; row.scrollLeft = 0;
+      stk.classList.toggle('q-on', !!q);
+      if (q) {
+        // 찾기: 이름 · 뜻으로 두 탭 모두에서 찾아요
+        const hit = (t) => String(t || '').replace(/\s+/g, '').toLowerCase().indexOf(q) > -1;
+        const bs = BK.filter((k) => hit(STK[k].l) || hit(k)), es = S.EMO.filter((e) => hit(EMN[e]) || e === qIn.value.trim());
+        bs.forEach((k) => row.appendChild(bBtn(k))); es.forEach((e) => row.appendChild(eBtn(e)));
+        qn.textContent = (bs.length + es.length) ? '찾은 아이콘 ' + (bs.length + es.length) + '개' : '';
+        if (!bs.length && !es.length) row.innerHTML = '<p class="sb-none">“' + esc(qIn.value.trim()) + '”(으)로 찾은 아이콘이 없어요</p>';
+        return;
+      }
+      qn.textContent = '';
+      $$('.sb-tabs [data-t]', stk).forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+      if (tab === 'b') BK.forEach((k) => row.appendChild(bBtn(k))); else S.EMO.forEach((e) => row.appendChild(eBtn(e)));
+    }
+    $$('.sb-tabs [data-t]', stk).forEach((b) => { b.onclick = () => { tab = b.dataset.t; qIn.value = ''; paintStk(); }; });
+    qIn.oninput = () => { el.classList.add('stk-on'); paintStk(); };
+    row.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    paintStk();
     $('[data-a=t]', el).onclick = () => add({ type: 'text', text: '글자를 입력해요', x: 50, y: 50, s: 26, col: '#15171C', fw: 800, font: '', fx: 'none' });
     // 배너 가로:세로 (띠 배너는 메뉴판 폭 약 1000px 기준)
     const boxAr = () => o.sar || 1000 / (c.h || 220);
@@ -392,8 +412,11 @@
 
     const NAME = (L) => (L.type === 'text' ? '글자 · ' + (L.text || '').slice(0, 14) : L.type === 'img' ? (L.bgl ? '바탕 사진' : '사진') : '스티커 · ' + (L.e || (STK[L.k] || {}).l));
     o._paint = () => paint(); // 배너 위 ✕ 로 뺐을 때 목록도 다시 그려요
+    const lh = $('.sb-lh', el);
+    lh.onclick = () => { el.classList.toggle('ls-on'); };
     function paint() {
       el.style.display = c.mode === 'img' ? 'none' : '';
+      $('small', lh).textContent = c.layers.length ? c.layers.length + '개' : '';
       ls.innerHTML = '';
       if (!c.layers.length) ls.innerHTML = '<p class="sb-none">아직 올린 게 없어요 · 위 버튼으로 글자 · 사진 · 스티커를 넣어요</p>';
       // 위에 보이는 것(나중에 넣은 것)이 목록 위로
@@ -446,7 +469,7 @@
         F.push({ k: 's', type: 'range', l: '글자 크기', min: 5, max: 150, step: 1, unit: '%' });
       } else {
         if (L.type === 'img') {
-          const b = h('<div class="ef full"><div class="ef-l"><span>사진</span></div><div class="ef-c sb-ib"><button type="button" class="kb soft sm" data-a="ch">' + KX.ic('image') + '다른 사진</button><button type="button" class="kb soft sm" data-a="cut">' + KX.ic('spark') + '누끼 따기</button><button type="button" class="kb soft sm" data-a="ai">' + KX.ic('edit') + 'AI 이미지 편집</button></div></div>');
+          const b = h('<div class="ef full sb-imgb"><div class="ef-l"><span>사진</span></div><div class="ef-c sb-ib"><button type="button" class="kb soft sm" data-a="ch">' + KX.ic('image') + '다른 사진</button><button type="button" class="kb soft sm" data-a="cut">' + KX.ic('spark') + '누끼 따기</button><button type="button" class="kb soft sm" data-a="ai">' + KX.ic('edit') + 'AI 이미지 편집</button></div></div>');
           $('[data-a=ch]', b).onclick = async () => { const src = await o.pick({ cut: true }); if (src) { L.src = src; if (KX.editor.isCut(src)) Object.assign(L, { frame: 'orig', rad: 0, bw: 0, sh: false, ds: L.ds || 'soft' }); o.refresh(); paint(); } };
           // 누끼: 배경을 지워 메뉴만 남겨요 (처음엔 모델을 받느라 조금 걸려요)
           $('[data-a=cut]', b).onclick = async (e) => {
@@ -459,12 +482,13 @@
           // 예전 네모 그림자(sh)는 모양 그림자(ds)로 바꿔요 — 누끼 사진에도 모양대로 져요
           if (L.ds === undefined) L.ds = L.sh ? 'soft' : '';
           L.sh = false;
-          F.push({ full: true, k: 'frame', type: 'seg', l: '사진 모양', opts: [{ v: 'orig', l: '원래 비율' }, { v: 'sq', l: '정사각' }, { v: 'circle', l: '원형' }] });
-          // 두 칸씩 나란히: 테두리 두께 | 테두리 색
-          F.push({ k: 'bw', type: 'range', l: '테두리 두께', min: 0, max: 20, step: 1, unit: 'px' });
-          F.push({ type: 'colors', l: '테두리 색', items: [{ k: 'bc', l: '테두리 색' }] });
+          if (!L.frame) L.frame = 'orig'; // 처음엔 '원래 비율'
+          F.push({ full: true, k: 'frame', type: 'seg', l: '사진 모양', opts: [{ v: 'orig', l: '원래 비율' }, { v: 'sq', l: '정사각' }, { v: 'circle', l: '원형' }], cls: 'sb-frame' });
+          // 세 칸 한 줄: 테두리 두께 | 테두리 색 | 크기
+          F.push({ k: 'bw', type: 'range', l: '테두리 두께', min: 0, max: 20, step: 1, unit: 'px', g3: 1 });
+          F.push({ type: 'colors', l: '테두리 색', items: [{ k: 'bc', l: '테두리 색' }], g3: 1 });
         }
-        F.push({ k: 'w', type: 'range', l: '크기 (배너 폭 대비)', min: 2, max: L.bgl ? 400 : 150, step: 1, unit: '%' });
+        F.push({ k: 'w', type: 'range', l: L.type === 'img' ? '크기' : '크기 (배너 폭 대비)', min: 2, max: L.bgl ? 400 : 150, step: 1, unit: '%', g3: L.type === 'img' ? 1 : 0 });
       }
       // 크기 | 각도 · 가로 | 세로 · 투명도 | 그림자 · (모서리 둥글기) — 숨는 칸은 맨 끝이라 줄이 밀리지 않아요
       F.push({ k: 'r', type: 'range', l: '각도', min: -180, max: 180, step: 1, unit: '°' });
@@ -473,27 +497,29 @@
       F.push({ k: 'o', type: 'range', l: '투명도', min: 10, max: 100, step: 5, unit: '%' });
       if (L.type === 'img') {
         if (L.soft === undefined) L.soft = false;
-        F.push({ k: 'soft', type: 'seg', l: '가장자리', opts: [{ v: false, l: '그대로' }, { v: true, l: '흐리게' }] });
-        F.push({ k: 'rad', type: 'range', l: '모서리 둥글기', min: 0, max: 50, step: 1, unit: '%', when: (p) => p.frame !== 'circle' });
         // 그림자 · 바닥 그림자 — 이름 오른쪽 '자세히' 를 누르면 크기 · 진하기 · 각도 칸이 바로 아래에 펼쳐져요
         if (L.dsz == null) L.dsz = 1; if (L.dso == null) L.dso = 100; if (L.dsa == null) L.dsa = 0;
         if (L.gsw == null) L.gsw = 80; if (L.gsh == null) L.gsh = 20; if (L.gsy == null) L.gsy = 3; if (L.gso == null) L.gso = 100; if (L.gsr == null) L.gsr = 0;
         const SH = [{ v: '', l: '없음' }, { v: 'soft', l: '은은하게' }, { v: 'deep', l: '진하게' }];
         const dOn = (k) => (p) => !!p[k] && !!det[k];
-        F.push({ full: true, k: 'ds', type: 'seg', l: '그림자', opts: SH, det: 'ds' });
+        // 그림자 | 바닥 그림자 한 줄 — '자세히'를 누르면 그 아래에 칸이 펼쳐져요
+        F.push({ k: 'ds', type: 'seg', l: '그림자', opts: SH, det: 'ds' });
+        F.push({ k: 'gs', type: 'seg', l: '바닥 그림자', opts: SH, det: 'gs' });
         F.push({ k: 'dsz', type: 'range', l: '크기', min: 0.2, max: 3, step: 0.05, when: dOn('ds'), sub: 1 });
         F.push({ k: 'dso', type: 'range', l: '진하기', min: 10, max: 300, step: 5, unit: '%', when: dOn('ds'), sub: 1 });
         F.push({ k: 'dsa', type: 'range', l: '방향 (0° = 바로 아래)', min: -180, max: 180, step: 1, unit: '°', when: dOn('ds'), sub: 1 });
-        F.push({ full: true, k: 'gs', type: 'seg', l: '바닥 그림자', opts: SH, det: 'gs' });
+
         F.push({ k: 'gsw', type: 'range', l: '폭', min: 20, max: 160, step: 1, unit: '%', when: dOn('gs'), sub: 1 });
         F.push({ k: 'gsh', type: 'range', l: '두께', min: 5, max: 60, step: 1, unit: '%', when: dOn('gs'), sub: 1 });
         F.push({ k: 'gsy', type: 'range', l: '위아래 위치', min: -20, max: 40, step: 1, unit: '%', when: dOn('gs'), sub: 1 });
         F.push({ k: 'gso', type: 'range', l: '진하기', min: 10, max: 250, step: 5, unit: '%', when: dOn('gs'), sub: 1 });
         F.push({ k: 'gsr', type: 'range', l: '기울기', min: -90, max: 90, step: 1, unit: '°', when: dOn('gs'), sub: 1 });
+        F.push({ k: 'soft', type: 'seg', l: '가장자리', opts: [{ v: false, l: '그대로' }, { v: true, l: '흐리게' }] });
+        F.push({ k: 'rad', type: 'range', l: '모서리 둥글기', min: 0, max: 50, step: 1, unit: '%', when: (p) => p.frame !== 'circle' });
       }
       F.forEach((f) => {
         const e = KX.editor.field(f, L, () => { if (f.k === 'fx' || f.k === 'frame' || f.k === 'sh' || f.k === 'al' || f.k === 'soft' || f.k === 'gs' || f.k === 'ds') { o.refresh(); paintSel(); } else if (/^(gsw|gsh|gsy|gso|gsr|dsz|dso|dsa)$/.test(f.k)) o.refresh(); else ch(); });
-        if (f.full) e.classList.add('full'); if (f.sub) e.classList.add('sb-det');
+        if (f.full) e.classList.add('full'); if (f.sub) e.classList.add('sb-det'); if (f.cls) e.classList.add(f.cls);
         if (f.when && !f.when(L)) e.style.display = 'none';
         // 자세히 버튼 — 그림자를 켰을 때만 보여요 (펼침 상태는 저장하지 않아요)
         if (f.det && L[f.k]) {
@@ -501,6 +527,8 @@
           fb.onclick = () => { det[f.det] = !det[f.det]; paintSel(); };
           $('.ef-l', e).appendChild(fb);
         }
+        // 세 칸 한 줄로 묶기
+        if (f.g3) { let r3 = $('.sb-r3', selBox); if (!r3) { r3 = h('<div class="sb-r3"></div>'); selBox.appendChild(r3); } r3.appendChild(e); return; }
         selBox.appendChild(e);
       });
       // 버튼 링크: 메뉴 하나 · 카테고리 — 버튼 스티커뿐 아니라 글자 · 사진에도 걸 수 있어요
@@ -521,29 +549,140 @@
   };
   const PK = (n, x, y, w, o) => Object.assign({ type: 'img', src: P(n), x, y, w, r: 0, o: 100, frame: 'orig', rad: 0, bw: 0, sh: false, ds: 'soft' }, o || {});
   const CI = (n, x, y, w, o) => IM(P(n), x, y, w, Object.assign({ bw: 8 }, o || {}));
+  /* 견본 전용 모양 — 아치 · 둥근 판 · 받침대 · 원 배지 · 아이콘 줄 · 원두 · 잎 · 구름 …
+     스티커 목록에는 안 나오고(x), 견본에서 놓인 뒤엔 다른 스티커처럼 옮기고 크기를 바꿀 수 있어요 */
+  const SV = (vb, body) => '<svg viewBox="' + vb + '">' + body + '</svg>';
+  const arch = (id, c1, c2, line, tall) => { const H = tall ? 165 : 125; return SV('0 0 100 ' + H, '<path d="M0 ' + H + 'V50A50 50 0 0 1 100 50V' + H + 'Z" fill="' + c1 + '"' + (line ? ' stroke="' + line + '" stroke-width=".5"' : '') + '/>'); };
+  const archLine = (c) => SV('0 0 100 125', '<path d="M1 125V50A49 49 0 0 1 99 50V125" fill="none" stroke="' + c + '" stroke-width=".7"/>');
+  const badge = (t, bg, fg, fs, ring) => SV('0 0 100 100', '<circle cx="50" cy="52" r="46" fill="#000" opacity=".12"/><circle cx="50" cy="50" r="46" fill="' + bg + '"/><circle cx="50" cy="50" r="40" fill="none" stroke="' + (ring || fg) + '" stroke-opacity=".55" stroke-width="1.6"/><text x="50" y="52" text-anchor="middle" dominant-baseline="middle" font-size="' + (fs || 24) + '" font-weight="800" fill="' + fg + '" letter-spacing="-.5">' + t + '</text>');
+  const IC = {
+    heart: 'M12 20.5s-7.8-4.7-9.4-9.6C1.5 7.6 3.6 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.3 0 5.4 3.1 4.3 6.4-1.6 4.9-9.4 9.6-9.4 9.6z',
+    fire: 'M12 2.5c.8 3.2 4.8 5.2 4.8 10.3a4.8 4.8 0 0 1-9.6 0c0-2.5 1.3-3.9 2.2-5 .3 1.7 1 2.6 1.9 2.9-.5-3.1.1-5.6.7-8.2z',
+    thumb: 'M3 10h3.5v10H3zM8.5 20h8.3a2 2 0 0 0 2-1.6l1.4-6.6a2 2 0 0 0-2-2.4h-4.6l.7-3.4a1.9 1.9 0 0 0-3.5-1.3L8.5 9.6z'
+  };
+  // 아이콘 줄: cf 원 색(none 이면 원 없음) · cs 원 테두리 · ic 아이콘 색 · fill 아이콘을 채울지
+  const ibar = (cf, cs, ic, fill) => SV('0 0 300 84', ['heart', 'fire', 'thumb'].map((k, i) => {
+    const cx = 50 + i * 100;
+    return (cf === 'none' && !cs ? '' : '<circle cx="' + cx + '" cy="42" r="34" fill="' + (cf === 'none' ? 'none' : cf) + '"' + (cs ? ' stroke="' + cs + '" stroke-width="1.6"' : '') + '/>') +
+      '<path transform="translate(' + (cx - 15) + ' 27) scale(1.25)" d="' + IC[k] + '" ' + (fill ? 'fill="' + ic + '"' : 'fill="none" stroke="' + ic + '" stroke-width="1.5" stroke-linejoin="round"') + '/>';
+  }).join(''));
+  const bean = (x, y, r, k) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + (k || 1) + ')"><ellipse rx="9" ry="12.5" fill="#4E2D18"/><ellipse cx="-2.5" cy="-3" rx="5" ry="7" fill="#7A4A2A" opacity=".55"/><path d="M0-11C-4.5-4 4.5 4 0 11" stroke="#24120A" stroke-width="2" fill="none" stroke-linecap="round"/></g>';
+  const leaf = (x, y, r, k, c, line) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + k + ')">' + (line
+    ? '<path d="M0 0C8-9 24-9 34 0C24 9 8 9 0 0Z" fill="none" stroke="' + c + '" stroke-width="1.3"/><path d="M2 0H31M10 0l5-4M18 0l5-4M10 0l5 4M18 0l5 4" stroke="' + c + '" stroke-width=".9" fill="none"/>'
+    : '<path d="M0 0C8-9 24-9 34 0C24 9 8 9 0 0Z" fill="' + c + '"/><path d="M2 0H30" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>') + '</g>';
+  const branch = (c1, c2, line) => SV('0 0 100 100', '<path d="M6 96C30 70 52 46 94 8" fill="none" stroke="' + (line ? c1 : '#5E7F45') + '" stroke-width="' + (line ? 1.3 : 2) + '"/>' +
+    leaf(22, 79, -100, 1, c1, line) + leaf(24, 77, -10, 1, c2, line) + leaf(44, 57, -105, .95, c2, line) + leaf(46, 55, -15, .95, c1, line) + leaf(66, 36, -110, .85, c1, line) + leaf(68, 34, -20, .85, c2, line) + leaf(86, 16, -60, .7, c2, line));
+  const sprig = (c) => SV('0 0 100 100', '<path d="M10 92C30 70 50 50 88 14" fill="none" stroke="' + c + '" stroke-width="1.2"/>' + leaf(30, 71, -120, .7, c, true) + leaf(50, 51, -10, .7, c, true) + '<g fill="none" stroke="' + c + '" stroke-width="1.2"><circle cx="88" cy="14" r="5"/><circle cx="80" cy="8" r="3.5"/><circle cx="94" cy="22" r="3.5"/></g>');
+  const cloud = (op) => SV('0 0 160 72', '<g fill="#fff" opacity="' + op + '"><circle cx="40" cy="46" r="24"/><circle cx="74" cy="32" r="30"/><circle cx="110" cy="42" r="24"/><circle cx="134" cy="54" r="16"/><rect x="22" y="46" width="124" height="26" rx="13"/></g>');
+  const spark = (c) => SV('0 0 60 60', '<path d="M30 4C32 22 38 28 56 30 38 32 32 38 30 56 28 38 22 32 4 30 22 28 28 22 30 4z" fill="' + c + '"/><circle cx="52" cy="10" r="2.5" fill="' + c + '"/><circle cx="8" cy="50" r="2" fill="' + c + '"/>');
+  Object.assign(STK, {
+    xArchW: { x: 1, l: '아치', svg: arch('gaw', '#FAF9F7', '', '#E4E0DA') },
+    xArchP: { x: 1, l: '아치', svg: arch('gap', '#F9CFD1', '') },
+    xArchS: { x: 1, l: '아치', svg: arch('gas', 'rgba(255,255,255,.55)', '', '', true) },
+    xArchL: { x: 1, l: '아치 선', svg: archLine('#5E5E5E') },
+    xPlate: { x: 1, l: '둥근 판', svg: SV('0 0 100 100', '<circle cx="50" cy="52" r="48" fill="#5E7F45" opacity=".10"/><circle cx="50" cy="50" r="47" fill="#FFFFFF"/><circle cx="50" cy="50" r="42" fill="#F6F9F1"/>') },
+    xPed: { x: 1, l: '받침대', svg: SV('0 0 100 52', '<rect x="2" y="12" width="96" height="27" fill="#141D36"/><ellipse cx="50" cy="39" rx="48" ry="11" fill="#101830"/><ellipse cx="50" cy="12" rx="48" ry="10" fill="#2A3966"/><ellipse cx="50" cy="12" rx="44" ry="8" fill="#22305A"/>') },
+    xBoard: { x: 1, l: '나무 판', svg: SV('0 0 200 50', '<polygon points="16,8 184,8 200,34 0,34" fill="#6E4527"/><polygon points="16,8 184,8 188,14 12,14" fill="#8A5A34"/><rect x="0" y="34" width="200" height="12" fill="#3E2414"/>') },
+    xBest1: { x: 1, l: 'BEST', svg: badge('BEST', '#B29A7E', '#FFFFFF', 22) },
+    xBest3: { x: 1, l: 'BEST', svg: badge('BEST', '#D9B574', '#4A2E14', 22) },
+    xBest4: { x: 1, l: 'BEST', svg: badge('BEST', '#8C5D36', '#FFFFFF', 22) },
+    xBest6: { x: 1, l: 'BEST', svg: badge('BEST', '#E2C489', '#1E2A4A', 22, '#1E2A4A') },
+    xBest8: { x: 1, l: 'BEST', svg: badge('BEST', '#A26E49', '#FFFFFF', 22) },
+    xNew2: { x: 1, l: '신메뉴', svg: badge('신메뉴', '#6E9B6C', '#FFFFFF', 21) },
+    xNew5: { x: 1, l: '신메뉴', svg: badge('신메뉴', '#EE6E6E', '#FFFFFF', 21) },
+    xNew7: { x: 1, l: '신메뉴', svg: badge('신메뉴', '#6FA6DD', '#FFFFFF', 21) },
+    xSeal: { x: 1, l: '도장', svg: SV('0 0 100 100', '<g fill="none" stroke="#C9A06B" stroke-opacity=".55"><circle cx="50" cy="50" r="46" stroke-width="2"/><circle cx="50" cy="50" r="36" stroke-width="1.2" stroke-dasharray="3 3"/></g><text x="50" y="53" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="800" fill="#C9A06B" fill-opacity=".55">BEST</text>') },
+    xBar1: { x: 1, l: '아이콘 줄', svg: ibar('none', '', '#3A3A3A', false) },
+    xBar2: { x: 1, l: '아이콘 줄', svg: ibar('#FFFFFF', '#CFDCC2', '#6C8F5E', false) },
+    xBar3: { x: 1, l: '아이콘 줄', svg: ibar('#2E1B0F', '#CFAE7F', '#FFFFFF', true) },
+    xBar4: { x: 1, l: '아이콘 줄', svg: ibar('#1A1A1A', '#555555', '#FFFFFF', false) },
+    xBar5: { x: 1, l: '아이콘 줄', svg: ibar('#F7A9AA', '', '#FFFFFF', true) },
+    xBar6: { x: 1, l: '아이콘 줄', svg: ibar('#1A2544', '#D9B877', '#FFFFFF', true) },
+    xBar7: { x: 1, l: '아이콘 줄', svg: ibar('#FFFFFF', '', '#4E8FD6', true) },
+    xBar8: { x: 1, l: '아이콘 줄', svg: ibar('#EBDCC6', '', '#8A5A3C', true) },
+    xBeans: { x: 1, l: '원두', svg: SV('0 0 100 60', bean(18, 40, -30) + bean(40, 22, 20, .9) + bean(62, 42, 70) + bean(84, 26, -10, .85) + bean(74, 52, 40, .7)) },
+    xBeans2: { x: 1, l: '원두', svg: SV('0 0 60 40', bean(18, 22, -40) + bean(42, 20, 30, .9)) },
+    xLeafG: { x: 1, l: '잎', svg: branch('#6E9A4E', '#8DB866') },
+    xLeafB: { x: 1, l: '선 잎', svg: branch('#B48E66', '#B48E66', true) },
+    xSprig: { x: 1, l: '꽃가지', svg: sprig('#9DB08B') },
+    xCloud: { x: 1, l: '구름', svg: cloud(.92) },
+    xSpark: { x: 1, l: '반짝 선', svg: spark('#D9B877') },
+    xPill: { x: 1, l: '글자 테', svg: SV('0 0 120 28', '<rect x="1" y="1" width="118" height="26" rx="13" fill="#FFFFFF" fill-opacity=".55" stroke="#F0A9A9" stroke-width="1.2"/>') },
+    xDots: { x: 1, l: '꽃잎', svg: SV('0 0 100 60', '<g fill="#FFFFFF"><ellipse cx="14" cy="40" rx="5" ry="2.6" transform="rotate(-30 14 40)"/><ellipse cx="70" cy="12" rx="4" ry="2.2" transform="rotate(20 70 12)"/><circle cx="92" cy="34" r="2"/><circle cx="40" cy="8" r="1.6"/></g><g fill="#F6A8AA"><ellipse cx="52" cy="48" rx="4" ry="2" transform="rotate(40 52 48)"/><circle cx="86" cy="54" r="1.8"/></g>') }
+  });
+  // 빈티지 테두리 — 바탕에 그려서 어떤 크기에서도 가장자리에 붙어요
+  const frame = (c, o) => { const L = (p, z) => 'linear-gradient(' + c + ',' + c + ') ' + p + ' / ' + z + ' no-repeat'; o = o || 3; const i = o + 1.4; return [L('50% ' + o + '%', (100 - o * 2) + '% 1.5px'), L('50% ' + (100 - o) + '%', (100 - o * 2) + '% 1.5px'), L(o + '% 50%', '1.5px ' + (100 - o * 2) + '%'), L((100 - o) + '% 50%', '1.5px ' + (100 - o * 2) + '%'), L('50% ' + i + '%', (100 - i * 2) + '% 1px'), L('50% ' + (100 - i) + '%', (100 - i * 2) + '% 1px'), L(i + '% 50%', '1px ' + (100 - i * 2) + '%'), L((100 - i) + '% 50%', '1px ' + (100 - i * 2) + '%')].join(', '); };
+  // g: 무리 (t 글자 · v 사진과 그 둘레 · b 아이콘 줄 · d 가장자리 꾸밈) — 화면 비율이 바뀔 때 같이 움직여요
+  const G = (g, L) => Object.assign(L, { _g: g });
+  const PKV = (n, x, y, w, o) => G('v', Object.assign({ type: 'img', src: P(n), x, y, w, r: 0, o: 100, frame: 'orig', rad: 0, bw: 0, sh: false, ds: 'soft' }, o || {}));
+  const KV = (k, x, y, w, r) => G('v', K(k, x, y, w, r));
+  const KD = (k, x, y, w, r) => G('d', K(k, x, y, w, r));
+  const EV = (e, x, y, w, r) => G('v', EM(e, x, y, w, r));
+  // 글자 세 줄: 작은 영문 · 큰 이름 · 설명 (세로 카드 기준 위치)
+  const TX = (y0, lab, title, sub, c1, c2, c3, o) => { o = o || {}; return [
+    G('t', T(lab, 50, y0, 2.1, c1, { fw: 600 })),
+    G('t', T(title, 50, y0 + 8, o.ts || 6.6, c2, { fw: o.fw || 800 })),
+    G('t', T(sub, 50, y0 + 15.4, 2.3, c3, { fw: 500 }))
+  ]; };
   S.SLIDES = [
-    { n: '시그니처 커피', c: { bg: '#F8EFE7', layers: [T('SIGNATURE', 30, 26, 6, '#A0703C', { fw: 800 }), T('아메리카노', 30, 42, 15, '#2A1A10'), T('고소하고 깔끔한 기본 커피', 30, 57, 5.5, '#6B5443', { fw: 600 }), T('4,000원', 30, 72, 9, '#2A1A10'), PK('americano_ice', 72, 52, 44), K('best', 88, 22, 11, 12)] } },
-    { n: '신메뉴 출시', c: { bg: 'linear-gradient(135deg, #1F3B2C 0%, #4C7A57 100%)', layers: [K('newm', 22, 22, 18, -6), T('말차라떼', 30, 44, 15, '#FFFFFF', { fx: 'shadow' }), T('진한 말차를 곱게 풀어낸 봄 한정 음료', 30, 60, 5, '#D9F2DF', { fw: 600 }), CI('matcha_latte_ice', 73, 52, 40), EM('✨', 54, 24, 7), EM('🍃', 90, 82, 7, 20)] } },
-    { n: '커피 + 디저트', c: { bg: '#2B1D16', layers: [T('오늘의 세트', 28, 26, 6, '#E8C9A6', { fw: 700 }), T('커피 + 디저트', 28, 42, 12, '#FFFFFF'), T('아메리카노 + 티라미수', 28, 58, 5.5, '#E8C9A6', { fw: 600 }), T('9,500원', 28, 74, 10, '#FFD27A'), CI('tiramisu', 66, 58, 30, { bc: '#E8C9A6' }), CI('americano_hot', 86, 36, 22, { bc: '#E8C9A6' }), K('pct', 86, 78, 13, 10)] } },
-    { n: '딸기 시즌', c: { bg: 'linear-gradient(135deg, #FFD6E0 0%, #FFF1F4 100%)', layers: [T('딸기 시즌 시작!', 30, 38, 12, '#C2185B'), T('딸기라떼 · 딸기 스무디 · 생크림 케이크', 30, 54, 5, '#7A1F3D', { fw: 700 }), K('lim', 30, 70, 14, -4), CI('strawberry_latte_ice', 68, 50, 32), CI('strawberry_shortcake', 88, 70, 22), EM('🍓', 88, 22, 8, 14), EM('🍓', 52, 84, 6, -12)] } },
-    { n: '브런치 타임', c: { bg: 'linear-gradient(135deg, #FFE9B8 0%, #FFF6E2 100%)', layers: [T('BRUNCH TIME', 30, 26, 6, '#B26A00', { fw: 800 }), T('든든한 브런치', 30, 42, 13, '#3B2A10'), T('오전 9시 ~ 오후 2시', 30, 58, 6, '#6B4E16', { fw: 700 }), CI('breakfast_platter', 72, 52, 42), EM('☀️', 92, 18, 8)] } },
-    { n: '여름 에이드', c: { bg: 'linear-gradient(160deg, #BFEAFF 0%, #E9FFF4 100%)', layers: [T('시원한 에이드', 50, 22, 12, '#0B4F6C'), T('톡 쏘는 탄산으로 더위 끝!', 50, 36, 5.5, '#1F7A8C', { fw: 700 }), CI('lemon_ade', 24, 68, 24), CI('blue_lemon_ade', 50, 66, 26), CI('grapefruit_ade', 76, 68, 24), EM('🧊', 92, 20, 7, 12)] } },
-    { n: '해피아워', c: { bg: 'linear-gradient(120deg, #5B2BD9 0%, #C04BE0 100%)', layers: [K('time', 18, 50, 18, -8), T('해피아워', 54, 30, 13, '#FFFFFF'), T('매일 오후 2시 ~ 4시', 54, 48, 7, '#F3E8FF', { fw: 700 }), T('모든 음료 500원 할인', 54, 66, 9, '#FFE86B'), EM('☕', 88, 80, 10, 8)] } },
-    { n: '스탬프 적립', c: { bg: '#E7F7EF', layers: [T('스탬프 10개 모으면', 50, 30, 8, '#2E7A57', { fw: 800 }), T('음료 한 잔 무료', 50, 48, 14, '#0F4D33'), T('주문할 때 전화번호만 누르면 쌓여요', 50, 66, 5, '#2E7A57', { fw: 700 }), K('thumb', 14, 70, 13, -8), K('free', 86, 26, 14, 10)] } }
+    { n: '모던 화이트', c: { bg: 'linear-gradient(180deg, #F3F2F0 0%, #ECEAE6 83%, #FFFFFF 83%)', layers: [
+      KV('xArchW', 50, 56.5, 70), ...TX(9.2, 'SIGNATURE', '바닐라 라떼', '부드러운 바닐라와 진한 에스프레소의 만남', '#7D6B58', '#2B1D14', '#6B5E52'),
+      PKV('vanilla_latte_ice', 50, 60.5, 70), KV('xBest1', 17, 51, 15), KV('xBeans', 86, 77, 24), KV('xBeans2', 22, 81.5, 13),
+      G('b', K('xBar1', 50, 91.5, 70))] } },
+    { n: '네이처 그린', c: { bg: 'linear-gradient(180deg, #EEF4E7 0%, #E2ECD6 86%, #F7FAF2 86%)', layers: [
+      KD('xLeafG', 10, 8, 34, 95), KD('xLeafG', 93, 9, 26, 190), KD('xLeafG', 98, 42, 14, 230), KD('xSprig', 14, 49, 20, 0),
+      ...TX(15, 'NATURE BLEND', '말차라떼', '진한 말차의 향긋함을 그대로', '#6E7F5E', '#2F5A33', '#4E6247', { ts: 7 }),
+      KV('xPlate', 50, 60, 66), PKV('matcha_latte_ice', 50, 59.5, 56), KV('xNew2', 76, 74, 15),
+      G('b', K('xBar2', 50, 93, 68))] } },
+    { n: '브라운 빈티지', c: { bg: frame('#C9A06B') + ', radial-gradient(60% 40% at 50% 55%, rgba(255,214,160,.20), transparent 70%), linear-gradient(180deg, #5C3B22 0%, #3B2414 100%)', layers: [
+      ...TX(10.5, 'PREMIUM COFFEE', '카라멜 마끼아또', '달콤한 카라멜과 깊은 풍미', '#E9D3B0', '#F6E7CF', '#D9C2A0', { ts: 6, fw: 600 }),
+      KV('xBoard', 50, 79, 92), KV('xSeal', 73, 58, 22), PKV('caramel_macchiato_ice', 50, 59, 70), KV('xBest3', 79, 70, 15),
+      KV('xBeans2', 17, 66, 14), KV('xBeans', 83, 84, 16),
+      G('b', K('xBar3', 50, 91.5, 64))] } },
+    { n: '미니멀 블랙', c: { bg: 'radial-gradient(55% 30% at 50% 64%, rgba(255,255,255,.10), transparent 70%), linear-gradient(180deg, #161616 0%, #050505 100%)', layers: [
+      ...TX(10.5, 'DAILY SPECIAL', '아메리카노', '매일 마셔도 질리지 않는 깔끔한 커피', '#CFCFCF', '#FFFFFF', '#D6D6D6', { ts: 6.8 }),
+      KV('xArchL', 50, 60, 64), PKV('americano_ice', 50, 61, 68), KV('xBest4', 78, 65, 15),
+      G('b', K('xBar4', 50, 91.5, 64))] } },
+    { n: '파스텔 핑크', c: { bg: 'radial-gradient(64% 16% at 50% 17%, rgba(255,246,246,.75) 0 50%, transparent 72%), linear-gradient(180deg, #FCE4E4 0%, #F8D4D5 100%)', layers: [
+      KD('xDots', 84, 12, 22), KV('xArchP', 50, 67, 80), G('t', K('xPill', 50, 9.5, 22)),
+      ...TX(9.5, 'HOT & ICE', '딸기 라떼', '상큼 달콤한 딸기의 부드러운 라떼', '#E07A7A', '#3A2326', '#6E5052'),
+      PKV('strawberry_latte_ice', 50, 63, 70), KV('xNew5', 77, 40, 14),
+      EV('🍓', 12, 79, 22, -15), EV('🍓', 89, 80, 18, 12), EV('🍓', 93, 54, 6, 20),
+      G('b', K('xBar5', 50, 92.5, 68))] } },
+    { n: '시크 네이비', c: { bg: 'radial-gradient(38% 22% at 8% 12%, rgba(255,255,255,.05) 0 60%, transparent 61%), linear-gradient(180deg, #1F2B4C 0%, #131B33 100%)', layers: [
+      ...TX(10.5, 'PREMIUM QUALITY', '돌체 라떼', '연유의 달콤함이 가득', '#D9B877', '#FFFFFF', '#C6CCDA', { fw: 600 }),
+      KV('xSpark', 82, 34, 9, 0), KV('xSpark', 17, 57, 7, 0), KV('xPed', 50, 81, 64),
+      PKV('condensed_milk_latte_ice', 50, 59, 62), KV('xBest6', 81, 69, 15),
+      G('b', K('xBar6', 50, 92, 64))] } },
+    { n: '스카이 블루', c: { bg: 'linear-gradient(180deg, #CDE5F7 0%, #E7F2FB 100%)', layers: [
+      KV('xArchS', 50, 46, 76), KD('xCloud', 14, 87, 44), KD('xCloud', 88, 89, 40), KD('xCloud', 10, 64, 26),
+      ...TX(13.5, 'REFRESHING', '블루 레몬 에이드', '상큼한 레몬과 블루의 청량함', '#5A9BD0', '#2F6DB0', '#4B79A8', { ts: 6, fw: 700 }),
+      PKV('blue_lemon_ade', 50, 62, 66), KV('xNew7', 78, 40, 14),
+      G('b', K('xBar7', 50, 91.5, 70))] } },
+    { n: '일러스트 베이지', c: { bg: 'radial-gradient(80% 20% at 50% 100%, #EADBC4 0 60%, transparent 62%), linear-gradient(180deg, #F7EFE4 0%, #F1E6D5 100%)', layers: [
+      KD('xLeafB', 11, 9, 26, 95), KD('xLeafB', 92, 8, 16, 200), KD('xLeafB', 93, 39, 16, 230), KD('xLeafB', 7, 53, 14, 80),
+      ...TX(10, 'SPECIAL DRINK', '초코 쿠키 프라페', '진한 초코와 바삭한 쿠키의 조화', '#9A7A5A', '#3B2516', '#6E5440', { ts: 6.2 }),
+      PKV('cookies_and_cream_frappe', 50, 61, 70), KV('xBest8', 80, 42, 14),
+      EV('🍪', 15, 81, 16, -10), EV('🍪', 86, 83, 15, 12),
+      G('b', K('xBar8', 50, 92, 66))] } }
   ];
-  // ar: 슬라이드 가로:세로 — 견본은 가로 화면(16:9) 기준이라, 세로로 긴 화면이면 위에 글자 · 아래에 사진으로 다시 놓아요
+  // ar: 슬라이드 가로:세로 — 견본은 세로 카드(약 0.63) 기준
+  //  · 세로 화면: 그대로 · 정사각: 가운데로 모아 좌우만 좁혀요 · 가로 화면: 왼쪽 글자 · 오른쪽 사진으로 나눠요
   S.fromSlide = function (i, ar) {
     const sm = S.SLIDES[i] && S.SLIDES[i].c; if (!sm) return null;
     ar = ar || 16 / 9;
-    const nImg = sm.layers.filter((L) => L.type === 'img').length;
+    const P0 = 0.63, f = Math.min(1, P0 / ar), r1 = (v) => Math.round(v * 10) / 10;
     const layers = sm.layers.map((L0) => {
-      const L = Object.assign({}, L0, { id: uid() });
-      if (ar >= 1.2) return L;
-      const r1 = Math.round, k = ar / (16 / 9);
-      // 세로 화면은 맨 위는 로고 · 아래쪽은 주문 버튼 · 추천 메뉴가 가리기 쉬워서 가운데 위쪽(12~58%)에 모아요
-      if (L.type === 'text') { L.x = 50; L.y = Math.round((8 + L.y * 0.36) * 10) / 10; L.s = Math.round(L.s * k * 10) / 10; }
-      else if (L.type === 'img') { L.x = nImg === 1 ? 50 : r1(Math.max(14, Math.min(86, 50 + (L.x - 60) * 1.1))); L.y = r1(51 + (L.y - 52) * 0.2); L.w = r1(Math.min(40, L.w * 0.9)); }
-      else { L.w = r1(L.w * 0.9); if (L.x < 50) { L.x = r1(10 + L.x * 0.5); L.y = r1(8 + L.y * 0.36); } else { L.x = r1(22 + L.x * 0.7); L.y = r1(40 + L.y * 0.2); } }
+      const L = Object.assign({}, L0, { id: uid() }), g = L._g; delete L._g;
+      if (ar < 0.85) return L;
+      if (L.type !== 'text') L.w = r1(L.w * f);
+      if (ar < 1.3) { L.x = r1(50 + (L.x - 50) * f); return L; }
+      // 가로 화면
+      // 가로 화면은 세로가 낮아서 글자 · 사진을 조금 더 키워요
+      if (g === 't') { L.x = 30; L.y = r1(26 + (L.y - 9) * 1.7); L.s = r1(L.s * 1.55); }
+      else if (g === 'b') { L.x = 30; L.y = 82; L.w = r1(L.w * 1.5); }
+      else if (g === 'd') { L.x = r1(L.x < 50 ? L.x * f : 100 - (100 - L.x) * f); }
+      else { L.w = r1(L.w * 1.2); L.x = r1(70 + (L.x - 50) * f * 1.2); L.y = r1(50 + (L.y - 58) * 1.15); }
       return L;
     });
     return { mode: 'make', bg: sm.bg, bgImg: '', layers };
@@ -556,10 +695,11 @@
     const c = { mode: 'make', bg: slide.bg || (src0 ? '#222222' : '#F8EFE7'), bgImg: src0, layers: KX.clone(((slide.deco || {}).layers) || []) };
     let sel = null;
     return new Promise((res) => {
-      const body = h('<div class="sbs"><div class="sbs-stage"></div><div class="sbs-bg"><div class="sbs-bb"><button type="button" class="kb soft" data-a="ph">' + KX.ic('image') + '바탕 사진 고르기</button><button type="button" class="kb ghost" data-a="nph">바탕 사진 빼기</button></div></div><div class="sbs-p"></div></div>');
+      const body = h('<div class="sbs"><div class="sbs-top"><div class="sbs-stage"></div></div><div class="sbs-opt"><div class="sbs-bg"><div class="sbs-bb"><button type="button" class="kb soft" data-a="ph">' + KX.ic('image') + '바탕 사진 고르기</button><button type="button" class="kb ghost" data-a="nph">바탕 사진 빼기</button></div></div><div class="sbs-p"></div></div></div>');
       const stage = $('.sbs-stage', body);
       stage.style.aspectRatio = String(ar || 16 / 9);
-      const SH = so.stageH || 820; // 무대 최대 높이
+      // 무대 최대 높이 — 아래 옵션을 밀면서도 사진이 늘 보이게 창 위쪽 절반 남짓만 써요
+      const SH = so.stageH || 640;
       stage.style.width = 'min(100%, ' + Math.round(SH * (ar || 16 / 9)) + 'px)'; // 세로로 긴 화면도 창 안에 다 보이게
       let panel = null;
       const o = {
@@ -582,7 +722,7 @@
           stage.style.aspectRatio = String(ar); stage.style.width = 'min(100%, ' + Math.round(SH * ar) + 'px)';
           draw(); if (panel) { panel.el.remove(); panel = S.panel(c, o); $('.sbs-p', body).appendChild(panel.el); }
         }));
-        body.insertBefore(sz, body.firstChild);
+        $('.sbs-top', body).insertBefore(sz, stage);
       }
       function draw() {
         stage.innerHTML = S.html(Object.assign({}, c, { h: 10, rad: 18 }), 'sbs-box', null);

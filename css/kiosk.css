@@ -2235,3 +2235,58 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .psrc h4 small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--line); font-size: .8em; font-weight: 700; color: var(--gray); vertical-align: middle; }
 .psrc-g.psrc-cut button { background-color: var(--card, #fff); background-size: 82% auto; background-repeat: no-repeat; background-position: center; box-shadow: inset 0 0 0 1px var(--line); }
 .psrc-g.psrc-cut button.on { box-shadow: inset 0 0 0 5px var(--ac); }
+
+/* 사진 꾸미기 — 위 사진(무대)은 고정, 아래 옵션만 밀어서 골라요 (보면서 편집) */
+.sheet.sb-studio .sh-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-bottom: 0; }
+.sb-studio .sbs { flex: 1; min-height: 0; gap: 0; }
+.sbs-top { flex: none; display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.sbs-opt { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 16px 4px 24px; }
+
+/* ── 사진 꾸미기 패널 정리 — 버튼 높이 한 가지(60px)로 오와 열 맞추기 ── */
+.sb-p, .sbs-opt { --sbh: 60px; }
+.sbs-opt > * { flex: none; }
+.sbs-bb { height: var(--sbh) !important; }
+.sbs-bb .kb { height: var(--sbh) !important; font-size: 20px; border-radius: 16px; }
+.sbs-bb .kb svg { width: 24px; height: 24px; }
+/* 글자 넣기 · 사진 넣기 · 스티커 — 폭은 글자만큼, 남는 자리는 아이콘 찾기 칸 */
+.sb-p .sb-add { display: flex !important; gap: 10px; align-items: stretch; }
+.sb-p .sb-add .kb { flex: none; height: var(--sbh) !important; padding: 0 20px; font-size: 20px !important; border-radius: 16px !important; gap: 8px; }
+.sb-p .sb-add .kb svg { width: 22px; height: 22px; }
+.sb-q { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: var(--sbh); padding: 0 16px; border-radius: 16px; background: var(--card, #fff); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--gray); }
+.sb-q:focus-within { box-shadow: inset 0 0 0 2px var(--ac, #2B6BFF); }
+.sb-q svg { width: 22px; height: 22px; flex: none; }
+.sb-q input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 19px; color: var(--ink); }
+/* 스티커: 탭 + 한 줄 (좌우로 밀기) */
+.sb-p .sb-stk { display: none !important; max-height: none; overflow: visible; padding: 10px 12px 12px; flex-direction: column; gap: 10px; }
+.sb-p.stk-on .sb-stk { display: flex !important; }
+.sb-tabs { display: flex; align-items: center; gap: 6px; }
+.sb-tabs button { height: 40px; padding: 0 18px; border-radius: 999px; font-size: 17px; font-weight: 700; color: var(--gray); }
+.sb-tabs button.on { background: var(--card, #fff); color: var(--ink); box-shadow: var(--shadow-s, 0 1px 3px rgba(0,0,0,.1)); }
+.sb-stk.q-on .sb-tabs button { display: none; }
+.sb-qn { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--gray); }
+.sb-stk.q-on .sb-qn { margin-left: 4px; }
+.sb-row { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 6px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.sb-row button { flex: none; width: 76px; height: 76px; aspect-ratio: auto; scroll-snap-align: start; }
+.sb-row .sb-none { padding: 18px 4px; }
+/* 레이어 — '글자 배지' 처럼 이름을 달고 접어 두기 */
+.sb-lh { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px; font-size: 17px; color: var(--gray); text-align: left; }
+.sb-lh b { font-weight: 800; }
+.sb-lh small { font-size: 15px; font-weight: 600; }
+.sb-lh svg { width: 20px; height: 20px; margin-left: auto; transition: transform .2s; }
+.sb-p.ls-on .sb-lh svg { transform: rotate(180deg); }
+.sb-p .sb-ls { display: none; }
+.sb-p.ls-on .sb-ls { display: flex; }
+/* 레이어 줄 버튼 — 작게, 진회색 */
+.sb-p .sb-li .ib { width: 38px; height: 38px; color: #5F636B; }
+.sb-p .sb-li .ib svg { width: 20px; height: 20px; }
+.sb-p .sb-li .ib.danger { color: #5F636B; }
+/* 사진: 다른 사진 · 누끼 따기 · AI 편집 = 위 버튼과 같은 높이, 사진 모양 칸도 같은 높이 */
+.sb-p .sb-ib .kb { height: var(--sbh) !important; font-size: 19px; border-radius: 16px; gap: 8px; }
+.sb-p .sb-ib .kb svg { width: 22px; height: 22px; }
+.sb-p .sb-frame .seg { padding: 4px; height: var(--sbh); box-sizing: border-box; }
+.sb-p .sb-frame .seg button { height: calc(var(--sbh) - 8px); }
+/* 테두리 두께 | 테두리 색 | 크기 — 세 칸 한 줄 */
+.sb-r3 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+.sb-r3 > .ef { min-width: 0; }
+.sb-tabs button { white-space: nowrap; flex: none; }
+.sb-sel .sb-r3 > .ef { grid-column: auto !important; }
