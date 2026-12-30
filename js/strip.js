@@ -401,11 +401,27 @@
     const c = (a) => 'rgba(40,20,5,' + Math.round(a * 100) / 100 + ')';
     return '<i class="sb-gs" style="width:' + w + '%;aspect-ratio:100/' + th + ';transform:translate(-50%,50%) rotate(' + (Number(L.gsr) || 0) + 'deg);bottom:' + y + '%;background:radial-gradient(closest-side,' + c(A) + ',' + c(A * 0.45) + ' 55%,transparent)"></i>';
   }
+  /* 지우개로 지운 자리 (L.mk) — 원본 사진은 그대로 두고 가림막만 저장해요 → 언제든 되살릴 수 있어요
+     u 가림막 그림(투명 = 지운 곳) · s 어느 사진에 쓴 것인지 · f 사진 모양(orig/sq). 사진이나 모양이 바뀌면 쓰지 않아요 */
+  const mkSig = (src) => { src = src || ''; return src.length + ':' + src.slice(-48); };
+  const mkFr = (L) => ((L.frame || 'orig') === 'orig' ? 'orig' : 'sq');
+  const mkOf = (L) => (L.mk && L.mk.u && L.mk.s === mkSig(L.src) && L.mk.f === mkFr(L) ? L.mk.u : '');
+  function imgHtml(L) {
+    const u = mkOf(L); let st = imgStyle(L);
+    const img = (x) => '<img src="' + esc(L.src || '') + '" alt="" draggable="false" style="' + x + '">';
+    if (!u) return img(st);
+    // 모양 그림자는 바깥 칸으로 — 지운 모양 그대로 그림자가 져요
+    let fl = ''; st = st.replace(/filter:drop-shadow\([^;]*;/, (m) => { fl = m; return ''; });
+    st = st.replace(/(-webkit-)?mask-image:[^;]*;/g, '');
+    const M = 'url(' + u + ')' + (L.soft ? ',radial-gradient(closest-side,#000 78%,transparent 100%)' : '');
+    st += '-webkit-mask-image:' + M + ';mask-image:' + M + ';-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;' + (L.soft ? '-webkit-mask-composite:source-in;mask-composite:intersect;' : '');
+    return '<span class="sb-mk" style="display:block;position:relative;' + fl + '">' + img(st) + '</span>';
+  }
   function layerHtml(L) {
     if (L.hid) return ''; // 숨김
     let inner = '';
     if (L.type === 'text') inner = '<span class="sb-t" style="' + tstyle(L, 'fill') + '">' + esc(L.text || '') + '</span>';
-    else if (L.type === 'img') inner = gsHtml(L) + '<img src="' + esc(L.src || '') + '" alt="" draggable="false" style="' + imgStyle(L) + '">';
+    else if (L.type === 'img') inner = gsHtml(L) + imgHtml(L);
     else inner = stkSvg(L);
     // go: 버튼 링크 ('item:메뉴id' · 'cat:카테고리id') — 손님 화면에서 누르면 이동해요
     const go = L.go && !L.bgl ? ' sb-go" data-go="' + esc(L.go) : '';
@@ -414,7 +430,7 @@
   // 바탕 사진은 배너 밖으로 나간 부분이 잘려 보이도록 따로 한 번 더 그려요
   function bgLayersHtml(c) {
     const B = (c.layers || []).filter((L) => L.bgl && L.type === 'img' && !L.hid);
-    return B.length ? '<div class="sb-bgc">' + B.map((L) => '<div class="sb-l sbt-img" data-bid="' + L.id + '" style="' + lstyle(L) + '"><img src="' + esc(L.src || '') + '" alt="" draggable="false" style="' + imgStyle(L) + '"></div>').join('') + '</div>' : '';
+    return B.length ? '<div class="sb-bgc">' + B.map((L) => '<div class="sb-l sbt-img" data-bid="' + L.id + '" style="' + lstyle(L) + '">' + imgHtml(L) + '</div>').join('') + '</div>' : '';
   }
   // cls: 편집 표시용 클래스 (pe-part 등)
   // key: 위젯 이름(data-w) — 여러 띠 배너를 구분해요 · null 이면 미리보기(편집 연결 없음)
@@ -637,6 +653,89 @@
 
   /* ── 편집창 아래 '꾸미기' 칸 ─────────────────────────────
      o: { sel(), select(id), refresh() 배너 다시 그리기, pick() 사진 고르기 → src } */
+  /* ── 지우개: 사진을 문질러 부분만 지우기 · 되살리기 ──────
+     S.eraser(L) → Promise<true|false> (true 면 L.mk 가 바뀜)
+     사진 픽셀을 읽지 않고 가림막만 그려서, 파일로 바로 연 화면(file://)에서도 돼요 */
+  S.eraser = function (L) {
+    return new Promise((res) => {
+      const im = new Image();
+      im.onerror = () => { ui.toast('사진을 불러오지 못했어요', 'err'); res(false); };
+      im.onload = () => {
+        const nw = im.naturalWidth || 600, nh = im.naturalHeight || 600, sq = mkFr(L) === 'sq';
+        const ar = sq ? 1 : nw / nh, big = Math.max(700, Math.min(1100, Math.max(nw, nh)));
+        const W = Math.round(ar >= 1 ? big : big * ar), H = Math.round(ar >= 1 ? big / ar : big);
+        const mkc = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+        const mask = mkc(), mx = mask.getContext('2d'), P = { m: 'e', sz: 10, sf: 20 }, hist = [];
+        const full = () => { mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, W, H); mx.fillStyle = '#000'; mx.fillRect(0, 0, W, H); };
+        full();
+        const body = h('<div class="er"><div class="er-bar"><div class="er-m"></div><div class="er-z"><button type="button" class="kb soft sm" data-a="z-" title="작게 보기">' + KX.ic('minus') + '</button><b class="tnum">100%</b><button type="button" class="kb soft sm" data-a="z+" title="크게 보기">' + KX.ic('plus') + '</button></div></div>' +
+          '<div class="er-v"><div class="er-c"><img alt="" draggable="false"><canvas></canvas><i class="er-r"></i></div></div>' +
+          '<div class="er-o"></div><div class="er-u"><button type="button" class="kb soft sm" data-a="undo">' + KX.ic('undo') + '한 번 되돌리기</button><button type="button" class="kb soft sm" data-a="all">' + KX.ic('image') + '지운 곳 모두 되살리기</button></div></div>');
+        const view = $('.er-v', body), box = $('.er-c', body), cv = $('canvas', body), cx = cv.getContext('2d'), ring = $('.er-r', body), bg = $('img', body), ub = $('[data-a=undo]', body);
+        cv.width = W; cv.height = H; bg.src = L.src; if (sq) bg.style.objectFit = 'cover';
+        const k = Math.max(W / nw, H / nh), dw = sq ? nw * k : W, dh = sq ? nh * k : H;
+        let raf = 0, z = 1, bw = 0, dirty = false;
+        const paint = () => { raf = 0; cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, W, H); cx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); cx.globalCompositeOperation = 'destination-in'; cx.drawImage(mask, 0, 0); };
+        const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
+        const lay = () => { const vw = view.clientWidth - 4, vh = view.clientHeight - 4; bw = Math.min(vw, vh * ar) * z; box.style.width = bw + 'px'; box.style.height = bw / ar + 'px'; $('.er-z b', body).textContent = Math.round(z * 100) + '%'; ringSz(); };
+        // 붓 크기는 화면에 보이는 크기 기준 — 크게 보면 더 섬세하게 지워져요
+        const ringSz = () => { const d = P.sz * 4; ring.style.width = ring.style.height = d + 'px'; };
+        const zoom = (nz) => { const fx = (view.scrollLeft + view.clientWidth / 2) / Math.max(1, view.scrollWidth), fy = (view.scrollTop + view.clientHeight / 2) / Math.max(1, view.scrollHeight); z = Math.max(1, Math.min(6, nz)); lay(); view.scrollLeft = fx * view.scrollWidth - view.clientWidth / 2; view.scrollTop = fy * view.scrollHeight - view.clientHeight / 2; };
+        const mode = (v) => { P.m = v; body.dataset.m = v; };
+        $('.er-m', body).appendChild(ui.seg([{ v: 'e', l: '지우기' }, { v: 'r', l: '되살리기' }, { v: 'h', l: '화면 이동' }], 'e', mode)); mode('e');
+        const O = $('.er-o', body);
+        O.appendChild(KX.editor.field({ k: 'sz', type: 'range', l: '붓 크기', min: 1, max: 50, step: 1, unit: '' }, P, ringSz));
+        O.appendChild(KX.editor.field({ k: 'sf', type: 'range', l: '붓 가장자리 흐리게', min: 0, max: 100, step: 5, unit: '%' }, P, () => {}));
+        const snap = () => { const c = mkc(); c.getContext('2d').drawImage(mask, 0, 0); hist.push(c); if (hist.length > 15) hist.shift(); ub.disabled = false; dirty = true; };
+        const undo = () => { const c = hist.pop(); if (!c) return; mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, W, H); mx.drawImage(c, 0, 0); ub.disabled = !hist.length; ask(); };
+        ub.disabled = true; ub.onclick = undo;
+        $('[data-a=all]', body).onclick = () => { snap(); full(); ask(); };
+        $('[data-a="z-"]', body).onclick = () => zoom(z / 1.5); $('[data-a="z+"]', body).onclick = () => zoom(z * 1.5);
+        view.addEventListener('wheel', (e) => { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, { passive: false });
+        // 화면이 줄어 보여도(키오스크 배율) 손끝 자리와 꼭 맞게
+        const at = (e) => { const r = cv.getBoundingClientRect(), s = r.width / bw || 1; return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H, px: (e.clientX - r.left) / s, py: (e.clientY - r.top) / s, s }; };
+        const dab = (x, y) => {
+          const r = Math.max(0.5, P.sz * 2 * W / bw), g = mx.createRadialGradient(x, y, r * (1 - P.sf / 100) * 0.98, x, y, r);
+          g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          mx.globalCompositeOperation = P.m === 'r' ? 'source-over' : 'destination-out'; mx.fillStyle = g; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fill();
+        };
+        let on = null;
+        view.addEventListener('pointerdown', (e) => {
+          if (e.button || on) return; e.preventDefault(); try { view.setPointerCapture(e.pointerId); } catch (er) { /* 없어도 돼요 */ }
+          const p = at(e);
+          if (P.m === 'h') { on = { id: e.pointerId, h: 1, x: e.clientX, y: e.clientY, l: view.scrollLeft, t: view.scrollTop, s: p.s }; return; }
+          snap(); on = { id: e.pointerId, x: p.x, y: p.y }; dab(p.x, p.y); ask();
+        });
+        view.addEventListener('pointermove', (e) => {
+          const p = at(e); ring.style.left = p.px + 'px'; ring.style.top = p.py + 'px'; ring.style.opacity = P.m === 'h' ? 0 : 1;
+          if (!on || on.id !== e.pointerId) return;
+          if (on.h) { view.scrollLeft = on.l - (e.clientX - on.x) / on.s; view.scrollTop = on.t - (e.clientY - on.y) / on.s; return; }
+          const d = Math.hypot(p.x - on.x, p.y - on.y), st = Math.max(0.7, P.sz * 2 * W / bw * 0.2), n = Math.ceil(d / st);
+          for (let i = 1; i <= n; i++) dab(on.x + (p.x - on.x) * i / n, on.y + (p.y - on.y) * i / n);
+          on.x = p.x; on.y = p.y; ask();
+        });
+        const end = (e) => { if (on && on.id === e.pointerId) on = null; };
+        view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+        view.addEventListener('pointerleave', () => { ring.style.opacity = 0; });
+        const key = (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); undo(); } };
+        document.addEventListener('keydown', key, true);
+        const sh = ui.sheet({ title: '지우개', sub: '지울 곳을 문질러 주세요 · 원본은 남아 있어서 언제든 되살릴 수 있어요', mode: 'center', cls: 'er-sheet', lock: true, body, foot: '<button class="kb ghost" data-a="no">취소</button><button class="kb pri" data-a="ok">' + KX.ic('check') + '이대로 쓰기</button>',
+          onClose: (v) => { document.removeEventListener('keydown', key, true); res(v === true); } });
+        sh.foot.querySelector('[data-a=no]').onclick = () => sh.close();
+        sh.foot.querySelector('[data-a=ok]').onclick = () => {
+          if (!dirty) return sh.close();
+          // 다 되살렸으면 가림막을 아예 없애요
+          const d = mx.getImageData(0, 0, W, H).data; let any = false; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { any = true; break; }
+          if (any) L.mk = { u: mask.toDataURL('image/webp', 0.8), s: mkSig(L.src), f: mkFr(L) }; else delete L.mk;
+          sh.close(true);
+        };
+        lay(); paint();
+        const old = mkOf(L); if (old) { const o = new Image(); o.onload = () => { mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, W, H); mx.drawImage(o, 0, 0, W, H); ask(); }; o.src = old; }
+      };
+      im.src = L.src || '';
+    });
+  };
+
   S.panel = function (c, o) {
     const el = h('<div class="sb-p"><div class="sb-hd"></div>' +
       '<div class="sb-add"><button type="button" class="kb soft" data-a="t">' + KX.ic('edit') + '글자 넣기</button><button type="button" class="kb soft" data-a="i">' + KX.ic('image') + '사진 넣기</button><button type="button" class="kb soft" data-a="b">' + KX.ic('image') + '바탕 사진</button><button type="button" class="kb soft" data-a="s">' + KX.ic('spark') + '스티커</button>' +
@@ -791,7 +890,7 @@
         F.push({ k: 's', type: 'range', l: '글자 크기', min: 5, max: 150, step: 1, unit: '%' });
       } else {
         if (L.type === 'img') {
-          const b = h('<div class="ef full sb-imgb"><div class="ef-l"><span>사진</span></div><div class="ef-c sb-ib"><button type="button" class="kb soft sm" data-a="ch">' + KX.ic('image') + '다른 사진</button><button type="button" class="kb soft sm" data-a="cut">' + KX.ic('spark') + '누끼 따기</button><button type="button" class="kb soft sm" data-a="ai">' + KX.ic('edit') + 'AI 이미지 편집</button></div></div>');
+          const b = h('<div class="ef full sb-imgb"><div class="ef-l"><span>사진</span></div><div class="ef-c sb-ib"><button type="button" class="kb soft sm" data-a="ch">' + KX.ic('image') + '다른 사진</button><button type="button" class="kb soft sm" data-a="cut">' + KX.ic('spark') + '누끼 따기</button><button type="button" class="kb soft sm" data-a="er">' + KX.ic('eraser') + '지우개</button><button type="button" class="kb soft sm" data-a="ai">' + KX.ic('edit') + 'AI 이미지 편집</button></div></div>');
           $('[data-a=ch]', b).onclick = async () => { const src = await o.pick({ cut: true }); if (src) { L.src = src; if (KX.editor.isCut(src)) Object.assign(L, { frame: 'orig', rad: 0, bw: 0, sh: false, ds: L.ds || 'soft', dsv: L.dsv || 40 }); o.refresh(); paint(); } };
           // 누끼: 배경을 지워 메뉴만 남겨요 (처음엔 모델을 받느라 조금 걸려요)
           $('[data-a=cut]', b).onclick = async (e) => {
@@ -799,6 +898,8 @@
             try { L.src = await o.cut(L.src); L.frame = 'orig'; L.rad = 0; o.refresh(); paintSel(); ui.toast('배경을 지웠어요'); }
             catch (er) { ui.toast('배경을 지우지 못했어요 · ' + (er.message || ''), 'warn'); btn.innerHTML = t0; btn.disabled = false; }
           };
+          // 지우개: 문질러서 부분만 지워요 (원본은 그대로)
+          $('[data-a=er]', b).onclick = async () => { if (await S.eraser(L)) { o.refresh(); paintSel(); ui.toast('지운 모양을 넣었어요 · 지우개에서 되살릴 수 있어요'); } };
           $('[data-a=ai]', b).onclick = async () => { const r = await o.ai(L.src); if (r) { L.src = r; o.refresh(); paintSel(); ui.toast('AI로 다듬은 사진을 넣었어요'); } };
           selBox.appendChild(b);
           // 예전 네모 그림자(sh)는 모양 그림자(ds)로 바꿔요 — 누끼 사진에도 모양대로 져요

@@ -2351,6 +2351,11 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 /* 띠 배너 편집창은 화면 가득 — 뒤 화면과 겹쳐 보이지 않게 */
 .ed-insp.pe.pe-sb, .ed-insp.pe.pe-sb.top { top: 30px; bottom: 30px; max-height: none; height: auto; }
 .ed-insp.pe.pe-sb.fold { top: auto; max-height: 118px; }
+/* 편집창을 펼친 동안 뒤 화면의 같은 배너는 배너 모양대로 자르고 손잡이 · 테두리를 감춰요
+   (배너 밖으로 나간 도형이 창 옆에 하나 더 보이던 것) — 창을 접으면 다시 화면의 배너에서 바로 고칠 수 있어요 */
+body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) { overflow: hidden; pointer-events: none; outline-color: transparent !important; box-shadow: none !important; }
+body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) .sb-l { outline: none !important; }
+body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) .sb-h, body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) .sb-grp { display: none !important; }
 
 /* 배너 편집: 여러 개 고르기 */
 .sb-mq { position: absolute; z-index: 20; border: 2px dashed #2B6BFF; background: rgba(43,107,255,.10); border-radius: 6px; pointer-events: none; }
@@ -2377,3 +2382,28 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .sb-p .sb-li.lkd > span::after { content: ' · 잠김'; color: #2B6BFF; font-size: 15px; font-weight: 700; }
 .sb-ed .sb-l.lk { cursor: default; }
 .sb-ed .sb-l.lk:hover { outline: none; }
+
+/* 지우개 — 사진을 문질러 부분만 지우기 */
+.sb-p .sb-ib { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sb-p .sb-ib .kb { padding: 0 6px; white-space: nowrap; }
+.sheet.center.er-sheet { width: min(940px, calc(100% - 40px)); max-height: 94%; }
+.sheet.er-sheet .sh-body { display: flex; min-height: 0; overflow: hidden; }
+.er { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+.er > div { flex: none; }
+.er-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.er-m { flex: 1; min-width: 0; }
+.er-z { display: flex; align-items: center; gap: 6px; }
+.er-z b { min-width: 3.6em; text-align: center; }
+.er > .er-v { flex: 1 1 820px; min-height: 200px; }
+.er-v { overflow: auto; display: flex; border-radius: 22px; border: 1px solid var(--line); touch-action: none; overscroll-behavior: contain; cursor: none;
+  background: repeating-conic-gradient(#d9dbe0 0 25%, #f6f7f9 0 50%) 0 0 / 28px 28px; }
+.er[data-m="h"] .er-v { cursor: grab; }
+.er-c { position: relative; margin: auto; flex: none; overflow: hidden; }
+.er-c > img, .er-c > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.er-c > img { opacity: 0; }
+.er[data-m="r"] .er-c > img { opacity: .28; }
+.er-r { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.4); pointer-events: none; opacity: 0; }
+.er-o { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.er-u { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.er-u .kb { justify-content: center; }
+.er-u .kb:disabled { opacity: .4; }
