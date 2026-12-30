@@ -307,7 +307,7 @@
       '<section><h4>관리자 계정</h4><div class="ss-g"><label class="fld"><span>아이디</span><input class="inp" data-k="adminId"></label><label class="fld"><span>비밀번호</span><input class="inp" data-k="adminPw" type="password"></label></div><label class="fld"><span>세무 담당자 이메일 (리젠이가 자료를 보낼 곳)</span><input class="inp" data-k="taxEmail" placeholder="tax@example.com"></label></section>' +
       '<section><h4>데이터</h4><button type="button" class="kb danger" data-a="reset">' + KX.ic('trash') + '처음 상태로 되돌리기</button></section></div>';
     const lg = $('.lg', box);
-    const paintLogo = () => { lg.innerHTML = st.logo ? '<img src="' + st.logo + '" alt="">' : '<span>' + esc(st.name.charAt(0)) + '</span>'; };
+    const paintLogo = () => { lg.innerHTML = st.logo ? '<img src="' + KX.logoSrc(st.logo, 'mark') + '" alt="">' : '<span>' + esc(st.name.charAt(0)) + '</span>'; };
     paintLogo();
     $('[data-a=logo]', box).onclick = async () => { const s = await ui.pickLogo(); if (s) { st.logo = s; delete st.logoBak; paintLogo(); save(); } };
     $('[data-a=nologo]', box).onclick = () => { st.logo = ''; paintLogo(); save(); };

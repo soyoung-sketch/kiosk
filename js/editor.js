@@ -869,10 +869,11 @@
       const im = wrapEl.parentElement && wrapEl.parentElement.querySelector('.imgf'); if (im && im._repaint) im._repaint();
     }));
     else if (f.type === 'logo') {
-      wrapEl.classList.add('full'); const b = h('<div class="row lg-row"><button class="kb ghost sm" type="button">' + KX.ic('image') + '로고 사진 올리기</button><button class="kb ghost sm" type="button">지우기</button><button class="kb ghost sm" type="button">바탕 지우기</button><button class="kb ghost sm" type="button">원래대로</button></div>');
-      const lgS = KX.state.store, lgB = () => { b.children[1].hidden = b.children[2].hidden = !lgS.logo; b.children[3].hidden = !lgS.logoBak; }; lgB();
+      wrapEl.classList.add('full'); const b = h('<div class="row lg-row"><button class="kb ghost sm" type="button">' + KX.ic('image') + '로고 사진 올리기</button><button class="kb ghost sm" type="button">지우기</button><button class="kb ghost sm" type="button">바탕 지우기</button><button class="kb ghost sm" type="button">원래대로</button><button class="kb ghost sm" type="button">아이리젠 로고</button></div>');
+      const lgS = KX.state.store, lgB = () => { b.children[1].hidden = !lgS.logo; b.children[2].hidden = !lgS.logo || lgS.logo === KX.LOGO; b.children[4].hidden = lgS.logo === KX.LOGO; b.children[3].hidden = !lgS.logoBak; }; lgB();
       b.children[0].onclick = async () => { const s = await ui.pickLogo(); if (s) { lgS.logo = s; delete lgS.logoBak; await KX.save('store'); changed(); lgB(); } };
       b.children[1].onclick = async () => { lgS.logo = ''; delete lgS.logoBak; await KX.save('store'); changed(); lgB(); };
+      b.children[4].onclick = async () => { if (lgS.logo) lgS.logoBak = lgS.logo; lgS.logo = KX.LOGO; await KX.save('store'); changed(); lgB(); };
       // 흰색 · 검은색처럼 한 가지 색으로 된 로고 바탕을 투명하게
       b.children[2].onclick = async () => { const f = await ui.logoFix(lgS.logo, 'solid'); if (!f) return ui.toast('지울 바탕이 없어요 · 한 가지 색 바탕만 지울 수 있어요', 'warn'); lgS.logoBak = lgS.logo; lgS.logo = f.src; await KX.save('store'); changed(); lgB(); };
       b.children[3].onclick = async () => { lgS.logo = lgS.logoBak; delete lgS.logoBak; await KX.save('store'); changed(); lgB(); };

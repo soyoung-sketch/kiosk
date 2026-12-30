@@ -583,6 +583,17 @@
     return true;
   };
   // 저장된 화면의 샐러드 · 음료 · 디저트 사진 주소도 투명 사진으로 (한 번만)
+  // 로고를 아이리젠 홈페이지 원본으로 한 번만 바꿔요 (쓰던 로고는 logoBak — 편집의 '원래대로')
+  D.brand1 = function (st) {
+    const s = st && st.store; if (!s || s._brand1) return false; s._brand1 = 1;
+    if (s.logo) { if (s.logoBak) s.logoBak0 = s.logoBak; s.logoBak = s.logo; }
+    s.logo = 'assets/brand/iregen-logo.svg';
+    Object.values(st.pages || {}).forEach((pg) => ((pg && pg.widgets) || []).forEach((w) => {
+      if (w.type !== 'logo') return; const p = w.props = w.props || {};
+      if (p.showN == null && !p.nameT) p.showN = false; if (p.showS == null && !p.subT) p.showS = false; if (p.lz == null) p.lz = 50;
+    }));
+    return true;
+  };
   D.slim1 = function (st) {
     if (!st || st._slim1) return false; st._slim1 = true;
     const go = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { const v = o[k]; if (typeof v === 'string') { if (v.length < 80) o[k] = SLIM(v); } else go(v); }); };
@@ -644,7 +655,7 @@
       id: 'cafe1', name: '카페 · 에스프레소', industry: '카페', menuSet: 'cafe', desc: '부드러운 크림 바탕과 큰 시계, 천천히 확대되는 사진',
       theme: { accent: '#8A5A3B', tone: 'cream' }, bg: { type: 'tone' },
       widgets: () => [
-        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('hours', 15, 1, 8, 3, {}),
         W('clock', 1, 4, 22, 6, { style: 'big' }),
         W('rotator', 1, 10, 22, 16, { slides: slides(['ca-phe-sua', 'ca-phe-trung', BN({ w: 1080, h: 820, bg: { type: 'grad', from: '#8A5A3B', to: '#C99A6B', angle: 160 }, eyebrow: 'WINTER SEASON', title: '포근한 겨울엔\n에그 크림 커피', sub: '구름처럼 폭신한 크림 한 잔', photo: M('ca-phe-trung'), layout: 'left' }), 'banh-flan']), interval: 6, effect: 'fade', radius: 44, dots: true, caption: true }),
@@ -658,7 +669,7 @@
       id: 'cafe2', name: '카페 · 미니멀 모노', industry: '카페', menuSet: 'cafe', desc: '큰 글씨 하나로 분위기를 — 여백이 많은 갤러리 스타일',
       theme: { accent: '#2B2F36', tone: 'mono' }, bg: { type: 'tone' },
       widgets: () => [
-        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini' }),
         W('text', 1, 5, 22, 8, { eyebrow: L(['SPECIALTY COFFEE · SINCE 2026', 'SPECIALTY COFFEE · SINCE 2026', 'SPECIALTY COFFEE · SINCE 2026', 'SPECIALTY COFFEE · SINCE 2026']), text: L(['Good coffee,\ngood day.', 'Good coffee,\ngood day.', 'Good coffee,\ngood day.', 'Good coffee,\ngood day.']), size: 120, weight: 800, align: 'left', color: 'ink' }),
         W('photo', 1, 13, 13, 18, { src: M('ca-phe-sua'), radius: 44, fit: 'cover' }),
@@ -673,7 +684,7 @@
       id: 'bakery1', name: '베이커리 · 버터 브런치', industry: '베이커리 · 디저트', menuSet: 'cafe', desc: '버터빛 포인트와 둥근 시계, 디저트가 돋보이는 구성',
       theme: { accent: '#E2A23B', tone: 'cream' }, bg: { type: 'tone' },
       widgets: () => [
-        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('lang', 14, 1, 9, 3, { style: 'pills' }),
         W('rotator', 1, 4, 22, 18, { slides: slides([BN({ w: 1080, h: 960, bg: { type: 'grad', from: '#F6D58E', to: '#E2A23B', angle: 150 }, eyebrow: 'FRESH BAKED', title: '매일 아침\n갓 구운 반미', sub: '오전 10시 전 주문 시 커피 500원 할인', photo: M('banh-mi'), layout: 'left', ink: '#2A1E08' }), 'banh-flan', 'kem-dua', 'che']), interval: 5, effect: 'flip', radius: 44, dots: true, caption: true }),
         W('clock', 1, 22, 9, 9, { style: 'analog', skin: 'white' }),
@@ -689,7 +700,7 @@
       theme: { accent: '#3E8E63', tone: 'mint' }, bg: { type: 'tone' },
       widgets: () => [
         W('shape', 0, 0, 24, 21, { bleed: true, color: '#2F7A52', color2: '#7CC49A', radius: 0, opacity: 1 }),
-        W('logo', 1, 1, 12, 3, { tone: 'light' }),
+        W('logo', 1, 1, 12, 3, { tone: 'light', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'light' }),
         W('text', 1, 5, 15, 7, { eyebrow: L(['FRESH DAILY', 'FRESH DAILY', 'FRESH DAILY', 'FRESH DAILY']), text: L(['오늘도\n가볍고 든든하게', 'Light, fresh\nand filling', '今日も\n軽やかに', '今天也\n轻盈又饱足']), size: 76, weight: 800, align: 'left', color: 'white' }),
         W('regen', 16, 5, 7, 8, { pose: 'c04_heart', bubble: L(['샐러드 추천해 드릴게요!', 'Let me pick a salad!', 'おすすめしますよ！', '我来推荐沙拉！']) }),
@@ -710,7 +721,7 @@
         W('photo', 0, 17, 9, 8, { src: 'assets/menu/hansik-cut/bulgogi.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 15, 17, 9, 8, { src: 'assets/menu/bunsik-cut/dumplings.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 6, 11, 12, 11, { src: 'assets/menu/hansik-cut/bibimbap.webp', fit: 'contain', radius: 0, shadow: false }),
-        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'dark' }),
         W('text', 1, 3, 22, 5, { eyebrow: L(['정성껏 차린 집밥', 'HOMESTYLE KOREAN', '心をこめた家庭の味', '用心做的家常饭']), text: L(['오늘도 든든한 한 상', 'A hearty Korean table', '今日もしっかり一膳', '今天也吃好一餐']), size: 104, weight: 800, align: 'center', color: 'ink', colorF: 'serif', hl: false }),
         W('best', 1, 25, 22, 6, { count: 3, skin: 'white' }),
@@ -729,7 +740,7 @@
         W('photo', 3, 8, 18, 15, { src: 'assets/menu/ramen-cut/tonkotsu.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 0, 17, 8, 7, { src: 'assets/menu/ramen-cut/gyoza.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 17, 17, 7, 7, { src: 'assets/menu/ramen-cut/ajitama.webp', fit: 'contain', radius: 0, shadow: false }),
-        W('logo', 1, 1, 12, 3, { tone: 'light' }),
+        W('logo', 1, 1, 12, 3, { tone: 'light', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'light' }),
         W('text', 1, 3, 22, 6, { eyebrow: L(['', '', '', '']), text: L(['오늘도 정성껏 끓인 한 그릇', 'A bowl made with care', '今日も心をこめた一杯', '今天也用心煮好一碗']), size: 146, weight: 500, align: 'center', color: 'white', colorF: 'brush', hl: false }),
         W('best', 1, 24, 22, 7, { count: 3, skin: 'white' }),
@@ -743,7 +754,7 @@
       id: 'rest2', name: '음식점 · 모던 그리드', industry: '음식점', menuSet: 'restaurant', desc: '신메뉴 타일 · 시계 · 날씨 · 인기메뉴를 바둑판처럼',
       theme: { accent: '#E5484D', tone: 'mono' }, bg: { type: 'tone' },
       widgets: () => [
-        W('logo', 1, 1, 14, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 14, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('lang', 17, 1, 6, 3, { style: 'globe' }),
         W('promo', 1, 4, 22, 13, { skin: 'dark', code: L(['NEW MENU', 'NEW MENU', 'NEW MENU', 'NEW MENU']), title: L(['센 불에 볶은\n큐브 스테이크', 'Wok-seared\ncube steak', '強火で炒めた\nサイコロステーキ', '大火爆炒\n骰子牛排']), sub: L(['오늘부터 새로 나왔어요', 'New from today', '本日から登場', '今日上新']), chips: L(['18,900원 / 매콤 / 단백질 가득', '₩18,900 / Spicy / Protein', '₩18,900 / ピリ辛', '₩18,900 / 微辣']), photo: M('bo-luc-lac'), item: 'm3' }),
         W('clock', 1, 17, 11, 7, { style: 'tile', skin: 'white' }),
@@ -758,7 +769,7 @@
       id: 'retail1', name: '문구 · 셀프 계산대', industry: '문구 · 리테일', menuSet: 'retail', desc: '커다란 블루 면과 뛰어오르는 리젠이 — 셀프 계산대에 딱',
       theme: { accent: '#3461FF', tone: 'cool' }, bg: { type: 'tone' },
       widgets: () => [
-        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini' }),
         W('shape', 1, 4, 22, 17, { color: '#4B74FF', color2: '#2149E8', radius: 44, opacity: 1 }),
         W('text', 2, 6, 13, 10, { eyebrow: L(['SELF CHECKOUT', 'SELF CHECKOUT', 'SELF CHECKOUT', 'SELF CHECKOUT']), text: L(['필요한 건\n여기서\n셀프 계산!', 'Grab it,\nscan it,\ndone!', 'セルフで\nかんたん\nお会計！', '自助结账\n简单\n又快速！']), size: 80, weight: 850, align: 'left', color: 'white' }),
@@ -778,7 +789,7 @@
         W('shape', 12, 5, 11, 11, { color: '#FFC83D', color2: '#FFB01F', radius: 320, opacity: 1 }),
         W('photo', 8, 7, 16, 15, { src: 'assets/menu/bunsik-cut/soup_tteokbokki.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 0, 14, 9, 8, { src: 'assets/menu/bunsik-cut/veggie_gimbap.webp', fit: 'contain', radius: 0, shadow: false }),
-        W('logo', 1, 1, 12, 3, { tone: 'light' }),
+        W('logo', 1, 1, 12, 3, { tone: 'light', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'light' }),
         W('text', 1, 4, 15, 9, { eyebrow: L(['BUNSIK', 'BUNSIK', 'BUNSIK', 'BUNSIK']), text: L(['떡볶이\n한 그릇\n어때요?', 'How about\nsome\ntteokbokki?', 'トッポッキ\n一杯\nいかが？', '来一碗\n辣炒\n年糕？']), size: 112, weight: 500, align: 'left', color: 'white', colorF: 'cute', hl: false }),
         W('notice', 0, 22, 24, 2, { bleed: true, text: L(['떡볶이엔 역시 튀김 · 김밥 · 어묵  ·  포장도 됩니다  ·  ', 'Tteokbokki goes best with fritters & gimbap  ·  Takeout available  ·  ', 'トッポッキには天ぷら・キンパ・おでん  ·  お持ち帰りOK  ·  ', '炒年糕配炸物·紫菜包饭·鱼糕  ·  可外带  ·  ']), tone: 'accent', speed: 28 }),
@@ -797,7 +808,7 @@
         W('photo', 3, 7, 18, 14, { src: 'assets/menu/fastfood-cut/double_cheeseburger.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 0, 14, 8, 8, { src: 'assets/menu/fastfood-cut/fries.webp', fit: 'contain', radius: 0, shadow: false }),
         W('photo', 16, 13, 8, 9, { src: 'assets/menu/fastfood-cut/cola.webp', fit: 'contain', radius: 0, shadow: false }),
-        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark', lz: 50, showN: false, showS: false }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'dark' }),
         W('text', 1, 21, 22, 3, { eyebrow: L(['', '', '', '']), text: L(['패티도 치즈도 두 겹, 진하게 한 입', 'Double beef, double cheese', 'パティもチーズも二段重ね', '双层牛肉 双层芝士']), size: 50, weight: 850, align: 'center', color: '#1B1410', hl: false }),
         W('start', 1, 25, 22, 5, { skin: 'dark', action: 'choose' }),
@@ -814,7 +825,7 @@
     return {
       v: 19,
       store: {
-        name: '리젠커피', logo: '', bizNo: '123-45-67890', owner: '홍길동', tel: '02-123-4567', address: '서울특별시 중구 세종대로 110',
+        name: '리젠커피', logo: 'assets/brand/iregen-logo.svg', _brand1: 1, bizNo: '123-45-67890', owner: '홍길동', tel: '02-123-4567', address: '서울특별시 중구 세종대로 110',
         lat: 35.8714, lon: 128.6014, city: '대구', weatherMode: 'auto', wxAuto: 1, idleSec: 90, orderTypes: { dine: true, take: true },
         langs: ['ko', 'en', 'ja', 'zh'], hours: { open: '08:00', close: '22:00' }, adminId: 'admin', adminPw: '1234', alert: { sound: true, popup: true, desk: true, phoneOn: false, phone: '', hook: '' },
         taxEmail: '', voice: false, receipt: true, startNo: 101

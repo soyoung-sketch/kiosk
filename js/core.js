@@ -174,6 +174,7 @@
       if (lg.indexOf('data:image/jp') === 0) { const f = await KX.ui.logoFix(lg, 'black'); if (f) { s.store.logoBak = lg; s.store.logo = f.src; } }
       s.store._logoFix = 1; try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ }
     }
+    if (KX.DATA.brand1 && KX.DATA.brand1(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     // 날씨: 처음 샘플이 '비'로 고정돼 있었어요 — 한 번만 실제 날씨(자동)로 바꿔요
     if (s.store && !s.store.wxAuto) { if (s.store.weatherMode !== 'off') s.store.weatherMode = 'auto'; s.store.weatherPick = 'auto'; s.store.wxAuto = 1; try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     return s;
@@ -388,6 +389,9 @@
     };
     im.src = src;
   });
+  // 기본 로고(아이리젠 홈페이지 원본)는 자리에 맞는 파일로 — 'white' 어두운 바탕 · 'mark' 작은 네모 자리. 직접 올린 로고는 그대로
+  KX.LOGO = 'assets/brand/iregen-logo.svg';
+  KX.logoSrc = (src, kind) => (src === KX.LOGO && kind ? 'assets/brand/' + (kind === 'white' ? 'iregen-logo-white' : 'iregen-mark') + '.svg' : src);
   // 로고 고르기: 투명한 여백은 잘라서 담아요
   ui.pickLogo = async () => { const s = await ui.pickImage(700); if (!s) return null; const f = await ui.logoFix(s); return f ? f.src : s; };
 

@@ -454,8 +454,8 @@
   W.logo = {
     name: '매장 로고', icon: 'store', cat: '정보', desc: '매장 이름과 로고',
     sizes: [{ l: '보통', s: [12, 3] }, { l: '크게', s: [16, 4] }],
-    props: () => ({ tone: 'dark' }),
-    fields: [{ k: 'tone', type: 'seg', l: '글자 톤', opts: toneOpts }, { k: '_logo', type: 'logo', l: '로고 사진 (매장 설정과 같아요)' },
+    props: () => ({ tone: 'dark', lz: 50, showN: false, showS: false }),
+    fields: [{ k: 'tone', type: 'seg', l: '글자 · 로고 톤', opts: toneOpts }, { k: '_logo', type: 'logo', l: '로고 사진 (매장 설정과 같아요)' },
       { k: 'lz', type: 'range', l: '로고 크기', min: 30, max: 100, step: 2, unit: '%', def: 88 },
       { k: 'lbg', type: 'seg', l: '로고 뒤 바탕판', def: '', opts: [{ v: '', l: '없음' }, { v: 'white', l: '흰색' }, { v: 'black', l: '검은색' }] },
       { type: 'head', l: '문구' },
@@ -465,7 +465,7 @@
       ZF('zN', '매장 이름 크기', '.w-logo b', (p) => p.showN !== false), ZF('zS', '작은 글자 크기', '.w-logo small', (p) => p.showS !== false)],
     render(el, p) {
       const st = KX.state.store;
-      el.innerHTML = '<div class="w-logo t-' + (p.tone || 'dark') + '">' + (st.logo ? '<span class="lgp' + (p.lbg ? ' b-' + p.lbg : '') + '" style="--lz:' + (p.lz || 88) + '"><img src="' + st.logo + '" alt=""></span>' : '<span class="mk">' + esc((st.name || 'K').trim().charAt(0)) + '</span>') + (p.showN !== false || p.showS !== false ? '<div>' + (p.showN !== false ? '<b></b>' : '') + (p.showS !== false ? '<small></small>' : '') + '</div>' : '') + '</div>';
+      el.innerHTML = '<div class="w-logo t-' + (p.tone || 'dark') + '">' + (st.logo ? '<span class="lgp' + (p.lbg ? ' b-' + p.lbg : '') + '" style="--lz:' + (p.lz || 88) + '"><img src="' + KX.logoSrc(st.logo, p.lbg ? p.lbg === 'black' && 'white' : p.tone === 'light' && 'white') + '" alt=""></span>' : '<span class="mk">' + esc((st.name || 'K').trim().charAt(0)) + '</span>') + (p.showN !== false || p.showS !== false ? '<div>' + (p.showN !== false ? '<b></b>' : '') + (p.showS !== false ? '<small></small>' : '') + '</div>' : '') + '</div>';
       const nb = $('b', el), sm = $('small', el), lim = $('.lgp img', el);
       // 로고 비율대로 칸을 잡아요 — 찌그러지거나 옆에 빈 자리가 생기지 않게
       if (lim) { if (p.showN === false && p.showS === false) lim.parentNode.classList.add('solo'); const fit = () => lim.naturalWidth && lim.parentNode.style.setProperty('--r', lim.naturalWidth / lim.naturalHeight); if (lim.complete) fit(); lim.onload = fit; }

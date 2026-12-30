@@ -92,7 +92,7 @@
   /* ---------- 뼈대 ---------- */
   function shell() {
     const st = KX.state.store;
-    app.innerHTML = '<div class="adm-wrap"><aside class="side"><div class="brand">' + (st.logo ? '<img src="' + st.logo + '" alt="">' : '<span class="mk">' + esc(st.name.charAt(0)) + '</span>') + '<div><b>' + esc(st.name) + '</b><small>커스텀 키오스크</small></div></div><nav class="nav"></nav>' +
+    app.innerHTML = '<div class="adm-wrap"><aside class="side"><div class="brand">' + (st.logo ? '<img src="' + KX.logoSrc(st.logo, 'mark') + '" alt=""' + (st.logo === KX.LOGO ? ' style="background:#fff;padding:5px;box-sizing:border-box"' : '') + '>' : '<span class="mk">' + esc(st.name.charAt(0)) + '</span>') + '<div><b>' + esc(st.name) + '</b><small>커스텀 키오스크</small></div></div><nav class="nav"></nav>' +
       '<div class="side-foot"><a class="kb soft block" href="index.html">' + KX.ic('monitor') + '키오스크 열기</a><a class="kb soft block" href="pos.html">' + KX.ic('card') + '포스 열기</a><button class="kb ghost block" data-a="out">' + KX.ic('logout') + '로그아웃</button></div></aside>' +
       '<main class="main"></main><nav class="tabbar"></nav></div>';
     main = $('.main', app);
