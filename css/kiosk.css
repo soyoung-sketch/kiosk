@@ -2422,3 +2422,7 @@ body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) .sb-h, body:has(.e
 .w-logo .lgp.b-white, .w-logo .lgp.b-black { padding: 6px 10px; border-radius: 14px; background: #fff; aspect-ratio: auto; }
 .w-logo .lgp.b-black { background: #15171c; }
 .lg-row { flex-wrap: wrap; } .lg-row .kb[hidden] { display: none; } .lg-row .kb { flex: 1 1 auto; white-space: nowrap; }
+/* 음식 투명 사진 — 크림 바탕 위에 그릇 모양 그림자 */
+.mc-ph .thumb.pkc, .it-hero .thumb.pkc { filter: drop-shadow(0 7px 8px rgba(110,80,50,.2)); }
+/* 사진 위젯에 투명 사진을 넣으면 판 없이 그림만 */
+.w-photo.cutp { background-color: transparent; background-repeat: no-repeat; background-position: center; box-shadow: none; overflow: visible; filter: drop-shadow(0 22px 20px rgba(60,20,0,.28)); }

@@ -166,6 +166,7 @@
     if (KX.DATA.cafe3 && KX.DATA.cafe3(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.salad2 && KX.DATA.salad2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.retail2 && KX.DATA.retail2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
+    if (KX.DATA.slim1 && KX.DATA.slim1(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.addCoffee && KX.DATA.addCoffee(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     // 예전에 투명한 로고를 올리면 바탕이 검게 저장됐어요 — 저장된 로고의 검은 바탕을 한 번만 지워요 (원래 것은 logoBak 에)
     if (s.store && !s.store._logoFix) {

@@ -13,7 +13,7 @@
     { id: 'sage', name: '세이지 그린', hex: '#3E8E63', for: '샐러드 · 건강식 · 비건', main: true },
     { id: 'cobalt', name: '블루', hex: '#3461FF', for: '전 업종 · 문구 · 리테일', main: true },
     { id: 'charcoal', name: '차콜', hex: '#2B2F36', for: '미니멀 · 바 · 프리미엄', main: true },
-    { id: 'tomato', name: '토마토', hex: '#E5484D', hex2: '', for: '분식 · 패스트푸드' },
+    { id: 'tomato', name: '토마토', hex: '#E5484D', hex2: '', for: '분식 · 매운 음식' },
     { id: 'butter', name: '버터', hex: '#E2A23B', for: '베이커리 · 브런치' },
     { id: 'rose', name: '로즈', hex: '#D9667E', for: '디저트 · 꽃집' },
     { id: 'lavender', name: '라벤더', hex: '#7A6CF0', for: '뷰티 · 키즈' },
@@ -100,7 +100,11 @@
   };
 
   /* ---------- 샘플 메뉴 (업종별) ---------- */
-  const M = (f) => 'assets/menu/' + f + '.jpg';
+  // 샐러드 · 디저트는 투명 사진 하나로 같이 써요 (카드 바탕 · 그림자는 화면에서 넣어요)
+  // 접시가 온전히 보이는 사진(브런치 · 와플)은 jpg 그대로, 나머지 카페 · 샐러드는 투명 사진(-cut) 하나로 써요
+  const WHOLE = 'avocado_toast basil_pesto_pasta berry_french_toast berry_waffle breakfast_burrito breakfast_platter chicken_caesar_salad chicken_club_sandwich chicken_panini croque_monsieur egg_salad_sandwich eggs_benedict granola_yogurt_bowl ham_cheese_sandwich quiche_salad ricotta_fruit_salad rose_pasta shrimp_avocado_toast smoked_salmon_bagel'.split(' ');
+  const SLIM = (v) => { const m = /^assets\/menu\/(salad|cafe)\/([a-z_]+)\.jpg$/.exec(v); return m && WHOLE.indexOf(m[2]) < 0 ? 'assets/menu/' + m[1] + '-cut/' + m[2] + '.webp' : v; };
+  const M = (f) => SLIM('assets/menu/' + f + '.jpg');
   const L = (a) => ({ ko: a[0], en: a[1], ja: a[2], zh: a[3] });
   const OG = {
     spicy: { id: 'og-spicy', name: L(['맵기', 'Spice level', '辛さ', '辣度']), required: true, min: 1, max: 1, options: [{ id: 'o1', name: L(['순한맛', 'Mild', '控えめ', '微辣']), price: 0 }, { id: 'o2', name: L(['보통', 'Medium', '普通', '中辣']), price: 0 }, { id: 'o3', name: L(['매운맛', 'Hot', '辛口', '特辣']), price: 0 }] },
@@ -111,7 +115,12 @@
     shot: { id: 'og-shot', name: L(['추가 옵션', 'Extras', '追加', '加料']), required: false, min: 0, max: 3, options: [{ id: 'o14', name: L(['샷 추가', 'Extra shot', 'ショット追加', '加浓缩']), price: 500 }, { id: 'o15', name: L(['오트 우유로 변경', 'Oat milk', 'オーツミルク', '燕麦奶']), price: 500 }, { id: 'o16', name: L(['바닐라 시럽', 'Vanilla syrup', 'バニラシロップ', '香草糖浆']), price: 300 }, { id: 'o17', name: L(['덜 달게', 'Less sweet', '甘さ控えめ', '少糖']), price: 0 }] },
     dress: { id: 'og-dress', name: L(['드레싱', 'Dressing', 'ドレッシング', '酱汁']), required: true, min: 1, max: 1, options: [{ id: 'o18', name: L(['오리엔탈', 'Oriental', 'オリエンタル', '和风']), price: 0 }, { id: 'o19', name: L(['레몬 요거트', 'Lemon yogurt', 'レモンヨーグルト', '柠檬酸奶']), price: 0 }, { id: 'o20', name: L(['발사믹', 'Balsamic', 'バルサミコ', '意大利黑醋']), price: 0 }] },
     protein: { id: 'og-protein', name: L(['단백질 추가', 'Add protein', 'たんぱく質追加', '加蛋白质']), required: false, min: 0, max: 2, options: [{ id: 'o21', name: L(['닭가슴살', 'Chicken breast', 'サラダチキン', '鸡胸肉']), price: 2500 }, { id: 'o22', name: L(['두부', 'Tofu', '豆腐', '豆腐']), price: 1500 }, { id: 'o23', name: L(['새우', 'Shrimp', 'エビ', '虾']), price: 3000 }] },
-    wrap: { id: 'og-wrap', name: L(['포장', 'Gift wrap', 'ラッピング', '包装']), required: false, min: 0, max: 1, options: [{ id: 'o24', name: L(['선물 포장', 'Gift wrap', 'ギフト包装', '礼品包装']), price: 1000 }] }
+    wrap: { id: 'og-wrap', name: L(['포장', 'Gift wrap', 'ラッピング', '包装']), required: false, min: 0, max: 1, options: [{ id: 'o24', name: L(['선물 포장', 'Gift wrap', 'ギフト包装', '礼品包装']), price: 1000 }] },
+    ramen: { id: 'og-ramen', name: L(['면 익힘', 'Noodle firmness', '麺のかたさ', '面的软硬']), required: true, min: 1, max: 1, options: [{ id: 'o34', name: L(['보통', 'Regular', 'ふつう', '普通']), price: 0 }, { id: 'o35', name: L(['꼬들하게', 'Firm', 'かため', '偏硬']), price: 0 }, { id: 'o36', name: L(['부드럽게', 'Soft', 'やわらかめ', '偏软']), price: 0 }] },
+    tteok: { id: 'og-tteok', name: L(['사리 추가', 'Add extras', 'トッピング追加', '加料']), required: false, min: 0, max: 3, options: [{ id: 'o25', name: L(['라면사리', 'Ramyeon noodles', 'ラーメン麺', '拉面']), price: 1000 }, { id: 'o26', name: L(['삶은 달걀', 'Boiled egg', 'ゆで卵', '水煮蛋']), price: 1000 }, { id: 'o27', name: L(['치즈', 'Cheese', 'チーズ', '芝士']), price: 1500 }] },
+    noodle: { id: 'og-noodle', name: L(['곱빼기', 'Large portion', '大盛り', '加量']), required: false, min: 0, max: 1, options: [{ id: 'o28', name: L(['곱빼기로', 'Make it large', '大盛りにする', '加量']), price: 1000 }] },
+    bset: { id: 'og-bset', name: L(['단품 · 세트', 'Single or set', '単品・セット', '单点·套餐']), required: true, min: 1, max: 1, options: [{ id: 'o29', name: L(['단품', 'Single', '単品', '单点']), price: 0 }, { id: 'o30', name: L(['세트 (감자튀김 + 콜라)', 'Set (fries + cola)', 'セット（ポテト＋コーラ）', '套餐（薯条＋可乐）']), price: 3000 }] },
+    btop: { id: 'og-btop', name: L(['추가 토핑', 'Extra toppings', 'トッピング', '加料']), required: false, min: 0, max: 3, options: [{ id: 'o31', name: L(['치즈 한 장', 'Extra cheese', 'チーズ1枚', '加芝士']), price: 700 }, { id: 'o32', name: L(['베이컨', 'Bacon', 'ベーコン', '培根']), price: 1200 }, { id: 'o33', name: L(['패티 추가', 'Extra patty', 'パティ追加', '加肉饼']), price: 2000 }] }
   };
   /* [id, cat, 이름[4], 가격, 사진, 배지, 설명[ko,en], 옵션그룹, kcal] */
   const SETS = {
@@ -254,7 +263,7 @@
         C(['k1017', 'c10', '그래놀라 요거트 볼', 'Granola yogurt bowl', 8500, 'granola_yogurt_bowl', '', [], '그래놀라와 과일을 올린 요거트', []]),
         C(['k1018', 'c10', '브렉퍼스트 부리토', 'Breakfast burrito', 9500, 'breakfast_burrito', '', [], '달걀과 감자를 넣은 부리토', []])
       ];
-      const P = (n) => (n.indexOf('emoji:') === 0 ? n : 'assets/menu/cafe/' + n + '.jpg');
+      const P = (n) => (n.indexOf('emoji:') === 0 ? n : SLIM('assets/menu/cafe/' + n + '.jpg'));
       return {
         cats: [
           ['c1', L(['커피', 'Coffee', 'コーヒー', '咖啡'])], ['c2', L(['라떼 · 논커피', 'Lattes', 'ラテ', '拿铁'])], ['c3', L(['에이드', 'Ades', 'エード', '气泡饮'])],
@@ -312,6 +321,95 @@
         ['m7', 'c3', ['아이스티', 'Iced tea', 'アイスティー', '冰茶'], 3000, 'tra-da', [], ['', ''], [], 60]
       ]
     },
+    // 2026-12 image/이미지 메뉴/kiosk_transparent_ramen_24 폴더의 사진 · 이름 · 가격 · 설명
+    ramen: {
+      cats: [['c1', L(['정통 라멘', 'Classic ramen', '定番ラーメン', '经典拉面'])], ['c2', L(['별미 라멘', 'Specialty ramen', '変わりラーメン', '特色拉面'])], ['c3', L(['덮밥 · 사이드', 'Rice bowls & sides', '丼・サイド', '盖饭·小食'])], ['c4', L(['토핑 · 음료', 'Toppings & drinks', 'トッピング・ドリンク', '加料·饮品'])]],
+      items: [
+        ['r101', 'c1', ['돈코츠라멘', 'Tonkotsu ramen', '豚骨ラーメン', '豚骨拉面'], 9500, 'assets/menu/ramen-cut/tonkotsu.webp', ['best'], ['돼지뼈를 고아 낸 뽀얀 국물이 면에 고소하게 배어들어요.', 'Creamy, slow-simmered pork bone broth'], ['ramen'], 0],
+        ['r102', 'c1', ['쇼유라멘', 'Shoyu ramen', '醤油ラーメン', '酱油拉面'], 9000, 'assets/menu/ramen-cut/shoyu.webp', [], ['맑은 육수에 간장으로 감칠맛을 더한 라멘이에요.', 'Clear broth seasoned with soy sauce'], ['ramen'], 0],
+        ['r103', 'c1', ['시오라멘', 'Shio ramen', '塩ラーメン', '盐味拉面'], 9000, 'assets/menu/ramen-cut/shio.webp', [], ['맑은 닭 육수에 소금으로 간을 해 뒷맛이 깔끔해요.', 'Clean, light chicken broth with salt'], ['ramen'], 0],
+        ['r104', 'c1', ['미소라멘', 'Miso ramen', '味噌ラーメン', '味噌拉面'], 10000, 'assets/menu/ramen-cut/miso.webp', ['best'], ['구수한 일본 된장 국물에 달콤한 옥수수와 버터를 올렸어요.', 'Miso broth with sweet corn & butter'], ['ramen'], 0],
+        ['r105', 'c1', ['매운 돈코츠라멘', 'Spicy tonkotsu ramen', '辛豚骨ラーメン', '香辣豚骨拉面'], 10500, 'assets/menu/ramen-cut/spicy_tonkotsu.webp', [], ['진한 돼지뼈 국물에 고추기름을 둘러 칼칼한 맛을 더했어요.', 'Rich pork broth with chili oil'], ['ramen'], 0],
+        ['r106', 'c1', ['흑마늘 돈코츠라멘', 'Black garlic tonkotsu', '黒マー油豚骨ラーメン', '黑蒜豚骨拉面'], 11000, 'assets/menu/ramen-cut/black_garlic.webp', ['new'], ['뽀얀 돈코츠 국물에 흑마늘 기름을 둘러 깊은 향을 더했어요.', 'Tonkotsu with fragrant black garlic oil'], ['ramen'], 0],
+        ['r201', 'c2', ['차슈 듬뿍 라멘', 'Extra chashu ramen', 'チャーシュー麺', '叉烧拉面'], 12500, 'assets/menu/ramen-cut/chashu_ramen.webp', ['best'], ['얇게 썬 차슈를 면 위에 둥글게 겹쳐 올렸어요.', 'Covered in thin slices of chashu'], ['ramen'], 0],
+        ['r202', 'c2', ['탄탄멘', 'Tantanmen', '担々麺', '担担面'], 11000, 'assets/menu/ramen-cut/tantanmen.webp', [], ['고소하고 매콤한 참깨 국물에 다진 고기와 청경채를 곁들였어요.', 'Spicy sesame broth, minced meat & bok choy'], ['ramen'], 0],
+        ['r203', 'c2', ['토리파이탄', 'Tori paitan ramen', '鶏白湯ラーメン', '鸡白汤拉面'], 10500, 'assets/menu/ramen-cut/tori_paitan.webp', [], ['닭을 푹 고아 낸 뽀얀 국물에 부드러운 닭가슴살을 올렸어요.', 'Creamy chicken broth with tender breast'], ['ramen'], 0],
+        ['r204', 'c2', ['마제소바', 'Mazesoba', 'まぜそば', '日式拌面'], 11000, 'assets/menu/ramen-cut/mazesoba.webp', [], ['다진 고기와 부추, 김, 달걀노른자를 면과 함께 비벼 드세요.', 'Brothless noodles to mix with egg yolk'], ['ramen'], 0],
+        ['r205', 'c2', ['츠케멘', 'Tsukemen', 'つけ麺', '蘸面'], 11500, 'assets/menu/ramen-cut/tsukemen.webp', ['new'], ['따로 담아낸 진한 국물에 면을 살짝 찍어 드세요.', 'Dip the noodles in rich broth'], ['ramen'], 0],
+        ['r206', 'c2', ['냉라멘', 'Cold ramen', '冷やしラーメン', '冷拉面'], 10000, 'assets/menu/ramen-cut/cold_ramen.webp', [], ['차가운 육수에 아삭한 오이와 상큼한 레몬을 곁들였어요.', 'Chilled broth, cucumber & lemon'], ['ramen'], 0],
+        ['r301', 'c3', ['차슈덮밥', 'Chashu rice bowl', 'チャーシュー丼', '叉烧饭'], 8500, 'assets/menu/ramen-cut/chashu_rice.webp', [], ['따뜻한 밥 위에 달짝지근한 간장 양념이 밴 차슈를 올렸어요.', 'Soy-glazed chashu over rice'], [], 0],
+        ['r302', 'c3', ['가라아게동', 'Karaage rice bowl', '唐揚げ丼', '日式炸鸡饭'], 8500, 'assets/menu/ramen-cut/karaage_rice.webp', [], ['바삭한 닭튀김을 따뜻한 밥에 얹고 소스를 뿌렸어요.', 'Crispy chicken over rice'], [], 0],
+        ['r303', 'c3', ['가츠동', 'Katsudon', 'カツ丼', '炸猪排饭'], 9000, 'assets/menu/ramen-cut/katsudon.webp', [], ['돈가스와 양파를 달걀로 부드럽게 익혀 밥 위에 얹었어요.', 'Pork cutlet & egg over rice'], [], 0],
+        ['r304', 'c3', ['야키교자', 'Pan-fried gyoza', '焼き餃子', '日式煎饺'], 4500, 'assets/menu/ramen-cut/gyoza.webp', ['best'], ['속을 채운 만두의 밑면을 노릇하고 바삭하게 구웠어요.', 'Crispy-bottomed dumplings'], [], 0],
+        ['r305', 'c3', ['닭가라아게', 'Chicken karaage', '鶏の唐揚げ', '日式炸鸡'], 6000, 'assets/menu/ramen-cut/karaage.webp', [], ['밑간한 닭고기에 얇은 튀김옷을 입혀 바삭하게 튀겼어요.', 'Marinated, lightly battered chicken'], [], 0],
+        ['r306', 'c3', ['타코야키', 'Takoyaki', 'たこ焼き', '章鱼小丸子'], 5500, 'assets/menu/ramen-cut/takoyaki.webp', [], ['문어를 넣어 동글게 구운 반죽에 소스와 가다랑어포를 올렸어요.', 'Octopus balls with bonito flakes'], [], 0],
+        ['r401', 'c4', ['반숙 맛달걀', 'Marinated soft egg', '味付け玉子', '溏心卤蛋'], 1500, 'assets/menu/ramen-cut/ajitama.webp', [], ['달걀을 반숙으로 익혀 간장 양념에 재웠어요.', 'Soft-boiled egg in soy marinade'], [], 0],
+        ['r402', 'c4', ['차슈 추가', 'Extra chashu', 'チャーシュー追加', '加叉烧'], 3000, 'assets/menu/ramen-cut/extra_chashu.webp', [], ['부드럽게 익힌 돼지고기 차슈를 라멘에 더해 드세요.', 'Tender braised pork slices'], [], 0],
+        ['r403', 'c4', ['면 추가', 'Extra noodles', '替え玉', '加面'], 2000, 'assets/menu/ramen-cut/extra_noodles.webp', [], ['남은 라멘 국물에 따로 삶은 면을 넣어 드세요.', 'Add to your remaining broth'], [], 0],
+        ['r404', 'c4', ['라무네', 'Ramune', 'ラムネ', '弹珠汽水'], 3500, 'assets/menu/ramen-cut/ramune.webp', [], ['구슬이 든 유리병에 담긴 달콤하고 톡 쏘는 일본식 탄산음료예요.', 'Japanese soda in a marble bottle'], [], 0],
+        ['r405', 'c4', ['아이스 우롱차', 'Iced oolong tea', 'アイス烏龍茶', '冰乌龙茶'], 2500, 'assets/menu/ramen-cut/oolong_tea.webp', [], ['은은하게 우린 우롱차를 얼음과 함께 시원하게 즐겨 보세요.', 'Lightly brewed and chilled'], [], 0],
+        ['r406', 'c4', ['유자에이드', 'Yuzu ade', '柚子エード', '柚子气泡饮'], 4000, 'assets/menu/ramen-cut/yuzu_ade.webp', [], ['향긋한 유자와 톡톡 튀는 탄산이 어우러진 상큼한 에이드예요.', 'Fragrant yuzu with sparkling bubbles'], [], 0]
+      ]
+    },
+    // 2026-12 image/이미지 메뉴/kiosk_transparent_bunsik_24 · fastfood_24 폴더의 사진 · 이름 · 가격 · 설명
+    bunsik: {
+      cats: [['c1', L(['떡볶이', 'Tteokbokki', 'トッポッキ', '炒年糕'])], ['c2', L(['김밥 · 주먹밥', 'Gimbap', 'キンパ', '紫菜包饭'])], ['c3', L(['면 · 식사', 'Noodles & meals', '麺・食事', '面·正餐'])], ['c4', L(['튀김 · 간식', 'Fritters & snacks', '揚げ物・おやつ', '炸物·小吃'])]],
+      items: [
+        ['b101', 'c1', ['국물떡볶이', 'Tteokbokki in broth', 'スープトッポッキ', '汤汁辣炒年糕'], 4500, 'assets/menu/bunsik-cut/soup_tteokbokki.webp', ['best'], ['매콤달콤한 국물에 쫄깃한 떡과 어묵, 삶은 달걀을 담았어요.', 'Chewy rice cakes, fish cake & egg in sweet-spicy broth'], ['spicy', 'tteok'], 0],
+        ['b102', 'c1', ['치즈떡볶이', 'Cheese tteokbokki', 'チーズトッポッキ', '芝士辣炒年糕'], 5500, 'assets/menu/bunsik-cut/cheese_tteokbokki.webp', [], ['매콤한 떡볶이 위에 모차렐라 치즈를 사르르 녹였어요.', 'Topped with melted mozzarella'], ['spicy', 'tteok'], 0],
+        ['b103', 'c1', ['로제떡볶이', 'Rosé tteokbokki', 'ロゼトッポッキ', '玫瑰奶油年糕'], 6000, 'assets/menu/bunsik-cut/rose_tteokbokki.webp', ['new'], ['부드럽고 매콤한 로제 크림소스에 떡과 소시지를 넣었어요.', 'Rice cakes & sausage in creamy rosé sauce'], ['spicy', 'tteok'], 0],
+        ['b104', 'c1', ['짜장떡볶이', 'Black bean tteokbokki', 'ジャージャートッポッキ', '炸酱年糕'], 5000, 'assets/menu/bunsik-cut/jajang_tteokbokki.webp', [], ['쫄깃한 떡에 달큰하고 구수한 짜장 소스를 입혔어요.', 'Rice cakes in savory black bean sauce'], ['tteok'], 0],
+        ['b105', 'c1', ['라볶이', 'Rabokki', 'ラッポッキ', '拉面炒年糕'], 5500, 'assets/menu/bunsik-cut/rabokki.webp', [], ['떡과 꼬들꼬들한 라면을 매콤달콤한 양념에 함께 끓였어요.', 'Rice cakes & ramyeon in sweet-spicy sauce'], ['spicy', 'tteok'], 0],
+        ['b106', 'c1', ['궁중떡볶이', 'Royal soy tteokbokki', '宮中トッポッキ', '宫廷炒年糕'], 6000, 'assets/menu/bunsik-cut/royal_tteokbokki.webp', [], ['소고기와 채소, 떡을 달짝지근한 간장 양념에 볶았어요.', 'Beef, vegetables & rice cakes in soy glaze'], ['tteok'], 0],
+        ['b201', 'c2', ['야채김밥', 'Vegetable gimbap', '野菜キンパ', '蔬菜紫菜包饭'], 3500, 'assets/menu/bunsik-cut/veggie_gimbap.webp', ['best'], ['아삭한 채소와 고소한 밥을 김으로 돌돌 말았어요.', 'Crunchy vegetables rolled in seaweed & rice'], [], 0],
+        ['b202', 'c2', ['참치마요김밥', 'Tuna mayo gimbap', 'ツナマヨキンパ', '金枪鱼蛋黄酱紫菜包饭'], 4500, 'assets/menu/bunsik-cut/tuna_gimbap.webp', [], ['참치에 부드러운 마요네즈를 버무려 김밥 속을 채웠어요.', 'Filled with creamy tuna mayo'], [], 0],
+        ['b203', 'c2', ['치즈김밥', 'Cheese gimbap', 'チーズキンパ', '芝士紫菜包饭'], 4000, 'assets/menu/bunsik-cut/cheese_gimbap.webp', [], ['아삭한 채소에 부드러운 치즈를 더해 고소하게 말았어요.', 'Vegetables with mild cheese'], [], 0],
+        ['b204', 'c2', ['돈가스김밥', 'Pork cutlet gimbap', 'とんかつキンパ', '炸猪排紫菜包饭'], 5000, 'assets/menu/bunsik-cut/cutlet_gimbap.webp', [], ['바삭하게 튀긴 돈가스를 채소와 함께 김밥에 넣었어요.', 'Crispy pork cutlet & vegetables'], [], 0],
+        ['b205', 'c2', ['계란말이김밥', 'Egg-wrapped gimbap', '卵焼きキンパ', '蛋卷紫菜包饭'], 4500, 'assets/menu/bunsik-cut/egg_gimbap.webp', ['new'], ['김밥 겉을 부드러운 계란말이로 한 겹 더 감쌌어요.', 'Wrapped in a soft egg roll'], [], 0],
+        ['b206', 'c2', ['김가루주먹밥', 'Seaweed rice balls', '韓国のりおにぎり', '海苔饭团'], 3500, 'assets/menu/bunsik-cut/rice_balls.webp', [], ['동글동글하게 뭉친 밥에 고소한 김가루를 입혔어요.', 'Round rice balls coated in seaweed flakes'], [], 0],
+        ['b301', 'c3', ['얼큰라면', 'Spicy ramyeon', 'ピリ辛ラーメン', '香辣拉面'], 4000, 'assets/menu/bunsik-cut/ramyeon.webp', [], ['칼칼한 국물에 꼬불꼬불한 면과 달걀을 넣어 끓였어요.', 'Curly noodles & egg in spicy broth'], ['spicy', 'noodle'], 0],
+        ['b302', 'c3', ['어묵우동', 'Fish cake udon', 'おでんうどん', '鱼糕乌冬面'], 5500, 'assets/menu/bunsik-cut/fishcake_udon.webp', [], ['따뜻한 국물에 도톰한 우동 면과 쫄깃한 어묵을 담았어요.', 'Thick udon & fish cake in warm broth'], ['noodle'], 0],
+        ['b303', 'c3', ['쫄면', 'Spicy chewy noodles', 'チョルミョン', '筋道拌面'], 6500, 'assets/menu/bunsik-cut/jjolmyeon.webp', [], ['탱탱한 쫄면과 아삭한 채소를 새콤매콤한 양념에 비벼 드세요.', 'Chewy noodles & vegetables in tangy sauce'], ['noodle'], 0],
+        ['b304', 'c3', ['잔치국수', 'Banquet noodles', 'チャンチグクス', '喜面'], 5500, 'assets/menu/bunsik-cut/janchi_noodles.webp', [], ['따뜻한 육수에 가느다란 소면을 담고 채소 고명을 올렸어요.', 'Thin noodles in warm broth with toppings'], ['noodle'], 0],
+        ['b305', 'c3', ['김치볶음밥', 'Kimchi fried rice', 'キムチチャーハン', '泡菜炒饭'], 7000, 'assets/menu/bunsik-cut/kimchi_rice.webp', ['best'], ['잘 익은 김치와 밥을 볶아 달걀프라이를 올렸어요.', 'Topped with a fried egg'], [], 0],
+        ['b306', 'c3', ['등심돈가스', 'Pork loin cutlet', 'ロースとんかつ', '里脊炸猪排'], 8500, 'assets/menu/bunsik-cut/pork_cutlet.webp', [], ['바삭하게 튀긴 돼지 등심에 밥과 채 썬 양배추를 곁들였어요.', 'Crispy pork loin with rice & cabbage'], [], 0],
+        ['b401', 'c4', ['모둠튀김', 'Assorted fritters', '天ぷら盛り合わせ', '什锦炸物'], 5000, 'assets/menu/bunsik-cut/mixed_fritters.webp', ['best'], ['새우와 채소, 달콤한 고구마를 바삭하게 튀겨 한데 담았어요.', 'Shrimp, vegetables & sweet potato'], [], 0],
+        ['b402', 'c4', ['김말이튀김', 'Fried seaweed rolls', 'のり巻き揚げ', '炸紫菜卷'], 3500, 'assets/menu/bunsik-cut/seaweed_rolls.webp', [], ['당면을 김으로 감싸 노릇노릇하게 튀겼어요.', 'Glass noodles wrapped in seaweed'], [], 0],
+        ['b403', 'c4', ['군만두', 'Pan-fried dumplings', '焼き餃子', '煎饺'], 4000, 'assets/menu/bunsik-cut/dumplings.webp', [], ['속을 채운 만두를 겉이 바삭해지도록 구웠어요.', 'Golden and crispy outside'], [], 0],
+        ['b404', 'c4', ['찰순대', 'Korean blood sausage', 'スンデ', '糯米血肠'], 4500, 'assets/menu/bunsik-cut/sundae.webp', [], ['쫄깃한 껍질 속에 탱글탱글한 당면이 가득한 찰순대예요.', 'Stuffed with glass noodles'], [], 0],
+        ['b405', 'c4', ['꼬치어묵', 'Fish cake skewers', 'おでん串', '鱼糕串'], 2000, 'assets/menu/bunsik-cut/fishcake_skewers.webp', [], ['꼬치에 접어 끼운 어묵을 따끈한 국물과 함께 즐겨 보세요.', 'Served with warm broth'], [], 0],
+        ['b406', 'c4', ['떡꼬치', 'Rice cake skewers', 'トッコチ', '年糕串'], 2500, 'assets/menu/bunsik-cut/tteok_skewers.webp', [], ['꼬치에 끼운 떡을 노릇하게 구워 매콤달콤한 소스를 발랐어요.', 'Grilled rice cakes in sweet-spicy sauce'], [], 0]
+      ]
+    },
+    fastfood: {
+      cats: [['c1', L(['버거', 'Burgers', 'バーガー', '汉堡'])], ['c2', L(['치킨 · 핫도그', 'Chicken & hot dogs', 'チキン・ホットドッグ', '炸鸡·热狗'])], ['c3', L(['사이드', 'Sides', 'サイド', '小食'])], ['c4', L(['음료 · 디저트', 'Drinks & desserts', 'ドリンク・デザート', '饮品·甜品'])]],
+      items: [
+        ['f101', 'c1', ['클래식 치즈버거', 'Classic cheeseburger', 'クラシックチーズバーガー', '经典芝士汉堡'], 4900, 'assets/menu/fastfood-cut/cheeseburger.webp', ['best'], ['소고기 패티에 치즈를 녹여 고소한 맛을 살렸어요.', 'Beef patty with melted cheese'], ['bset', 'btop'], 0],
+        ['f102', 'c1', ['더블 치즈버거', 'Double cheeseburger', 'ダブルチーズバーガー', '双层芝士汉堡'], 6900, 'assets/menu/fastfood-cut/double_cheeseburger.webp', ['best'], ['소고기 패티와 치즈를 두 겹으로 쌓아 풍미가 진해요.', 'Double beef, double cheese'], ['bset', 'btop'], 0],
+        ['f103', 'c1', ['불고기버거', 'Bulgogi burger', 'プルコギバーガー', '烤肉汉堡'], 4500, 'assets/menu/fastfood-cut/bulgogi_burger.webp', [], ['달짝지근한 불고기 소스를 입힌 패티에 아삭한 양상추를 더했어요.', 'Sweet bulgogi patty & lettuce'], ['bset', 'btop'], 0],
+        ['f104', 'c1', ['크리스피 치킨버거', 'Crispy chicken burger', 'クリスピーチキンバーガー', '香脆鸡腿堡'], 5900, 'assets/menu/fastfood-cut/chicken_burger.webp', [], ['바삭하게 튀긴 치킨과 아삭한 양상추를 부드러운 번에 담았어요.', 'Crispy chicken & fresh lettuce'], ['bset', 'btop'], 0],
+        ['f105', 'c1', ['통새우버거', 'Whole shrimp burger', 'まるごとエビバーガー', '整虾汉堡'], 6500, 'assets/menu/fastfood-cut/shrimp_burger.webp', ['new'], ['부드러운 번 사이로 바삭한 튀김옷과 탱글한 통새우가 씹혀요.', 'Crispy patty with whole shrimp'], ['bset', 'btop'], 0],
+        ['f106', 'c1', ['베이컨 에그버거', 'Bacon egg burger', 'ベーコンエッグバーガー', '培根鸡蛋汉堡'], 5900, 'assets/menu/fastfood-cut/bacon_egg_burger.webp', [], ['짭조름한 베이컨과 부드러운 달걀프라이를 번 사이에 넣었어요.', 'Smoky bacon & fried egg'], ['bset', 'btop'], 0],
+        ['f201', 'c2', ['후라이드 치킨', 'Fried chicken', 'フライドチキン', '炸鸡'], 7500, 'assets/menu/fastfood-cut/fried_chicken.webp', ['best'], ['닭고기에 튀김옷을 입혀 겉은 바삭하고 속은 촉촉하게 튀겼어요.', 'Crispy outside, juicy inside'], [], 0],
+        ['f202', 'c2', ['양념 순살치킨', 'Sweet & spicy boneless chicken', 'ヤンニョムチキン', '甜辣无骨炸鸡'], 7900, 'assets/menu/fastfood-cut/sauced_chicken.webp', [], ['바삭하게 튀긴 순살치킨을 매콤달콤한 양념에 버무렸어요.', 'Boneless chicken in sweet-spicy sauce'], [], 0],
+        ['f203', 'c2', ['버팔로윙', 'Buffalo wings', 'バッファローウィング', '水牛城辣鸡翅'], 6500, 'assets/menu/fastfood-cut/buffalo_wings.webp', [], ['닭날개에 새콤하면서도 매콤한 버팔로 소스를 입혔어요.', 'Tangy, spicy buffalo sauce'], [], 0],
+        ['f204', 'c2', ['치킨텐더', 'Chicken tenders', 'チキンテンダー', '鸡柳'], 4900, 'assets/menu/fastfood-cut/chicken_tenders.webp', [], ['길쭉한 닭안심에 고소한 튀김옷을 입혀 바삭하게 튀겼어요.', 'Crispy breaded tenderloin'], [], 0],
+        ['f205', 'c2', ['클래식 핫도그', 'Classic hot dog', 'クラシックホットドッグ', '经典热狗'], 3900, 'assets/menu/fastfood-cut/hotdog.webp', [], ['길쭉한 빵에 소시지를 넣고 케첩과 머스터드를 뿌렸어요.', 'Sausage, ketchup & mustard'], [], 0],
+        ['f206', 'c2', ['칠리치즈 핫도그', 'Chili cheese hot dog', 'チリチーズドッグ', '辣酱芝士热狗'], 4900, 'assets/menu/fastfood-cut/chili_hotdog.webp', ['new'], ['소시지 위에 매콤한 칠리와 고소한 치즈를 올렸어요.', 'Spicy chili & savory cheese'], [], 0],
+        ['f301', 'c3', ['감자튀김', 'French fries', 'フライドポテト', '薯条'], 2500, 'assets/menu/fastfood-cut/fries.webp', ['best'], ['길쭉하게 썬 감자를 노릇노릇하고 바삭하게 튀겼어요.', 'Golden and crispy'], [], 0],
+        ['f302', 'c3', ['치즈 감자튀김', 'Cheese fries', 'チーズポテト', '芝士薯条'], 3500, 'assets/menu/fastfood-cut/cheese_fries.webp', [], ['바삭한 감자튀김에 부드럽고 고소한 치즈 소스를 뿌렸어요.', 'Fries with creamy cheese sauce'], [], 0],
+        ['f303', 'c3', ['어니언링', 'Onion rings', 'オニオンリング', '洋葱圈'], 3200, 'assets/menu/fastfood-cut/onion_rings.webp', [], ['둥글게 썬 양파에 튀김옷을 입혀 달큰하고 바삭해요.', 'Sweet, crunchy battered onion'], [], 0],
+        ['f304', 'c3', ['치즈스틱', 'Cheese sticks', 'チーズスティック', '芝士条'], 3000, 'assets/menu/fastfood-cut/cheese_sticks.webp', [], ['바삭한 튀김옷 속에 따뜻하게 녹은 치즈가 들어 있어요.', 'Warm melted cheese inside'], [], 0],
+        ['f305', 'c3', ['치킨너겟', 'Chicken nuggets', 'チキンナゲット', '鸡块'], 3500, 'assets/menu/fastfood-cut/nuggets.webp', [], ['한입 크기로 빚은 닭고기를 노릇하게 튀겼어요.', 'Bite-size golden chicken'], [], 0],
+        ['f306', 'c3', ['코울슬로', 'Coleslaw', 'コールスロー', '凉拌卷心菜'], 2300, 'assets/menu/fastfood-cut/coleslaw.webp', [], ['잘게 썬 양배추와 당근을 새콤달콤한 드레싱에 버무렸어요.', 'Cabbage & carrot in tangy dressing'], [], 0],
+        ['f401', 'c4', ['콜라', 'Cola', 'コーラ', '可乐'], 2000, 'assets/menu/fastfood-cut/cola.webp', [], ['달콤하고 톡 쏘는 콜라를 시원하게 즐겨 보세요.', 'Ice-cold and fizzy'], [], 0],
+        ['f402', 'c4', ['사이다', 'Lemon-lime soda', 'サイダー', '雪碧汽水'], 2000, 'assets/menu/fastfood-cut/cider.webp', [], ['레몬과 라임 향이 어우러진 청량한 탄산음료예요.', 'Refreshing lemon-lime soda'], [], 0],
+        ['f403', 'c4', ['레몬에이드', 'Lemonade', 'レモンエード', '柠檬气泡饮'], 3500, 'assets/menu/fastfood-cut/lemonade.webp', [], ['상큼한 레몬과 톡톡 튀는 탄산이 어우러진 에이드예요.', 'Fresh lemon with sparkling bubbles'], [], 0],
+        ['f404', 'c4', ['딸기 밀크셰이크', 'Strawberry milkshake', 'いちごミルクシェイク', '草莓奶昔'], 4500, 'assets/menu/fastfood-cut/strawberry_shake.webp', ['best'], ['달콤한 딸기와 고소한 우유를 함께 갈아 부드럽고 진해요.', 'Strawberries blended with milk'], [], 0],
+        ['f405', 'c4', ['바닐라 소프트콘', 'Vanilla soft serve', 'バニラソフトクリーム', '香草甜筒'], 2000, 'assets/menu/fastfood-cut/soft_cone.webp', [], ['바삭한 콘에 부드러운 바닐라 아이스크림을 올렸어요.', 'Soft vanilla ice cream in a crispy cone'], [], 0],
+        ['f406', 'c4', ['초코 선데', 'Chocolate sundae', 'チョコサンデー', '巧克力圣代'], 3200, 'assets/menu/fastfood-cut/choco_sundae.webp', [], ['부드러운 아이스크림 위에 달콤한 초콜릿 소스를 뿌렸어요.', 'Ice cream with chocolate sauce'], [], 0]
+      ]
+    },
     // 2026-12 image/이미지 메뉴/kiosk_transparent_stationery_24 폴더의 사진 · 이름 · 가격 · 설명 (사진은 투명 바탕)
     retail: {
       cats: [['c1', L(['필기구', 'Writing', '筆記用具', '书写工具'])], ['c2', L(['노트 · 메모', 'Paper goods', 'ノート・メモ', '笔记本·便签'])], ['c3', L(['미술용품', 'Art supplies', '画材', '美术用品'])], ['c4', L(['사무용품', 'Office supplies', '事務用品', '办公用品'])]],
@@ -346,7 +444,7 @@
   // 배경 없는 음료 그림 (인기 메뉴 등에 사용) — 메뉴id@메뉴세트
   const CUTS = {};
   [['m1', 'egg-cream'], ['m2', 'coconut-latte'], ['m3', 'iced-latte'], ['m4', 'cold-brew'], ['m5', 'smoothie'], ['m6', 'peach-tea'], ['m7', 'coconut-cooler']].forEach((c) => (CUTS[c[0] + '@cafe'] = 'assets/cut/' + c[1] + '.svg'));
-  D.menuSets = { cafe: '카페', restaurant: '음식점 (아시안 키친)', salad: '샐러드', western: '양식 · 펍', retail: '문구 · 리테일' };
+  D.menuSets = { cafe: '카페', ramen: '라멘집', restaurant: '음식점 (아시안 키친)', salad: '샐러드', bunsik: '분식', fastfood: '패스트푸드', western: '양식 · 펍', retail: '문구 · 리테일' };
   // 예전에 만든 카페 메뉴에 기본 커피(아메리카노 · 카페라떼 …)가 없으면 한 번만 넣어 줘요
   D.addCoffee = function (st) {
     if (!st || !st.menu || st._coffee2) return false;
@@ -369,7 +467,7 @@
     if (!st || !st.menu) return false;
     if (st._cafe3) { // 이미 바꾼 매장: 블루베리 스무디 사진만 새로 넣어 줘요
       const b = (st.menu.items || []).find((i) => i.id === 'k403' && i.img === 'emoji:🫐');
-      if (b) { b.img = 'assets/menu/cafe/blueberry_smoothie.jpg'; return true; }
+      if (b) { b.img = SLIM('assets/menu/cafe/blueberry_smoothie.jpg'); return true; }
       return false;
     }
     st._cafe3 = true; st._coffee2 = true;
@@ -440,6 +538,12 @@
     };
     fix(st.pages);
     return true;
+  };
+  // 저장된 화면의 샐러드 · 음료 · 디저트 사진 주소도 투명 사진으로 (한 번만)
+  D.slim1 = function (st) {
+    if (!st || st._slim1) return false; st._slim1 = true;
+    const go = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { const v = o[k]; if (typeof v === 'string') { if (v.length < 80) o[k] = SLIM(v); } else go(v); }); };
+    go(st); return true;
   };
   D.buildMenu = function (setId) {
     const s = SETS[setId] || SETS.cafe;
@@ -552,16 +656,20 @@
       ]
     },
     {
-      id: 'rest1', name: '음식점 · 따뜻한 한 상', industry: '음식점', menuSet: 'restaurant', desc: '사진을 화면 가득, 아래는 진한 타일과 포인트 타일로',
-      theme: { accent: '#D9653B', tone: 'warm' }, bg: { type: 'tone' },
+      id: 'rest1', name: '라멘집 · 따뜻한 한 상', industry: '라멘 · 일식', menuSet: 'ramen', desc: '짙은 밤빛 바탕에 붉은 해, 그 위로 라멘 한 그릇 — 붓글씨 제목',
+      theme: { accent: '#D9502B', tone: 'warm' }, bg: { type: 'tone' },
       widgets: () => [
-        W('rotator', 0, 0, 24, 22, { slides: slides(['pho-bo', BN({ h: 1056, bg: { type: 'image', src: M('bun-cha'), dim: 0.45 }, eyebrow: '이번 주 추천', title: '숯불 향 가득\n분짜 한 상', sub: '점심 11:00 – 14:00 한정 1,000원 할인', tag: '13,500원', layout: 'bottom' }), 'com-ga', 'bo-luc-lac']), interval: 5, effect: 'kenburns', radius: 0, dots: true, caption: true, bleed: true }),
-        W('logo', 1, 1, 11, 3, { tone: 'light' }),
+        W('shape', 0, 0, 24, 24, { color: '#3A211A', color2: '#150B08', radius: 0, opacity: 1, bleed: true }),
+        W('shape', 5, 7, 14, 13, { color: '#F0592C', color2: '#C2321A', radius: 330, opacity: 1 }),
+        W('photo', 3, 8, 18, 15, { src: 'assets/menu/ramen-cut/tonkotsu.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 0, 17, 8, 7, { src: 'assets/menu/ramen-cut/gyoza.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 17, 17, 7, 7, { src: 'assets/menu/ramen-cut/ajitama.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('logo', 1, 1, 12, 3, { tone: 'light' }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'light' }),
-        W('text', 1, 22, 16, 6, { eyebrow: L(["TODAY'S KITCHEN", "TODAY'S KITCHEN", "TODAY'S KITCHEN", "TODAY'S KITCHEN"]), text: L(['오늘도 정성껏\n지은 한 그릇', 'Slow-cooked,\nserved warm', '今日も心をこめて\n一杯を', '今天也用心\n做好每一碗']), size: 62, weight: 800, align: 'left', color: 'ink', hl: true }),
-        W('queue', 17, 22, 6, 6, { skin: 'dark' }),
-        W('ordertype', 1, 28, 22, 9, { style: 'tiles' }),
-        W('lang', 1, 37, 14, 3, { style: 'pills' }),
+        W('text', 1, 3, 22, 6, { eyebrow: L(['', '', '', '']), text: L(['오늘도 정성껏 끓인 한 그릇', 'A bowl made with care', '今日も心をこめた一杯', '今天也用心煮好一碗']), size: 146, weight: 500, align: 'center', color: 'white', colorF: 'brush', hl: false }),
+        W('best', 1, 24, 22, 7, { count: 3, skin: 'white' }),
+        W('ordertype', 1, 31, 22, 6, { style: 'tiles' }),
+        W('lang', 1, 37, 6, 3, { style: 'globe' }),
         W('a11y', 15, 37, 4, 3, {}),
         W('call', 19, 37, 4, 3, {})
       ]
@@ -598,17 +706,39 @@
       ]
     },
     {
-      id: 'pop1', name: '분식 · 팝 컬러', industry: '분식 · 패스트푸드', menuSet: 'western', desc: '빠르게 고르는 큰 버튼, 경쾌한 와이프 전환',
-      theme: { accent: '#FF6B2C', tone: 'warm' }, bg: { type: 'tone' },
+      id: 'bunsik1', name: '분식 · 빨간 국물', industry: '분식', menuSet: 'bunsik', desc: '빨간 면 위에 떡볶이 한 그릇이 크게 — 정겨운 동글 글씨',
+      theme: { accent: '#E5382C', tone: 'cream' }, bg: { type: 'tone' },
       widgets: () => [
-        W('rotator', 0, 0, 24, 21, { slides: slides([BN({ h: 1008, bg: { type: 'grad', from: '#FF6B2C', to: '#FFB547', angle: 135 }, eyebrow: 'HOT DEAL', title: '치즈버거 세트\n2천원 할인', sub: '오후 3시 – 5시 해피아워', photo: M('burger'), layout: 'left' }), 'margherita', 'spaghetti']), interval: 4, effect: 'wipe', radius: 0, dots: true, caption: true, bleed: true }),
+        W('shape', 0, 0, 24, 23, { color: '#F2493A', color2: '#CB1F1A', radius: 0, opacity: 1, bleed: true }),
+        W('shape', 12, 5, 11, 11, { color: '#FFC83D', color2: '#FFB01F', radius: 320, opacity: 1 }),
+        W('photo', 8, 7, 16, 15, { src: 'assets/menu/bunsik-cut/soup_tteokbokki.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 0, 14, 9, 8, { src: 'assets/menu/bunsik-cut/veggie_gimbap.webp', fit: 'contain', radius: 0, shadow: false }),
         W('logo', 1, 1, 12, 3, { tone: 'light' }),
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'light' }),
-        W('notice', 0, 21, 24, 2, { bleed: true, text: L(['해피아워 15:00–17:00  ·  모든 세트 2,000원 할인  ·  ', 'Happy hour 3–5pm  ·  ₩2,000 off all sets  ·  ', 'ハッピーアワー 15–17時  ·  セット2,000ウォン引き  ·  ', '欢乐时光 15–17点 · 套餐减2000韩元 · ']), tone: 'accent', speed: 26 }),
-        W('best', 1, 24, 22, 7, { count: 3, skin: 'white' }),
-        W('ordertype', 1, 31, 22, 7, { style: 'tiles' }),
+        W('text', 1, 4, 15, 9, { eyebrow: L(['BUNSIK', 'BUNSIK', 'BUNSIK', 'BUNSIK']), text: L(['떡볶이\n한 그릇\n어때요?', 'How about\nsome\ntteokbokki?', 'トッポッキ\n一杯\nいかが？', '来一碗\n辣炒\n年糕？']), size: 112, weight: 500, align: 'left', color: 'white', colorF: 'cute', hl: false }),
+        W('notice', 0, 22, 24, 2, { bleed: true, text: L(['떡볶이엔 역시 튀김 · 김밥 · 어묵  ·  포장도 됩니다  ·  ', 'Tteokbokki goes best with fritters & gimbap  ·  Takeout available  ·  ', 'トッポッキには天ぷら・キンパ・おでん  ·  お持ち帰りOK  ·  ', '炒年糕配炸物·紫菜包饭·鱼糕  ·  可外带  ·  ']), tone: 'accent', speed: 28 }),
+        W('best', 1, 25, 22, 7, { count: 3, skin: 'white' }),
+        W('ordertype', 1, 32, 22, 6, { style: 'tiles' }),
         W('lang', 1, 38, 14, 2, { style: 'pills' }),
         W('a11y', 19, 38, 4, 2, {})
+      ]
+    },
+    {
+      id: 'fast1', name: '패스트푸드 · 빅 버거', industry: '패스트푸드', menuSet: 'fastfood', desc: '노란 면에 커다란 BURGER 글자와 더블 치즈버거 — 포스터처럼',
+      theme: { accent: '#E8590C', tone: 'mono' }, bg: { type: 'tone' },
+      widgets: () => [
+        W('shape', 0, 0, 24, 24, { color: '#FFCB2E', color2: '#FFA412', radius: 0, opacity: 1, bleed: true }),
+        W('text', 0, 4, 24, 7, { eyebrow: L(['', '', '', '']), text: L(['BURGER', 'BURGER', 'BURGER', 'BURGER']), size: 254, weight: 500, align: 'center', color: 'white', colorF: 'bold', hl: false }),
+        W('photo', 3, 7, 18, 14, { src: 'assets/menu/fastfood-cut/double_cheeseburger.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 0, 14, 8, 8, { src: 'assets/menu/fastfood-cut/fries.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 16, 13, 8, 9, { src: 'assets/menu/fastfood-cut/cola.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'dark' }),
+        W('text', 1, 21, 22, 3, { eyebrow: L(['', '', '', '']), text: L(['패티도 치즈도 두 겹, 진하게 한 입', 'Double beef, double cheese', 'パティもチーズも二段重ね', '双层牛肉 双层芝士']), size: 50, weight: 850, align: 'center', color: '#1B1410', hl: false }),
+        W('start', 1, 25, 22, 5, { skin: 'dark', action: 'choose' }),
+        W('best', 1, 30, 22, 7, { count: 3, skin: 'white' }),
+        W('lang', 1, 37, 14, 3, { style: 'pills' }),
+        W('call', 17, 37, 6, 3, {})
       ]
     }
   ];

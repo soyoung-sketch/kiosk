@@ -181,7 +181,7 @@
     render(el, p) {
       el.innerHTML = '<div class="w-photo' + (p.shadow ? ' sh' : '') + '"></div>';
       const b = el.firstChild; b.style.borderRadius = (p.bleed ? 0 : p.radius || 0) + 'px';
-      if (p.src) { b.style.backgroundImage = 'url("' + p.src + '")'; b.style.backgroundSize = p.fit || 'cover'; }
+      if (p.src) { b.style.backgroundImage = 'url("' + p.src + '")'; b.style.backgroundSize = p.fit || 'cover'; if (/assets\/menu\/[a-z]+-cut\/|assets\/(tpl|char)\//.test(p.src)) b.classList.add('cutp'); }
       else b.innerHTML = '<div class="w-empty">' + KX.ic('image') + '<span>사진을 골라 주세요</span></div>';
     }
   };
@@ -737,7 +737,7 @@
 
   /* 메뉴 사진(또는 이모지 자리) 공용 */
   // 통째로 보여줄 상품 사진: pk 크림 바탕(카페 · 샐러드) · pkb 옅은 회청 바탕(문구, 투명 사진)
-  KX.pkOf = (s) => (/^assets\/menu\/stationery-cut\//.test(s || '') ? 'pk pkb ' : /^assets\/menu\/((cafe|salad)\/|[a-z]+-cut\/)/.test(s || '') ? 'pk ' : '');
+  KX.pkOf = (s) => (/^assets\/menu\/stationery-cut\//.test(s || '') ? 'pk pkb ' : /^assets\/menu\/(cafe|salad)\//.test(s || '') ? 'pk ' : /^assets\/menu\/[a-z]+-cut\//.test(s || '') ? 'pk pkc ' : '');
   KX.thumb = function (item, cls) {
     const s = (item && item.img) || '';
     if (s.indexOf('emoji:') === 0) {
