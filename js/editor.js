@@ -707,7 +707,7 @@
       return wrapEl;
     }
     if (f.type === 'range') {
-      const r = h('<input type="range" class="range">'); Object.assign(r, { min: f.min, max: f.max, step: f.step }); r.value = props[f.k];
+      const r = h('<input type="range" class="range">'); Object.assign(r, { min: f.min, max: f.max, step: f.step }); r.value = props[f.k] == null && f.def != null ? f.def : props[f.k];
       const show = () => (val.textContent = (f.step < 1 ? Math.round(r.value * 100) + '%' : r.value + (f.unit || '')));
       show(); r.oninput = () => { show(); props[f.k] = Number(r.value); changed(); };
       c.appendChild(r);
@@ -740,7 +740,7 @@
     else if (f.type === 'seg') {
       // 고를 게 많거나 글자가 길면 한 줄 전체를 써요 (밖으로 삐져나오지 않게)
       if (f.opts.length >= 4 || f.opts.reduce((n, o) => n + String(o.l).length, 0) > 14) wrapEl.classList.add('full');
-      const sg = ui.seg(f.opts, props[f.k], (v) => { (f.clear || []).forEach((k) => delete props[k]); set(v); });
+      const sg = ui.seg(f.opts, props[f.k] == null && f.def != null ? f.def : props[f.k], (v) => { (f.clear || []).forEach((k) => delete props[k]); set(v); });
       // 직접 고른 값이 생기면 위 조합 선택은 꺼 보이게
       if (f.clear) wrapEl._repaint = () => { const mine = f.clear.some((k) => props[k] && props[k] !== 'auto'); $$('button', sg).forEach((b, i) => b.classList.toggle('on', !mine && f.opts[i].v === props[f.k])); };
       c.appendChild(sg);
@@ -869,9 +869,13 @@
       const im = wrapEl.parentElement && wrapEl.parentElement.querySelector('.imgf'); if (im && im._repaint) im._repaint();
     }));
     else if (f.type === 'logo') {
-      const b = h('<div class="row"><button class="kb ghost sm" type="button">' + KX.ic('image') + '로고 사진 올리기</button><button class="kb ghost sm" type="button">지우기</button></div>');
-      b.children[0].onclick = async () => { const s = await ui.pickImage(400); if (s) { KX.state.store.logo = s; await KX.save('store'); changed(); } };
-      b.children[1].onclick = async () => { KX.state.store.logo = ''; await KX.save('store'); changed(); };
+      wrapEl.classList.add('full'); const b = h('<div class="row lg-row"><button class="kb ghost sm" type="button">' + KX.ic('image') + '로고 사진 올리기</button><button class="kb ghost sm" type="button">지우기</button><button class="kb ghost sm" type="button">바탕 지우기</button><button class="kb ghost sm" type="button">원래대로</button></div>');
+      const lgS = KX.state.store, lgB = () => { b.children[1].hidden = b.children[2].hidden = !lgS.logo; b.children[3].hidden = !lgS.logoBak; }; lgB();
+      b.children[0].onclick = async () => { const s = await ui.pickLogo(); if (s) { lgS.logo = s; delete lgS.logoBak; await KX.save('store'); changed(); lgB(); } };
+      b.children[1].onclick = async () => { lgS.logo = ''; delete lgS.logoBak; await KX.save('store'); changed(); lgB(); };
+      // 흰색 · 검은색처럼 한 가지 색으로 된 로고 바탕을 투명하게
+      b.children[2].onclick = async () => { const f = await ui.logoFix(lgS.logo, 'solid'); if (!f) return ui.toast('지울 바탕이 없어요 · 한 가지 색 바탕만 지울 수 있어요', 'warn'); lgS.logoBak = lgS.logo; lgS.logo = f.src; await KX.save('store'); changed(); lgB(); };
+      b.children[3].onclick = async () => { lgS.logo = lgS.logoBak; delete lgS.logoBak; await KX.save('store'); changed(); lgB(); };
       c.appendChild(b);
     }
     return wrapEl;

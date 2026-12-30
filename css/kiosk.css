@@ -2413,3 +2413,12 @@ body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) .sb-h, body:has(.e
 .mc-ph:has(.thumb.pkb), .it-hero:has(.thumb.pkb) { background: #eef2f8; }
 .mc-ph .thumb.pkb, .it-hero .thumb.pkb { background-color: transparent; filter: drop-shadow(0 8px 10px rgba(30,45,80,.16)); }
 .w-promo .pm .thumb.pk { background-size: contain; }
+
+/* 로고 사진 — 원래 비율 그대로, 칸 높이에 맞춰 */
+.w-logo { height: 100%; container-type: size; }
+.w-logo .lgp { flex: none; display: block; box-sizing: border-box; --hh: calc(1cqh * var(--lz, 88)); width: min(calc(var(--hh) * var(--r, 1)), 62cqw); aspect-ratio: var(--r, 1); }
+.w-logo .lgp.solo { width: min(calc(var(--hh) * var(--r, 1)), 100cqw); }
+.w-logo .lgp img, .w-logo .lgp img[src] { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; border-radius: 6px; }
+.w-logo .lgp.b-white, .w-logo .lgp.b-black { padding: 6px 10px; border-radius: 14px; background: #fff; aspect-ratio: auto; }
+.w-logo .lgp.b-black { background: #15171c; }
+.lg-row { flex-wrap: wrap; } .lg-row .kb[hidden] { display: none; } .lg-row .kb { flex: 1 1 auto; white-space: nowrap; }

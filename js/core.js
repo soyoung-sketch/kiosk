@@ -167,6 +167,12 @@
     if (KX.DATA.salad2 && KX.DATA.salad2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.retail2 && KX.DATA.retail2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.addCoffee && KX.DATA.addCoffee(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
+    // 예전에 투명한 로고를 올리면 바탕이 검게 저장됐어요 — 저장된 로고의 검은 바탕을 한 번만 지워요 (원래 것은 logoBak 에)
+    if (s.store && !s.store._logoFix) {
+      const lg = s.store.logo || '';
+      if (lg.indexOf('data:image/jp') === 0) { const f = await KX.ui.logoFix(lg, 'black'); if (f) { s.store.logoBak = lg; s.store.logo = f.src; } }
+      s.store._logoFix = 1; try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ }
+    }
     // 날씨: 처음 샘플이 '비'로 고정돼 있었어요 — 한 번만 실제 날씨(자동)로 바꿔요
     if (s.store && !s.store.wxAuto) { if (s.store.weatherMode !== 'off') s.store.weatherMode = 'auto'; s.store.weatherPick = 'auto'; s.store.wxAuto = 1; try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     return s;
@@ -333,6 +339,56 @@
     for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return c.toDataURL('image/webp', 0.92);
     return c.toDataURL('image/jpeg', q || 0.84);
   };
+
+  /* 로고 다듬기 — 투명한 여백을 잘라 칸에 꽉 차게. bg: 'solid' 한 가지 색 바탕을 지움 · 'black' 검은 바탕일 때만 지움
+     → { src, cut(바탕을 지웠는지) } · 바꿀 게 없거나 지우면 로고가 거의 사라질 때는 null */
+  ui.logoFix = (src, bg) => new Promise((res) => {
+    const im = new Image();
+    im.onerror = () => res(null);
+    im.onload = () => {
+      try {
+        const w = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const D = x.getImageData(0, 0, w, H), d = D.data; let cut = false;
+        if (bg) {
+          // 바깥 테두리 색을 봐요
+          const e = []; for (let i = 0; i < w; i++) e.push(i, (H - 1) * w + i); for (let j = 0; j < H; j++) e.push(j * w, j * w + w - 1);
+          const op = e.filter((i) => d[i * 4 + 3] > 200), med = (k) => { const a = op.map((i) => d[i * 4 + k]).sort((p, q) => p - q); return a[a.length >> 1]; };
+          if (op.length > e.length * 0.9) {
+            const B = [med(0), med(1), med(2)], far = (i) => Math.max(Math.abs(d[i * 4] - B[0]), Math.abs(d[i * 4 + 1] - B[1]), Math.abs(d[i * 4 + 2] - B[2]));
+            const same = op.filter((i) => far(i) < 26).length / op.length, blk = Math.max(B[0], B[1], B[2]) < 22;
+            if (same > 0.9 && (bg === 'solid' || blk)) {
+              const T0 = 14, T1 = blk ? 90 : 70, n = w * H, hit = new Uint8Array(n);
+              // 검은 바탕은 글자 속 구멍까지 통째로, 다른 색은 바깥에서 이어진 곳만 지워요
+              if (!blk) { const st = e.filter((i) => far(i) < T1); st.forEach((i) => (hit[i] = 1)); while (st.length) { const i = st.pop(), a = i % w; [a ? i - 1 : -1, a < w - 1 ? i + 1 : -1, i - w, i + w].forEach((q) => { if (q >= 0 && q < n && !hit[q] && far(q) < T1) { hit[q] = 1; st.push(q); } }); } }
+              const A = new Uint8ClampedArray(n); let left = 0;
+              // 검은 바탕: 가장자리는 옆의 진한 색과 견줘 얼마나 섞였는지로 투명도를 정해요 (어두운 테두리가 안 남게)
+              if (blk) for (let i = 0; i < n; i++) {
+                const v = far(i), a = i % w, y0 = (i - a) / w; let mx = v, mn = v;
+                if (v >= T0) for (let q = -2; q <= 2; q++) for (let z = -2; z <= 2; z++) { const X = a + z, Y = y0 + q; if (X < 0 || Y < 0 || X >= w || Y >= H) continue; const f = far(Y * w + X); if (f > mx) mx = f; if (f < mn) mn = f; }
+                hit[i] = v < T0 || mn < 30 ? 1 : 0; A[i] = v < T0 ? 0 : hit[i] ? Math.min(1, v / Math.max(mx, T1)) * 255 : d[i * 4 + 3]; if (A[i] > 128) left++;
+              }
+              else for (let i = 0; i < n; i++) { A[i] = hit[i] ? Math.max(0, (far(i) - T0) / (T1 - T0)) * 255 : d[i * 4 + 3]; if (A[i] > 128) left++; }
+              if (left > n * 0.012) {
+                for (let i = 0; i < n; i++) if (hit[i]) { const a = A[i] / 255; if (a > 0.02) for (let k = 0; k < 3; k++) d[i * 4 + k] = B[k] + (d[i * 4 + k] - B[k]) / a; d[i * 4 + 3] = A[i]; }
+                cut = true; x.putImageData(D, 0, 0);
+              }
+            }
+          }
+          if (!cut) return res(null);
+        }
+        let l = w, t = H, r = -1, b = -1;
+        for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 12) { if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j; }
+        if (r < 0) return res(null);
+        if (!cut && l < 2 && t < 2 && r > w - 3 && b > H - 3) return res(null);
+        const o = document.createElement('canvas'); o.width = r - l + 1; o.height = b - t + 1; o.getContext('2d').drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height);
+        res({ src: o.toDataURL('image/webp', 0.94), cut });
+      } catch (err) { res(null); }
+    };
+    im.src = src;
+  });
+  // 로고 고르기: 투명한 여백은 잘라서 담아요
+  ui.pickLogo = async () => { const s = await ui.pickImage(700); if (!s) return null; const f = await ui.logoFix(s); return f ? f.src : s; };
 
   /* 사진 고르기 → 줄인 dataURL. [API] 업로드 API로 바꾸고 URL을 저장하세요 */
   ui.pickImage = function (maxW) {

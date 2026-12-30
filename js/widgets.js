@@ -456,6 +456,8 @@
     sizes: [{ l: '보통', s: [12, 3] }, { l: '크게', s: [16, 4] }],
     props: () => ({ tone: 'dark' }),
     fields: [{ k: 'tone', type: 'seg', l: '글자 톤', opts: toneOpts }, { k: '_logo', type: 'logo', l: '로고 사진 (매장 설정과 같아요)' },
+      { k: 'lz', type: 'range', l: '로고 크기', min: 30, max: 100, step: 2, unit: '%', def: 88 },
+      { k: 'lbg', type: 'seg', l: '로고 뒤 바탕판', def: '', opts: [{ v: '', l: '없음' }, { v: 'white', l: '흰색' }, { v: 'black', l: '검은색' }] },
       { type: 'head', l: '문구' },
       { k: 'nameT', type: 'ltext', l: '매장 이름', phRaw: '비워 두면 매장 설정 이름', col: 'nc', tog: 'showN' },
       { k: 'subT', type: 'ltext', l: '작은 글자', phRaw: 'SELF ORDER KIOSK', col: 'sc', tog: 'showS' },
@@ -463,8 +465,11 @@
       ZF('zN', '매장 이름 크기', '.w-logo b', (p) => p.showN !== false), ZF('zS', '작은 글자 크기', '.w-logo small', (p) => p.showS !== false)],
     render(el, p) {
       const st = KX.state.store;
-      el.innerHTML = '<div class="w-logo t-' + (p.tone || 'dark') + '">' + (st.logo ? '<img src="' + st.logo + '" alt="">' : '<span class="mk">' + esc((st.name || 'K').trim().charAt(0)) + '</span>') + (p.showN !== false || p.showS !== false ? '<div>' + (p.showN !== false ? '<b></b>' : '') + (p.showS !== false ? '<small></small>' : '') + '</div>' : '') + '</div>';
-      const nb = $('b', el), sm = $('small', el);
+      el.innerHTML = '<div class="w-logo t-' + (p.tone || 'dark') + '">' + (st.logo ? '<span class="lgp' + (p.lbg ? ' b-' + p.lbg : '') + '" style="--lz:' + (p.lz || 88) + '"><img src="' + st.logo + '" alt=""></span>' : '<span class="mk">' + esc((st.name || 'K').trim().charAt(0)) + '</span>') + (p.showN !== false || p.showS !== false ? '<div>' + (p.showN !== false ? '<b></b>' : '') + (p.showS !== false ? '<small></small>' : '') + '</div>' : '') + '</div>';
+      const nb = $('b', el), sm = $('small', el), lim = $('.lgp img', el);
+      // 로고 비율대로 칸을 잡아요 — 찌그러지거나 옆에 빈 자리가 생기지 않게
+      if (lim) { if (p.showN === false && p.showS === false) lim.parentNode.classList.add('solo'); const fit = () => lim.naturalWidth && lim.parentNode.style.setProperty('--r', lim.naturalWidth / lim.naturalHeight); if (lim.complete) fit(); lim.onload = fit; }
+      if (sm && p.subT && KX.tx(p.subT).trim()) sm.style.display = 'block'; // 직접 쓴 작은 글자는 보여요
       if (nb) nb.textContent = (p.nameT && KX.tx(p.nameT).trim()) || st.name;
       if (sm) sm.textContent = (p.subT && KX.tx(p.subT).trim()) || 'SELF ORDER KIOSK';
       parts(el, p, [['b', 'nc', 'zN'], ['small', 'sc', 'zS']]);

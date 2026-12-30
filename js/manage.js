@@ -309,7 +309,7 @@
     const lg = $('.lg', box);
     const paintLogo = () => { lg.innerHTML = st.logo ? '<img src="' + st.logo + '" alt="">' : '<span>' + esc(st.name.charAt(0)) + '</span>'; };
     paintLogo();
-    $('[data-a=logo]', box).onclick = async () => { const s = await ui.pickImage(400); if (s) { st.logo = s; paintLogo(); save(); } };
+    $('[data-a=logo]', box).onclick = async () => { const s = await ui.pickLogo(); if (s) { st.logo = s; delete st.logoBak; paintLogo(); save(); } };
     $('[data-a=nologo]', box).onclick = () => { st.logo = ''; paintLogo(); save(); };
     ['name', 'tel', 'owner', 'bizNo', 'address', 'adminId', 'adminPw', 'taxEmail'].forEach((k) => { const i = $('[data-k=' + k + ']', box); i.value = st[k] || ''; i.oninput = () => { if ((k === 'adminId' || k === 'adminPw') && !i.value) return; st[k] = i.value; save(); }; });
     $$('[data-h]', box).forEach((i) => { i.value = st.hours[i.dataset.h]; i.oninput = () => { if (/^\d{1,2}:\d{2}$/.test(i.value)) { st.hours[i.dataset.h] = i.value.padStart(5, '0'); save(); } }; });
