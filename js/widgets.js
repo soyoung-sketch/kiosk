@@ -602,6 +602,13 @@
     const pinned = items.filter((i) => i.pickAt).sort((a, b) => b.pickAt - a.pickAt);
     if (pinned.length >= n) return pinned.slice(0, n);
     let list = items.filter((i) => (i.badges || []).indexOf('best') > -1 && pinned.indexOf(i) < 0);
+    // 음료를 먼저 보여주는 건 카페 메뉴일 때만 — 음식점은 인기 메뉴를 그대로, 모자라면 아직 안 나온 분류부터 하나씩
+    const cafe = (KX.state.menu.cats || []).some((c) => /커피|coffee/i.test((c.name && (c.name.ko || c.name.en)) || ''));
+    if (!cafe) {
+      const l = pinned.concat(list), seen = new Set(l.map((i) => i.cat));
+      items.forEach((i) => { if (l.indexOf(i) < 0 && !seen.has(i.cat)) { seen.add(i.cat); l.push(i); } });
+      return l.concat(items.filter((i) => l.indexOf(i) < 0)).slice(0, n);
+    }
     if (list.length < n) list = list.concat(items.filter((i) => list.indexOf(i) < 0));
     const isDrink = (i) => ['c0', 'c1', 'c2'].indexOf(i.cat) > -1;
     const drinks = list.filter(isDrink).concat(items.filter((i) => isDrink(i) && list.indexOf(i) < 0));

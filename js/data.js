@@ -116,6 +116,7 @@
     dress: { id: 'og-dress', name: L(['드레싱', 'Dressing', 'ドレッシング', '酱汁']), required: true, min: 1, max: 1, options: [{ id: 'o18', name: L(['오리엔탈', 'Oriental', 'オリエンタル', '和风']), price: 0 }, { id: 'o19', name: L(['레몬 요거트', 'Lemon yogurt', 'レモンヨーグルト', '柠檬酸奶']), price: 0 }, { id: 'o20', name: L(['발사믹', 'Balsamic', 'バルサミコ', '意大利黑醋']), price: 0 }] },
     protein: { id: 'og-protein', name: L(['단백질 추가', 'Add protein', 'たんぱく質追加', '加蛋白质']), required: false, min: 0, max: 2, options: [{ id: 'o21', name: L(['닭가슴살', 'Chicken breast', 'サラダチキン', '鸡胸肉']), price: 2500 }, { id: 'o22', name: L(['두부', 'Tofu', '豆腐', '豆腐']), price: 1500 }, { id: 'o23', name: L(['새우', 'Shrimp', 'エビ', '虾']), price: 3000 }] },
     wrap: { id: 'og-wrap', name: L(['포장', 'Gift wrap', 'ラッピング', '包装']), required: false, min: 0, max: 1, options: [{ id: 'o24', name: L(['선물 포장', 'Gift wrap', 'ギフト包装', '礼品包装']), price: 1000 }] },
+    rice: { id: 'og-rice', name: L(['공깃밥', 'Rice', 'ご飯', '米饭']), required: false, min: 0, max: 1, options: [{ id: 'o37', name: L(['공깃밥 추가', 'Add a bowl of rice', 'ご飯追加', '加一碗米饭']), price: 1000 }] },
     ramen: { id: 'og-ramen', name: L(['면 익힘', 'Noodle firmness', '麺のかたさ', '面的软硬']), required: true, min: 1, max: 1, options: [{ id: 'o34', name: L(['보통', 'Regular', 'ふつう', '普通']), price: 0 }, { id: 'o35', name: L(['꼬들하게', 'Firm', 'かため', '偏硬']), price: 0 }, { id: 'o36', name: L(['부드럽게', 'Soft', 'やわらかめ', '偏软']), price: 0 }] },
     tteok: { id: 'og-tteok', name: L(['사리 추가', 'Add extras', 'トッピング追加', '加料']), required: false, min: 0, max: 3, options: [{ id: 'o25', name: L(['라면사리', 'Ramyeon noodles', 'ラーメン麺', '拉面']), price: 1000 }, { id: 'o26', name: L(['삶은 달걀', 'Boiled egg', 'ゆで卵', '水煮蛋']), price: 1000 }, { id: 'o27', name: L(['치즈', 'Cheese', 'チーズ', '芝士']), price: 1500 }] },
     noodle: { id: 'og-noodle', name: L(['곱빼기', 'Large portion', '大盛り', '加量']), required: false, min: 0, max: 1, options: [{ id: 'o28', name: L(['곱빼기로', 'Make it large', '大盛りにする', '加量']), price: 1000 }] },
@@ -321,6 +322,48 @@
         ['m7', 'c3', ['아이스티', 'Iced tea', 'アイスティー', '冰茶'], 3000, 'tra-da', [], ['', ''], [], 60]
       ]
     },
+    // 2026-12 image/이미지 메뉴/kiosk_transparent_gimbap_36 폴더의 사진 · 이름 · 가격 · 설명
+    hansik: {
+      cats: [['c1', L(['김밥', 'Gimbap', 'キンパ', '紫菜包饭'])], ['c2', L(['찌개 · 국물', 'Stews & soups', 'チゲ・スープ', '汤·炖锅'])], ['c3', L(['돈까스 · 정식', 'Cutlets & set meals', 'とんかつ・定食', '炸猪排·套餐'])], ['c4', L(['볶음밥 · 덮밥', 'Rice dishes', 'チャーハン・丼', '炒饭·盖饭'])], ['c5', L(['면류', 'Noodles', '麺類', '面类'])], ['c6', L(['분식 · 간식', 'Snacks', '軽食', '小吃'])]],
+      items: [
+        ['h101', 'c1', ['야채김밥', 'Vegetable gimbap', '野菜キンパ', '蔬菜紫菜包饭'], 3500, 'assets/menu/hansik-cut/veggie_gimbap.webp', ['best'], ['시금치와 당근, 단무지, 우엉, 오이, 달걀을 넣어 알록달록하게 말았어요.', 'Colorful roll with spinach, carrot & egg'], [], 0],
+        ['h102', 'c1', ['참치마요김밥', 'Tuna mayo gimbap', 'ツナマヨキンパ', '金枪鱼蛋黄酱紫菜包饭'], 4500, 'assets/menu/hansik-cut/tuna_gimbap.webp', [], ['고소한 참치에 부드러운 마요네즈를 버무려 김밥 속을 채웠어요.', 'Filled with creamy tuna mayo'], [], 0],
+        ['h103', 'c1', ['소불고기김밥', 'Bulgogi gimbap', 'プルコギキンパ', '烤牛肉紫菜包饭'], 5000, 'assets/menu/hansik-cut/bulgogi_gimbap.webp', ['new'], ['달짝지근한 소불고기와 아삭한 채소를 김으로 돌돌 말았어요.', 'Sweet soy beef with crisp vegetables'], [], 0],
+        ['h104', 'c1', ['치즈김밥', 'Cheese gimbap', 'チーズキンパ', '芝士紫菜包饭'], 4000, 'assets/menu/hansik-cut/cheese_gimbap.webp', [], ['아삭한 채소에 부드러운 치즈를 더해 고소하게 말았어요.', 'Mild cheese and crisp vegetables'], [], 0],
+        ['h105', 'c1', ['멸추김밥', 'Anchovy & chili gimbap', 'じゃこ唐辛子キンパ', '小鱼辣椒紫菜包饭'], 4500, 'assets/menu/hansik-cut/anchovy_gimbap.webp', ['spicy'], ['짭조름한 멸치볶음에 매콤한 청양고추를 더해 김밥에 넣었어요.', 'Savory anchovies with a chili kick'], [], 0],
+        ['h106', 'c1', ['새우튀김김밥', 'Fried shrimp gimbap', '海老フライキンパ', '炸虾紫菜包饭'], 5000, 'assets/menu/hansik-cut/shrimp_gimbap.webp', [], ['바삭하게 튀긴 새우와 아삭한 채소를 밥과 김으로 감쌌어요.', 'Crispy shrimp rolled in rice & seaweed'], [], 0],
+        ['h201', 'c2', ['김치찌개', 'Kimchi stew', 'キムチチゲ', '泡菜汤'], 8000, 'assets/menu/hansik-cut/kimchi_stew.webp', ['best', 'spicy'], ['잘 익은 김치에 돼지고기와 두부를 넣어 칼칼하게 끓였어요.', 'Aged kimchi, pork & tofu'], ['rice'], 0],
+        ['h202', 'c2', ['된장찌개', 'Soybean paste stew', 'テンジャンチゲ', '大酱汤'], 7500, 'assets/menu/hansik-cut/soybean_stew.webp', [], ['구수한 된장 국물에 두부와 채소를 넣어 보글보글 끓였어요.', 'Tofu & vegetables in soybean broth'], ['rice'], 0],
+        ['h203', 'c2', ['순두부찌개', 'Soft tofu stew', '純豆腐チゲ', '嫩豆腐汤'], 8000, 'assets/menu/hansik-cut/soft_tofu_stew.webp', ['spicy'], ['얼큰한 국물에 부드럽고 몽글몽글한 순두부를 넣었어요.', 'Silky tofu in spicy broth'], ['rice'], 0],
+        ['h204', 'c2', ['부대찌개', 'Sausage & ham stew', 'プデチゲ', '部队锅'], 8500, 'assets/menu/hansik-cut/army_stew.webp', ['spicy'], ['얼큰한 국물에 햄과 소시지를 넣어 짭조름한 맛을 더했어요.', 'Ham & sausage in spicy broth'], ['rice'], 0],
+        ['h205', 'c2', ['육개장', 'Spicy beef soup', 'ユッケジャン', '香辣牛肉汤'], 8500, 'assets/menu/hansik-cut/yukgaejang.webp', ['spicy'], ['결대로 찢은 소고기와 대파를 넣고 얼큰하게 끓였어요.', 'Shredded beef & green onion'], ['rice'], 0],
+        ['h206', 'c2', ['떡만둣국', 'Rice cake & dumpling soup', '餅入り餃子スープ', '年糕饺子汤'], 8000, 'assets/menu/hansik-cut/dumpling_soup.webp', [], ['따뜻한 국물에 쫄깃한 떡과 속을 채운 만두를 담았어요.', 'Chewy rice cakes and filled dumplings'], [], 0],
+        ['h301', 'c3', ['등심돈까스', 'Pork loin cutlet', 'ロースとんかつ', '里脊炸猪排'], 8500, 'assets/menu/bunsik-cut/pork_cutlet.webp', [], ['바삭하게 튀긴 돼지 등심에 밥과 채 썬 양배추를 곁들였어요.', 'Crispy pork loin with rice & cabbage'], [], 0],
+        ['h302', 'c3', ['치즈돈까스', 'Cheese cutlet', 'チーズとんかつ', '芝士炸猪排'], 10000, 'assets/menu/hansik-cut/cheese_cutlet.webp', [], ['바삭한 돈까스 속에 부드러운 치즈를 채우고 밥을 곁들였어요.', 'Filled with melting cheese'], [], 0],
+        ['h303', 'c3', ['왕돈까스', 'King-size cutlet', '特大とんかつ', '超大炸猪排'], 10500, 'assets/menu/hansik-cut/king_cutlet.webp', [], ['넓게 튀긴 돈까스에 새콤달콤한 경양식 소스를 얹어 밥과 함께 담았어요.', 'Wide cutlet in tangy brown sauce'], [], 0],
+        ['h304', 'c3', ['제육볶음', 'Spicy stir-fried pork', '豚肉の辛炒め', '辣炒猪肉'], 8500, 'assets/menu/hansik-cut/spicy_pork.webp', ['spicy'], ['돼지고기와 채소를 매콤한 양념에 볶아 따뜻한 밥을 곁들였어요.', 'Pork & vegetables in spicy sauce, with rice'], [], 0],
+        ['h305', 'c3', ['소불고기', 'Bulgogi', 'プルコギ', '韩式烤牛肉'], 9500, 'assets/menu/hansik-cut/bulgogi.webp', [], ['간장 양념에 재운 소고기를 달큰하게 볶아 밥과 함께 담았어요.', 'Soy-marinated beef, with rice'], [], 0],
+        ['h306', 'c3', ['오징어볶음', 'Spicy stir-fried squid', 'イカの辛炒め', '辣炒鱿鱼'], 9000, 'assets/menu/hansik-cut/spicy_squid.webp', ['spicy'], ['쫄깃한 오징어와 채소를 매콤하게 볶아 밥을 곁들였어요.', 'Chewy squid in spicy sauce, with rice'], [], 0],
+        ['h401', 'c4', ['야채볶음밥', 'Vegetable fried rice', '野菜チャーハン', '蔬菜炒饭'], 6500, 'assets/menu/hansik-cut/veggie_rice.webp', [], ['잘게 썬 채소와 밥을 함께 볶아 고소하고 담백해요.', 'Light and savory'], [], 0],
+        ['h402', 'c4', ['새우볶음밥', 'Shrimp fried rice', '海老チャーハン', '虾仁炒饭'], 8000, 'assets/menu/hansik-cut/shrimp_rice.webp', [], ['탱글한 새우와 채소를 넣고 밥을 고슬고슬하게 볶았어요.', 'Fried rice with plump shrimp'], [], 0],
+        ['h403', 'c4', ['김치볶음밥', 'Kimchi fried rice', 'キムチチャーハン', '泡菜炒饭'], 7000, 'assets/menu/bunsik-cut/kimchi_rice.webp', [], ['잘 익은 김치와 밥을 볶아 달걀프라이를 올렸어요.', 'Topped with a fried egg'], [], 0],
+        ['h404', 'c4', ['오므라이스', 'Omelet rice', 'オムライス', '蛋包饭'], 7500, 'assets/menu/hansik-cut/omurice.webp', [], ['볶음밥을 부드러운 달걀로 감싸고 새콤달콤한 케첩을 뿌렸어요.', 'Soft omelet over fried rice'], [], 0],
+        ['h405', 'c4', ['참치마요덮밥', 'Tuna mayo rice bowl', 'ツナマヨ丼', '金枪鱼蛋黄酱盖饭'], 7000, 'assets/menu/hansik-cut/tuna_bowl.webp', [], ['따뜻한 밥 위에 고소한 참치를 올리고 마요네즈를 뿌렸어요.', 'Tuna and mayo over warm rice'], [], 0],
+        ['h406', 'c4', ['비빔밥', 'Bibimbap', 'ビビンバ', '拌饭'], 7500, 'assets/menu/hansik-cut/bibimbap.webp', ['best'], ['알록달록한 나물과 밥을 매콤한 고추장에 비벼 드세요.', 'Vegetables, egg & gochujang over rice'], [], 0],
+        ['h501', 'c5', ['잔치국수', 'Janchi noodle soup', 'にゅうめん', '宴会汤面'], 5500, 'assets/menu/bunsik-cut/janchi_noodles.webp', [], ['따뜻한 육수에 가느다란 소면을 담고 채소 고명을 올렸어요.', 'Thin noodles in warm broth'], ['noodle'], 0],
+        ['h502', 'c5', ['비빔국수', 'Spicy mixed noodles', 'ビビン麺', '辣拌面'], 6000, 'assets/menu/hansik-cut/bibim_noodles.webp', ['spicy'], ['새콤달콤하고 매콤한 양념에 소면을 비벼 오이와 삶은 달걀을 올렸어요.', 'Thin noodles in sweet & spicy sauce'], ['noodle'], 0],
+        ['h503', 'c5', ['얼큰라면', 'Spicy ramyeon', '辛口ラーメン', '香辣拉面'], 4000, 'assets/menu/bunsik-cut/ramyeon.webp', ['spicy'], ['칼칼한 국물에 꼬불꼬불한 면과 달걀을 넣어 끓였어요.', 'Curly noodles with egg in spicy broth'], [], 0],
+        ['h504', 'c5', ['쫄면', 'Jjolmyeon', 'チョルミョン', '韩式筋面'], 6500, 'assets/menu/bunsik-cut/jjolmyeon.webp', ['spicy'], ['쫄깃한 면과 아삭한 채소를 새콤매콤한 양념에 비벼 드세요.', 'Chewy noodles with crisp vegetables'], ['noodle'], 0],
+        ['h505', 'c5', ['어묵우동', 'Fishcake udon', 'おでんうどん', '鱼糕乌冬面'], 5500, 'assets/menu/bunsik-cut/fishcake_udon.webp', [], ['따뜻한 국물에 도톰한 우동 면과 쫄깃한 어묵을 담았어요.', 'Thick udon and fishcake in warm broth'], ['noodle'], 0],
+        ['h506', 'c5', ['물냉면', 'Cold buckwheat noodles', '水冷麺', '水冷面'], 7500, 'assets/menu/hansik-cut/cold_noodles.webp', ['new'], ['시원하고 새콤한 육수에 가늘고 쫄깃한 냉면을 말았어요.', 'Chewy noodles in icy, tangy broth'], ['noodle'], 0],
+        ['h601', 'c6', ['국물떡볶이', 'Tteokbokki in broth', 'スープトッポッキ', '汤汁辣炒年糕'], 4500, 'assets/menu/bunsik-cut/soup_tteokbokki.webp', ['spicy'], ['매콤달콤한 국물에 쫄깃한 떡과 어묵, 삶은 달걀을 담았어요.', 'Rice cakes, fishcake & egg in sweet-spicy broth'], ['tteok'], 0],
+        ['h602', 'c6', ['치즈떡볶이', 'Cheese tteokbokki', 'チーズトッポッキ', '芝士辣炒年糕'], 5500, 'assets/menu/bunsik-cut/cheese_tteokbokki.webp', [], ['매콤한 떡볶이 위에 모차렐라 치즈를 사르르 녹였어요.', 'Topped with melted mozzarella'], ['tteok'], 0],
+        ['h603', 'c6', ['라볶이', 'Rabokki', 'ラポッキ', '拉面炒年糕'], 5500, 'assets/menu/bunsik-cut/rabokki.webp', ['spicy'], ['떡과 꼬들꼬들한 라면을 매콤달콤한 양념에 함께 끓였어요.', 'Rice cakes and ramyeon in spicy sauce'], ['tteok'], 0],
+        ['h604', 'c6', ['찰순대', 'Sundae (blood sausage)', 'スンデ', '韩式血肠'], 4500, 'assets/menu/bunsik-cut/sundae.webp', [], ['쫄깃한 껍질 안에 탱글탱글한 당면을 채웠어요.', 'Chewy sausage filled with glass noodles'], [], 0],
+        ['h605', 'c6', ['모둠튀김', 'Mixed fritters', '天ぷら盛り合わせ', '炸物拼盘'], 5000, 'assets/menu/bunsik-cut/mixed_fritters.webp', [], ['새우와 채소, 달콤한 고구마를 바삭하게 튀겨 한데 담았어요.', 'Shrimp, vegetable & sweet potato'], [], 0],
+        ['h606', 'c6', ['군만두', 'Pan-fried dumplings', '焼き餃子', '煎饺'], 4000, 'assets/menu/bunsik-cut/dumplings.webp', [], ['속을 채운 만두를 겉이 바삭해지도록 노릇하게 구웠어요.', 'Golden, crispy outside'], [], 0]
+      ]
+    },
     // 2026-12 image/이미지 메뉴/kiosk_transparent_ramen_24 폴더의 사진 · 이름 · 가격 · 설명
     ramen: {
       cats: [['c1', L(['정통 라멘', 'Classic ramen', '定番ラーメン', '经典拉面'])], ['c2', L(['별미 라멘', 'Specialty ramen', '変わりラーメン', '特色拉面'])], ['c3', L(['덮밥 · 사이드', 'Rice bowls & sides', '丼・サイド', '盖饭·小食'])], ['c4', L(['토핑 · 음료', 'Toppings & drinks', 'トッピング・ドリンク', '加料·饮品'])]],
@@ -444,7 +487,7 @@
   // 배경 없는 음료 그림 (인기 메뉴 등에 사용) — 메뉴id@메뉴세트
   const CUTS = {};
   [['m1', 'egg-cream'], ['m2', 'coconut-latte'], ['m3', 'iced-latte'], ['m4', 'cold-brew'], ['m5', 'smoothie'], ['m6', 'peach-tea'], ['m7', 'coconut-cooler']].forEach((c) => (CUTS[c[0] + '@cafe'] = 'assets/cut/' + c[1] + '.svg'));
-  D.menuSets = { cafe: '카페', ramen: '라멘집', restaurant: '음식점 (아시안 키친)', salad: '샐러드', bunsik: '분식', fastfood: '패스트푸드', western: '양식 · 펍', retail: '문구 · 리테일' };
+  D.menuSets = { cafe: '카페', hansik: '한식 · 김밥', ramen: '라멘집', restaurant: '음식점 (아시안 키친)', salad: '샐러드', bunsik: '분식', fastfood: '패스트푸드', western: '양식 · 펍', retail: '문구 · 리테일' };
   // 예전에 만든 카페 메뉴에 기본 커피(아메리카노 · 카페라떼 …)가 없으면 한 번만 넣어 줘요
   D.addCoffee = function (st) {
     if (!st || !st.menu || st._coffee2) return false;
@@ -653,6 +696,28 @@
         W('rotator', 1, 13, 22, 14, { slides: slides(['salad/salmon_avocado_bowl', 'salad/shrimp_bowl', 'salad/bulgogi_bowl']), interval: 4, effect: 'circle', radius: 44, dots: true, caption: true }),
         W('best', 1, 27, 22, 7, { count: 3, skin: 'white' }),
         W('ordertype', 1, 34, 22, 5, { style: 'tiles' })
+      ]
+    },
+    {
+      id: 'hansik1', name: '한식 · 소반 한 상', industry: '한식', menuSet: 'hansik', desc: '한지 바탕에 나무 소반, 비빔밥 둘레로 찌개 · 김밥을 차려 놓은 한 상',
+      theme: { accent: '#2F5286', tone: 'cream' }, bg: { type: 'tone' },
+      widgets: () => [
+        W('shape', 0, 0, 24, 25, { color: '#F6EBD6', color2: '#E6D2AE', radius: 0, opacity: 1, bleed: true }),
+        W('shape', 1, 8, 22, 17, { color: '#B67B4C', color2: '#7A4726', radius: 408, opacity: 1 }),
+        W('shape', 2, 9, 20, 15, { color: '#7C4A29', color2: '#5C3419', radius: 360, opacity: 1 }),
+        W('photo', 0, 8, 9, 8, { src: 'assets/menu/hansik-cut/soybean_stew.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 15, 8, 9, 8, { src: 'assets/menu/hansik-cut/veggie_gimbap.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 0, 17, 9, 8, { src: 'assets/menu/hansik-cut/bulgogi.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 15, 17, 9, 8, { src: 'assets/menu/bunsik-cut/dumplings.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('photo', 6, 11, 12, 11, { src: 'assets/menu/hansik-cut/bibimbap.webp', fit: 'contain', radius: 0, shadow: false }),
+        W('logo', 1, 1, 12, 3, { tone: 'dark' }),
+        W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'dark' }),
+        W('text', 1, 3, 22, 5, { eyebrow: L(['정성껏 차린 집밥', 'HOMESTYLE KOREAN', '心をこめた家庭の味', '用心做的家常饭']), text: L(['오늘도 든든한 한 상', 'A hearty Korean table', '今日もしっかり一膳', '今天也吃好一餐']), size: 104, weight: 800, align: 'center', color: 'ink', colorF: 'serif', hl: false }),
+        W('best', 1, 25, 22, 6, { count: 3, skin: 'white' }),
+        W('ordertype', 1, 31, 22, 6, { style: 'tiles' }),
+        W('lang', 1, 37, 6, 3, { style: 'globe' }),
+        W('a11y', 15, 37, 4, 3, {}),
+        W('call', 19, 37, 4, 3, {})
       ]
     },
     {
