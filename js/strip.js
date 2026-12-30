@@ -773,9 +773,12 @@
     const SM = o.samples || S.SAMPLES, FROM = o.fromSample || S.fromSample;
     const smp = h('<div class="sb-smp' + (o.samples ? ' sb-smp-w' : '') + (o.sar && o.sar < 1.2 ? ' sb-smp-t' : '') + '" style="--sar:' + (o.sar || 1.78) + '"><p class="sb-sh">템플릿</p><div class="sb-sg"></div></div>');
     SM.forEach((sm, i) => {
-      const b = h('<button type="button" class="sb-sp">' + S.html(Object.assign({}, FROM(i), { h: 64, rad: 10 }), '', null) + '<span></span></button>');
-      $('span', b).textContent = sm.n;
-      if (!o.samples) $('.mw-sb', b).style.aspectRatio = (1000 / (FROM(i).h || 220)).toFixed(2);
+      // 미리보기는 모두 같은 높이(300)로 배치해서 줄이 맞게 — 얇은 띠만 원래 높이
+      const pv = FROM(i); let ph = pv.h || 220;
+      if (!o.samples && ph > 200 && ph !== 300) { S.relayout(pv, ph, 300); ph = 300; }
+      const b = h('<button type="button" class="sb-sp">' + S.html(Object.assign({}, pv, { h: 64, rad: 10 }), '', null) + '</button>');
+      b.title = sm.n; b.setAttribute('aria-label', sm.n);
+      if (!o.samples) $('.mw-sb', b).style.aspectRatio = (1000 / ph).toFixed(2);
       b.onclick = async () => {
         if (((c.layers || []).length || (o.samples && c.bgImg)) && !(await ui.ask({ title: '견본으로 바꿀까요?', msg: '“' + sm.n + '” 견본으로 바뀌어요. 지금 꾸민 ' + (o.samples ? '사진 · ' : '') + '글자 · 스티커는 없어져요.', ok: '바꾸기', cancel: '취소' }))) return;
         const hCur = c.h, n = FROM(i); Object.keys(n).forEach((k) => { c[k] = n[k]; });
