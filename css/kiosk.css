@@ -258,17 +258,7 @@ button.tile:active { transform: scale(.97); }
 .w-best .ls b { font-size: 24px; font-weight: 750; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-best .ls small { font-size: 22px; font-weight: 700; color: var(--ac); margin-top: 2px; }
 .w-best.sk-dark .ls small, .w-best.sk-acc .ls small { color: var(--ac-hi); }
-/* 낮은 칸이면 사진을 작게, 가로로 */
 .w-best { container-type: size; }
-@container (max-height: 200px) {
-  .w-best .hd { margin-bottom: 12px; }
-  .w-best .ls button { flex-direction: row; align-items: center; gap: 12px; }
-  .w-best .ls .thumb { flex: none; width: 84px; height: 84px; border-radius: 20px; }
-  .w-best .ls .thumb.emo span { font-size: 40px; }
-  .w-best .ls em { left: -6px; top: -6px; width: 34px; height: 34px; font-size: 17px; }
-  .w-best .ls b { font-size: 22px; }
-  .w-best .ls small { font-size: 20px; }
-}
 
 /* 대기 현황 */
 .w-queue { display: flex; flex-direction: column; justify-content: space-between; padding: 30px 34px; }
@@ -1030,11 +1020,21 @@ body.kiosk-body { background: radial-gradient(120% 80% at 50% 0%, color-mix(in s
 .rs-cap { padding-left: 55px; padding-right: 55px; padding-bottom: 50px; }
 /* 관리자 자물쇠: 아래 줄(쉬운 모드 · 직원 호출)과 같은 높이 · 왼쪽 여백 55px */
 .lock-tap { left: 55px; right: auto; bottom: calc(var(--rh, 48px) + 10px); height: calc(var(--rh, 48px) * 2 - 20px); width: calc(var(--rh, 48px) * 2 - 20px); }
+/* 낮은 칸: 메뉴마다 판 하나 — 왼쪽에 꽉 찬 사진, 오른쪽에 이름 · 가격 (칸이 똑같이 나뉘어 빈 곳이 없어요) */
 @container (max-height: 260px) {
-  .w-best .ls button { gap: 10px; }
-  .w-best .ls .thumb { width: 66px; height: 66px; border-radius: 18px; }
-  .w-best .ls b { font-size: 18px; letter-spacing: -0.04em; }
-  .w-best .ls small { font-size: 17px; }
+  .w-best .ls button { flex-direction: row; align-items: stretch; gap: 16px; overflow: hidden; border-radius: 24px; background: color-mix(in srgb, currentColor 6%, transparent); }
+  .w-best .ls .thumb { flex: none; width: auto; height: 100%; aspect-ratio: 1; max-width: 50%; border-radius: 0; }
+  .w-best .ls .thumb.emo span { font-size: 44px; }
+  .w-best .ls span { flex: 1; justify-content: center; padding-right: 12px; }
+  .w-best .ls .thumb span { padding: 0; }
+  .w-best .ls b { font-size: 21px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .w-best .ls small { font-size: 19px; margin-top: 6px; }
+}
+@container (max-height: 150px) {
+  .w-best .hd { margin-bottom: 10px; }
+  .w-best .ls button { gap: 10px; border-radius: 18px; }
+  .w-best .ls b { font-size: 18px; }
+  .w-best .ls small { font-size: 16px; margin-top: 2px; }
 }
 
 /* ---------- 배경 사진을 화면 전체에 — 위아래 요소 가독성 ---------- */
