@@ -910,28 +910,75 @@
     c.appendChild(more);
   };
 
-  /* 사진 고르기 창 (메뉴 사진 · 내 배너 · 올리기 · 무료 사진 찾기) → Promise<[{src}|{bannerId}]> */
+  /* 사진 고르기 창 → Promise<[{src}|{bannerId}]>
+     위쪽 탭: 우리 매장 메뉴 · 업종별 전체 메뉴(카페 · 한식 …) · 내 배너 / 아래쪽 탭: 그 업종의 메뉴 분류
+     opt.cut: 배경 없는 사진(누끼)이 있으면 그것도 같이 보여요 */
   E.pickSource = function (multi, opt) {
     opt = opt || {};
     return new Promise((res) => {
-      const chosen = [];
-      const menuPh = Array.from(new Set(KX.state.menu.items.map((i) => i.img).filter((s) => s && s.indexOf('emoji:') !== 0)));
-      // 누끼 딴 사진(투명 바탕)이 있는 메뉴 사진 → assets/menu/<폴더>-cut/<이름>.webp
-      const cutPh = opt.cut ? Array.from(new Set(menuPh.map(E.cutOf).filter(Boolean))) : [];
-      const el = h('<div class="psrc"><div class="psrc-acts"><button class="kb soft" data-a="up">' + KX.ic('image') + '사진 올리기</button><button class="kb soft" data-a="find">' + KX.ic('search') + '무료 사진 찾기</button></div>' + (cutPh.length ? '<h4>배경 없는 메뉴 사진 <small>누끼</small></h4><div class="psrc-g psrc-cut" data-g="c"></div>' : '') + '<h4>내 배너</h4><div class="psrc-g" data-g="bn"></div><h4>메뉴 사진</h4><div class="psrc-g" data-g="m"></div></div>');
-      const cell = (src, val) => { const b = h('<button type="button"><i class="ck">' + KX.ic('check', 3) + '</i></button>'); b.style.backgroundImage = 'url("' + src + '")'; b.onclick = () => { if (!multi) return s.close([val]); const i = chosen.indexOf(val); if (i > -1) { chosen.splice(i, 1); b.classList.remove('on'); } else { chosen.push(val); b.classList.add('on'); } paintFoot(); }; return b; };
-      const bnG = $('[data-g=bn]', el);
-      if (!KX.state.banners.length) bnG.innerHTML = '<p class="muted">아직 만든 배너가 없어요. 관리자 화면의 배너 메뉴에서 만들 수 있어요.</p>';
-      KX.state.banners.forEach((b) => {
-        const c = cell(b.src, { bannerId: b.id });
-        if (b.kind === 'deco' && KX.strip) { c.style.backgroundImage = b.src ? 'url("' + b.src + '")' : ''; if (!b.src && b.bg) c.style.background = KX.colOf(b.bg) || b.bg; c.insertAdjacentHTML('afterbegin', KX.strip.decoHtml(b.deco)); c.classList.add('bn-deco'); }
-        bnG.appendChild(c);
-      });
-      cutPh.forEach((s2) => $('[data-g=c]', el).appendChild(cell(s2, { src: s2 })));
-      menuPh.forEach((s2) => $('[data-g=m]', el).appendChild(cell(s2, { src: s2 })));
-      const s = ui.sheet({ title: multi ? '사진 · 배너 추가' : '사진 고르기', sub: multi ? '여러 장 고를 수 있어요' : '', mode: 'center', cls: 'psrc-sheet', body: el, foot: multi ? '<button class="kb ghost" data-a="no">취소</button><button class="kb pri" data-a="ok">추가</button>' : '', onClose: (v) => res(v || []) });
-      const paintFoot = () => { const b = s.foot && $('[data-a=ok]', s.foot); if (b) b.textContent = chosen.length ? chosen.length + '장 추가' : '추가'; };
-      if (s.foot) { $('[data-a=no]', s.foot).onclick = () => s.close([]); $('[data-a=ok]', s.foot).onclick = () => s.close(chosen.slice()); }
+      const chosen = new Map(), D = KX.DATA; // 고른 것 — 탭을 옮겨도 남아요 (주소 → 값)
+      const photo = (s) => s && s.indexOf('emoji:') !== 0;
+      // 누끼본이 있는 사진의 원본은 전체 메뉴에서 지금도 쓰는 것만 같이 보여요 (접시째 찍은 브런치 등) — 거의 같은 사진이 두 장씩 나오지 않게
+      let libS = null; const inLib = (s) => (libS = libS || new Set(Object.keys(D.menuSets).reduce((r, k) => r.concat(D.buildMenu(k).items.map((i) => i.img)), []))).has(s);
+      // 메뉴 하나 → [{ s 주소, n 이름 }] (HOT/ICE 사진 · 누끼본 포함)
+      const shots = (it) => {
+        const l = [it.img].concat(Object.values(it.imgs || {})).filter(photo), o = [];
+        l.forEach((s) => { const c = opt.cut ? E.cutOf(s) : ''; if (c && c !== s) o.push(c); if (!c || c === s || inLib(s)) o.push(s); });
+        return Array.from(new Set(o)).map((s) => { const v = it.imgs && /_(hot|ice)\./i.exec(s); return { s, n: KX.tx(it.name) + (v ? ' ' + v[1].toUpperCase() : '') }; });
+      };
+      const build = (k) => {
+        const m = k === 'my' ? KX.state.menu : D.buildMenu(k), seen = new Set(), cs = m.categories || [];
+        const pick = (f) => m.items.filter(f).reduce((r, i) => r.concat(shots(i)), []);
+        const cats = cs.map((c) => ({ id: c.id, n: KX.tx(c.name), l: pick((i) => i.cat === c.id) }));
+        cats.push({ id: '_', n: '기타', l: pick((i) => !cs.some((c) => c.id === i.cat)) });
+        cats.forEach((c) => { c.l = c.l.filter((x) => !seen.has(x.s) && seen.add(x.s)); });
+        return cats.filter((c) => c.l.length);
+      };
+      const cache = {}, catsOf = (k) => cache[k] || (cache[k] = build(k));
+      const tabs = (catsOf('my').length ? [['my', '우리 매장']] : []).concat(Object.keys(D.menuSets).map((k) => [k, D.menuSets[k].replace(/ [·(].*$/, '')]), [['bn', '내 배너']]);
+      // 처음 탭: 매장 메뉴가 지금 템플릿의 업종이면 '우리 매장', 아니면 그 업종 (편집 중에 템플릿만 바꾸면 매장 메뉴는 저장할 때 바뀌어요)
+      const tid = (draft && draft.templateId) || KX.state.templateId, tp = D.templates.find((x) => x.id === tid);
+      const want = (draft && draft.menuSet) || (tp && tp.menuSet);
+      let set = tabs[0][0], cat = '';
+      if (D.menuSets[want]) {
+        const all = new Set(); catsOf(want).forEach((c) => c.l.forEach((x) => all.add(E.cutOf(x.s) || x.s)));
+        const mine = catsOf('my').reduce((r, c) => r.concat(c.l), []), lib = mine.filter((x) => /^assets\/menu\//.test(x.s));
+        if (!mine.length || (lib.length > mine.length / 2 && lib.filter((x) => all.has(E.cutOf(x.s) || x.s)).length < lib.length / 2)) set = want;
+      }
+      const el = h('<div class="psrc' + (multi ? '' : ' one') + '"><div class="psrc-acts"><button class="kb soft" data-a="up">' + KX.ic('image') + '사진 올리기</button><button class="kb soft" data-a="find">' + KX.ic('search') + '무료 사진 찾기</button></div><div class="psrc-nav"><div class="psrc-t"></div><div class="psrc-c"></div></div><div class="psrc-g pg2"></div></div>');
+      const g = $('.psrc-g', el);
+      const cell = (src, key, val, name) => {
+        const b = h('<button type="button"><i class="ph"></i><i class="ck">' + KX.ic('check', 3) + '</i></button>');
+        if (src) b.firstChild.style.backgroundImage = 'url("' + src + '")';
+        if (name) { const n = h('<span class="nm"></span>'); n.textContent = name; b.appendChild(n); b.title = name; }
+        b.classList.toggle('cut', E.isCut(src)); b.classList.toggle('on', chosen.has(key));
+        b.onclick = () => { if (!multi) return s.close([val]); if (chosen.has(key)) chosen.delete(key); else chosen.set(key, val); b.classList.toggle('on', chosen.has(key)); paintFoot(); };
+        return b;
+      };
+      const chip = (box, label, on, n, fn) => { const b = h('<button type="button"></button>'); b.textContent = label; if (on) b.className = 'on'; if (n) b.appendChild(h('<em>' + n + '</em>')); b.onclick = fn; box.appendChild(b); };
+      const paint = () => {
+        const tb = $('.psrc-t', el), cb = $('.psrc-c', el); tb.innerHTML = ''; cb.innerHTML = ''; g.innerHTML = '';
+        tabs.forEach((t) => chip(tb, t[1], t[0] === set, 0, () => { set = t[0]; cat = ''; paint(); }));
+        cb.hidden = set === 'bn';
+        if (set === 'bn') {
+          if (!KX.state.banners.length) g.innerHTML = '<p class="muted">아직 만든 배너가 없어요. 관리자 화면의 배너 메뉴에서 만들 수 있어요.</p>';
+          KX.state.banners.forEach((b) => {
+            const c = cell(b.src, 'bn:' + b.id, { bannerId: b.id });
+            if (b.kind === 'deco' && KX.strip) { const p = c.firstChild; if (!b.src && b.bg) p.style.background = KX.colOf(b.bg) || b.bg; p.innerHTML = KX.strip.decoHtml(b.deco); c.classList.add('bn-deco'); }
+            g.appendChild(c);
+          });
+        } else {
+          const cs = catsOf(set);
+          chip(cb, '전체', !cat, cs.reduce((a, c) => a + c.l.length, 0), () => { cat = ''; paint(); });
+          cs.forEach((c) => chip(cb, c.n, cat === c.id, c.l.length, () => { cat = c.id; paint(); }));
+          cs.filter((c) => !cat || c.id === cat).forEach((c) => c.l.forEach((x) => g.appendChild(cell(x.s, x.s, { src: x.s }, x.n))));
+        }
+        for (let p = el.parentElement; p; p = p.parentElement) if (p.scrollTop) { p.scrollTop = 0; break; }
+      };
+      const s = ui.sheet({ title: multi ? '사진 · 배너 추가' : '사진 고르기', sub: multi ? '여러 장 고를 수 있어요 · 다른 탭에서 고른 것도 함께 들어가요' : '', mode: 'center', cls: 'psrc-sheet', body: el, foot: multi ? '<button class="kb ghost" data-a="no">취소</button><button class="kb pri" data-a="ok">추가</button>' : '', onClose: (v) => res(v || []) });
+      const paintFoot = () => { const b = s.foot && $('[data-a=ok]', s.foot); if (b) b.textContent = chosen.size ? chosen.size + '장 추가' : '추가'; };
+      paint();
+      if (s.foot) { $('[data-a=no]', s.foot).onclick = () => s.close([]); $('[data-a=ok]', s.foot).onclick = () => s.close(Array.from(chosen.values())); }
       $('[data-a=up]', el).onclick = async () => { const src = await ui.pickImage(1440); if (src) s.close([{ src }]); };
       $('[data-a=find]', el).onclick = async () => { const r = await E.searchPhoto(''); if (r) s.close([{ src: r.src }]); };
     });

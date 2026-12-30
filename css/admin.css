@@ -871,3 +871,25 @@ body.dw-resizing-v, body.dw-resizing-v * { cursor: ns-resize !important; user-se
 .psrc h4 small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--line); font-size: .8em; font-weight: 700; color: var(--gray); vertical-align: middle; }
 .psrc-g.psrc-cut button { background-color: var(--card, #fff); background-size: 82% auto; background-repeat: no-repeat; background-position: center; box-shadow: inset 0 0 0 1px var(--line); }
 .psrc-g.psrc-cut button.on { box-shadow: inset 0 0 0 5px var(--ac); }
+
+/* ---------- 사진 고르기 창: 업종 탭 · 분류 탭 ---------- */
+.psrc-nav { position: sticky; top: 0; z-index: 3; margin: 10px 0; padding: 4px 0 6px; background: var(--card, #fff); }
+.psrc-t, .psrc-c { display: flex; flex-wrap: wrap; gap: 6px; }
+.psrc-c { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.psrc-c[hidden] { display: none; }
+.psrc-t button, .psrc-c button { height: 34px; padding: 0 14px; border-radius: 999px; background: var(--line-2, var(--line)); color: var(--ink-2, var(--ink)); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.psrc-c button { height: 30px; padding: 0 12px; font-size: 13px; background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.psrc-t button.on { background: var(--ac); color: var(--ac-ink); }
+.psrc-c button.on { background: var(--ink); color: var(--card, #fff); box-shadow: none; }
+.psrc-c button em { margin-left: .4em; font-style: normal; font-weight: 600; opacity: .55; }
+.psrc-g.pg2 { align-items: start; align-content: start; min-height: 360px; }
+.psrc-g.pg2 button, .psrc-g.pg2 button.on { aspect-ratio: auto; background: none; box-shadow: none; border-radius: 14px; }
+.psrc-g.pg2 .ph { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; background: center/cover no-repeat var(--line); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.psrc-g.pg2 .cut .ph { background-color: var(--card, #fff); background-size: 84%; }
+.psrc-g.pg2 .nm { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink-2, var(--ink)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.psrc-g.pg2 .on .ph { box-shadow: inset 0 0 0 4px var(--ac); }
+.psrc-g.pg2 .on .ck { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ac); color: var(--ac-ink); }
+.psrc-g.pg2 .on .ck svg { width: 14px; height: 14px; }
+.psrc-sheet { height: min(80vh, 820px); }
+.psrc-sheet .sh-body { flex: 1; min-height: 0; }
+.psrc.one .ck { display: none !important; }

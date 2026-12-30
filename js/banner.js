@@ -183,6 +183,17 @@
       const paintPh = () => $$('button', ph).forEach((b) => b.classList.toggle('on', b.dataset.v === (spec.photo || '')));
       photoList.forEach((s) => { const b = h('<button type="button"></button>'); b.dataset.v = s; if (s) b.style.backgroundImage = 'url("' + s + '")'; else b.innerHTML = '<small>없음</small>'; b.onclick = () => { spec.photo = s; if (s && spec.layout === 'bottom') spec.layout = 'left'; paintPh(); redraw(); }; ph.appendChild(b); });
       const up = h('<button type="button" class="up">' + KX.ic('plus') + '</button>'); up.onclick = async () => { const s = await KX.ui.pickImage(900); if (s) { spec.photo = s; const b = h('<button type="button"></button>'); b.dataset.v = s; b.style.backgroundImage = 'url("' + s + '")'; b.onclick = () => { spec.photo = s; paintPh(); redraw(); }; ph.insertBefore(b, up); paintPh(); redraw(); } }; ph.appendChild(up);
+      // 다른 업종 메뉴 사진까지 분류 탭에서 골라요
+      if (KX.editor && KX.editor.pickSource) {
+        const al = h('<button type="button" class="all"><small>전체 메뉴</small></button>'); al.dataset.v = '-';
+        al.onclick = async () => {
+          const r = await KX.editor.pickSource(false), src = r[0] && await KX.banner.resolve(r[0]); if (!src) return;
+          spec.photo = src; if (spec.layout === 'bottom') spec.layout = 'left';
+          if (!$$('button', ph).some((x) => x.dataset.v === src)) { const b = h('<button type="button"></button>'); b.dataset.v = src; b.style.backgroundImage = 'url("' + src + '")'; b.onclick = () => { spec.photo = src; paintPh(); redraw(); }; ph.insertBefore(b, ph.children[1] || null); }
+          paintPh(); redraw();
+        };
+        ph.insertBefore(al, ph.children[1] || null);
+      }
       paintPh();
       const chs = $('.bm-chars', el);
       ['', 'c02_wave', 'c03_thumb', 'c04_heart', 'c05_jump', 'c15_idea', 'c16_party', 'c18_trophy', 'c17_bow'].forEach((c) => { const b = h('<button type="button"></button>'); b.dataset.v = c; b.innerHTML = c ? '<img src="' + KX.char(c) + '" alt="">' : '<small>없음</small>'; b.onclick = () => { spec.char = c; $$('button', chs).forEach((x) => x.classList.toggle('on', x.dataset.v === c)); redraw(); }; chs.appendChild(b); });
