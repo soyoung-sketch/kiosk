@@ -321,6 +321,14 @@
     }
   };
 
+  /* 캔버스 → dataURL. 투명한 곳이 있으면(로고 · 누끼) 투명을 살려 WebP 로, 없으면 JPG 로
+     (JPG 는 투명을 못 담아서 투명한 자리가 검게 나와요) */
+  ui.canvasURL = function (c, q) {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return c.toDataURL('image/webp', 0.92);
+    return c.toDataURL('image/jpeg', q || 0.84);
+  };
+
   /* 사진 고르기 → 줄인 dataURL. [API] 업로드 API로 바꾸고 URL을 저장하세요 */
   ui.pickImage = function (maxW) {
     return new Promise((res) => {
@@ -333,7 +341,7 @@
           const W = maxW || 1280, sc = Math.min(1, W / img.width);
           const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          res(c.toDataURL('image/jpeg', 0.84)); URL.revokeObjectURL(img.src);
+          res(ui.canvasURL(c, 0.84)); URL.revokeObjectURL(img.src);
         };
         img.onerror = () => res(null);
         img.src = URL.createObjectURL(f);

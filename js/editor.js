@@ -955,7 +955,7 @@
         const sc = Math.min(1, maxW / bmp.width), cv = document.createElement('canvas');
         cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
         cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-        return cv.toDataURL('image/jpeg', 0.86);
+        return ui.canvasURL(cv, 0.86);
       } catch (e) { /* 다음 주소로 */ }
     }
     return urls[urls.length - 1] || '';

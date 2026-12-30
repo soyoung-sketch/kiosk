@@ -963,6 +963,8 @@ button.tile:active { transform: scale(.97); }
 .w-logo { gap: 14px; }
 .w-logo .mk { height: 62%; font-size: 28px; border-radius: 28%; }
 .w-logo img { height: 62%; }
+/* 투명한 로고는 모서리를 깎지 않아요 */
+.w-logo img[src^="data:image/webp"], .w-logo img[src^="data:image/png"] { border-radius: 0; }
 .w-logo b { font-size: 30px; letter-spacing: -0.03em; }
 .w-logo small { font-size: 12px; letter-spacing: .18em; }
 /* 상단 언어 선택 — 오른쪽 정렬, 작게 */
