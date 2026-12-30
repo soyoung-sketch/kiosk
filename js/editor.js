@@ -931,8 +931,8 @@
       $('[data-a=find]', el).onclick = async () => { const r = await E.searchPhoto(''); if (r) s.close([{ src: r.src }]); };
     });
   };
-  /* 메뉴 사진 주소 → 누끼 딴 사진 주소 (없으면 '') — 지금은 카페 메뉴 사진만 누끼본이 있어요 */
-  const CUT_DIRS = { cafe: 1 };
+  /* 메뉴 사진 주소 → 누끼 딴 사진 주소 (없으면 '') — 카페 · 샐러드 메뉴 사진에 누끼본이 있어요 */
+  const CUT_DIRS = { cafe: 1, salad: 1 };
   E.cutOf = function (src) {
     const m = /^(assets\/menu\/)([a-z0-9-]+)\/([^/?#]+)\.(jpg|jpeg|png|webp)$/i.exec(src || '');
     if (!m) return '';

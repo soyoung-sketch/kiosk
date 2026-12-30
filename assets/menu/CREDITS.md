@@ -21,22 +21,17 @@ CC BY-SA 사진을 고쳐서 쓰면, 고친 사진도 같은 라이선스로 공
 | bia.jpg | schizoform (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/53785975969_9d0bf92a68_b.jpg |
 | ca-phe-trung.jpg | Mustang Joe (Flickr) · CC0 1.0 | https://live.staticflickr.com/65535/50544608617_306051d2f1_b.jpg |
 | ca-phe-sua.jpg | sarahstierch (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/51620988595_2147e4ee74_b.jpg |
-| sinh-to.jpg | Patryk Dziejma (StockSnap) · CC0 1.0 | https://cdn.stocksnap.io/img-thumbs/960w/HWFUPZEHMO.jpg |
 | banh-flan.jpg | rawpixel · CC0 1.0 | https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmY1ODg4LWltYWdlLWt3dnlqM2dmLmpwZw.jpg |
 | kem-dua.jpg | rawpixel · CC0 1.0 | https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMTIzOC1pbWFnZS1rd3lzZjVtdC5qcGc.jpg |
 | che.jpg | Thank You (23 Millions+) views (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/52592931913_8e39278d31_b.jpg |
 | banh-mi.jpg | loumchen (Flickr) · Public Domain Mark 1.0 | https://live.staticflickr.com/65535/52149964693_c0510d9071_b.jpg |
 | trai-cay.jpg | 4nitsirk (Flickr) · CC BY-SA 2.0 | https://live.staticflickr.com/65535/52295729023_b0fc430359_b.jpg |
-| dau-hu.jpg | ccnull.de Bilddatenbank (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/54336893457_6d99647ac2_b.jpg |
-| tom-nuong.jpg | France1978 (Flickr) · CC BY-SA 2.0 | https://live.staticflickr.com/65535/52270001373_20a4e8ab16_b.jpg |
-| muc-nuong.jpg | Brokentaco (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/51921474682_1f9704e1ed_b.jpg |
 | burger.jpg | MattCC716 (Flickr) · CC BY-SA 2.0 | https://live.staticflickr.com/65535/52027922035_a03314c5df_b.jpg |
 | margherita.jpg | midnightbreakfastcafe (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/51969167207_b3dbd8fb8f_b.jpg |
 | spaghetti.jpg | Lisa Fotios (StockSnap) · CC0 1.0 | https://cdn.stocksnap.io/img-thumbs/960w/2HEQC6X2DF.jpg |
 | banhmi-pizza.jpg | Wesley Fryer (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/51940786787_443c3f727d_b.jpg |
 | banh-bao-vac.jpg | Thank You (23 Millions+) views (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/51385835753_352e5ce73c_b.jpg |
 | ca-hap.jpg | chooyutshing (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/53879328036_b5a35636d6_b.jpg |
-| nuoc-suoi.jpg | Infomastern (Flickr) · CC BY-SA 2.0 | https://live.staticflickr.com/5703/23329265113_f2f021deb4_b.jpg |
 | banh-xeo.jpg | streetsoffood (Flickr) · CC BY 2.0 | https://live.staticflickr.com/65535/51362052617_f52fcf5dfd_b.jpg |
 
 cua-rang-me.jpg 는 예전 사진 그대로예요. 예전 사진 전체는 backup-menu-photos 폴더에 있어요.

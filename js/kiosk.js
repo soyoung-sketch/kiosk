@@ -600,6 +600,8 @@
     if (isSB(k)) {
       pi.el.classList.add('pe-sb');
       sbPrev = h('<div class="sbi-top"></div>'); pi.el.insertBefore(sbPrev, pi.body); sbPrevDraw();
+      // 그림이나 레이어가 아닌 다른 칸(바탕색 · 높이 등)을 누르면 배너 밖으로 나간 부분을 감춰요
+      pi.el.addEventListener('pointerdown', (e) => pi.el.classList.toggle('sb-cut', !e.target.closest('.sbi-pv, .sb-ls, .sb-sel')), true);
       sbPanel = KX.strip.panel(w, sbApi); pi.body.appendChild(sbPanel.el);
     }
     showSel(sel());

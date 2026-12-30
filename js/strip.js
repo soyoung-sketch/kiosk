@@ -239,13 +239,23 @@
     cream('티 & 논커피', '티 & 논커피', '부드럽고 향긋한 인기 음료', 'btnMenu', 'cbRec', ['matcha_latte_ice', 'chocolate_latte_ice', 'chamomile_hot'], { a: '#DCE5CC', b: '#EAEBD6' }),
     cream('콜드브루 추천', '콜드브루 추천', '깊고 깔끔한 풍미를 시원하게', 'btnOrder', 'cbPrem', ['cold_brew_ice', 'cold_brew_latte_ice', 'einspanner_ice']),
 
-    ev('1+1 이벤트', 'oneplus', '#FCF3E6', (b) => b <= 120 ? [
-      R(T('1+1', 46, 52, 92, '#FFE600', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -3 }), 't1'), R(T('이벤트', 47.5, 54, 66, '#FFFFFF', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -3 }), 't2')
-    ] : b <= 350 ? [
-      R(T('1+1', 35.5, 50, 60, '#FFE600', { al: 'r', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't1'), R(T('이벤트', 37.5, 46, 38, '#FFFFFF', { al: 'l', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't2')
-    ] : [
-      R(T('1+1', 28, 34, 44, '#FFE600', { al: 'c', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't1'), R(T('이벤트', 31.5, 69, 30, '#FFFFFF', { al: 'c', font: 'jua', fw: 900, fx: 'pop', lc: '#A80D12', lw: 24, r: -4 }), 't2')
-    ]),
+    // 1+1 (사장님이 꾸민 모양): 크림 바탕 · 왼쪽 글자 · 폭죽 · 강조 선 · 오른쪽 빨간 동그라미 위 컵 두 잔 — 모두 따로 고칠 수 있어요
+    (() => {
+      const bg = '#FCF3E6';
+      const gen = (b) => {
+        // [글자1, 글자2, 폭죽, 강조 선, 동그라미, 컵] = [x, y, 크기, 각도]
+        const D = { 120: [[29, 54, 84], [30.6, 58, 60], [49.8, 38, 6.4], [71.5, 34, 5.4], [88, 70, 26], [87.4, 66, 16]],
+          300: [[31, 60, 61], [33.8, 68, 37.3], [37.3, 23.7, 10], [60.9, 27.5, 8.6], [83.4, 74.6, 43.6], [80.5, 67.5, 31.2]],
+          600: [[45, 30, 40], [45, 64, 27], [50, 14, 12], [51, 39, 7.5], [81, 72, 56], [77.5, 66, 40]] }[b];
+        const O = { font: 'jua', fw: 900, fx: 'pop', lc: '#A81C1C', lw: 24, r: -4 };
+        const L = [R(Object.assign(K('shCircle', D[4][0], D[4][1], D[4][2]), { fc: '#DD5152' }), 'disc'),
+          R({ type: 'img', src: 'assets/tpl/ev_oneplus_600_cups.webp', x: D[5][0], y: D[5][1], w: D[5][2], r: 0, o: 100, frame: 'orig', rad: 0, bw: 0, sh: false }, 'cups'),
+          R(T('1+1', ...D[0], '#FFE92E', Object.assign({ al: 'r' }, O)), 't1'), R(T('이벤트', ...D[1], '#FFFFFF', Object.assign({ al: b === 600 ? 'r' : 'l' }, O)), 't2'),
+          R(EM('🎉', ...D[2]), 'pop'), R(K('dash3', ...D[3]), 'dash')];
+        L.bg = bg; return L;
+      };
+      return { n: '1+1 이벤트', gen, bands: [120, 300, 600], c: { h: 300, bg, layers: gen(300) } };
+    })(),
     ev('겨울 시즌', 'winter', '#1A3A94', (b) => {
       const W = (x, y, s) => [R(T('겨울', x, y, s, '#FFFFFF', { al: 'r', font: 'jua', fw: 900 }), 't1'), R(T('시즌', x + 0.4, y, s, '#FFE600', { al: 'l', font: 'jua', fw: 900 }), 't2')];
       const F = R(Object.assign(K('xSnow' + b, 50, 50, 100), { lock: true }), 'snow');
@@ -459,6 +469,23 @@
       n.insertAdjacentHTML('beforeend', '<i class="sb-h sb-rs" title="크기"></i><i class="sb-h sb-rt" title="각도"></i><i class="sb-h sb-x" title="빼기">' + KX.ic('x') + '</i>');
       n.classList.toggle('sel', n.dataset.id === o.sel());
     });
+    // 배너 밖으로 나간 부분은 고른 것만 보여요 — 나머지는 배너 모양(둥근 모서리)대로 잘라요
+    const clip = () => {
+      const r = lay.getBoundingClientRect(), k = r.width / lay.offsetWidth || 1; if (!r.width) return;
+      const rad = Math.min((parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0) * k, r.width / 2, r.height / 2), P = [];
+      [[r.right - rad, r.top + rad, -90], [r.right - rad, r.bottom - rad, 0], [r.left + rad, r.bottom - rad, 90], [r.left + rad, r.top + rad, 180]].forEach((q) => { for (let i = 0; i <= 6; i++) { const t = (q[2] + i * 15) * Math.PI / 180; P.push([q[0] + Math.cos(t) * rad, q[1] + Math.sin(t) * rad]); } });
+      lay.querySelectorAll('.sb-l').forEach((n) => {
+        const id = n.dataset.ol || n.dataset.id, own = n.dataset.ol ? lay.querySelector('.sb-l[data-id="' + id + '"]') : n;
+        const L = (c.layers || []).find((l) => l.id === id), w = n.offsetWidth, hh = n.offsetHeight;
+        if (!L || !w || !hh || (own && /(^| )(sel|gsel)( |$)/.test(own.className))) { n.style.clipPath = ''; return; }
+        const q = n.getBoundingClientRect(), cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2, A = -(L.r || 0) * Math.PI / 180, C = Math.cos(A), S0 = Math.sin(A);
+        n.style.clipPath = 'polygon(' + P.map((p) => { const x = (p[0] - cx) / k, y = (p[1] - cy) / k; return (((x * C - y * S0) / w + 0.5) * 100).toFixed(2) + '% ' + (((x * S0 + y * C) / hh + 0.5) * 100).toFixed(2) + '%'; }).join(',') + ')';
+      });
+    };
+    let clipT = 0; const clipSoon = () => { if (!clipT) clipT = requestAnimationFrame(() => { clipT = 0; clip(); }); };
+    new MutationObserver(clipSoon).observe(lay, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    lay.addEventListener('load', clipSoon, true); if (window.ResizeObserver) new ResizeObserver(clipSoon).observe(lay);
+    clip(); clipSoon();
     let lastTap = { id: '', t: 0 };
     const G = grp(c);
     // 지워진 것은 묶음에서 빼요

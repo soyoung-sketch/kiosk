@@ -742,7 +742,7 @@
     const th = KX.state && KX.state.menu && KX.state.menu.photoTheme;
     if (th && item.cut && KX.themeBg) return '<i class="thumb th ' + (cls || '') + '" style="background-image:url(&quot;' + item.cut + '&quot;),url(&quot;' + KX.themeBg(th) + '&quot;)"></i>';
     // 바탕이 고른 상품 사진(카페 사진 묶음)은 잘리지 않게 통째로 보여줘요 — 바탕색을 사진 바탕과 맞춰요
-    const pk = s.indexOf('assets/menu/cafe/') === 0 ? 'pk ' : '';
+    const pk = /^assets\/menu\/(cafe|salad)\//.test(s) ? 'pk ' : '';
     return '<i class="thumb ' + pk + (cls || '') + '" style="background-image:url(&quot;' + s + '&quot;)"></i>';
   };
 

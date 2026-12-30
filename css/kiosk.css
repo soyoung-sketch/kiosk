@@ -1996,7 +1996,7 @@ em.ais-sto { font-style: normal; font-size: 13px; color: var(--ink); width: 42px
 .mw-sb.sb-ed { overflow: visible; }
 .sb-ed .sb-l { cursor: move; touch-action: none; }
 .sb-ed .sb-l:hover { outline: 2px dashed rgba(43,107,255,.55); outline-offset: 4px; }
-.sb-ed .sb-l.sel { outline: 3px solid #2B6BFF; outline-offset: 5px; z-index: 5; }
+.sb-ed .sb-l.sel { outline: 3px solid #2B6BFF; outline-offset: 5px; }
 .sb-h { display: none; position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid #2B6BFF; box-shadow: 0 2px 8px rgba(0,0,0,.25); touch-action: none; z-index: 2; }
 .sb-l.sel .sb-h { display: block; }
 .sb-rs { right: -21px; bottom: -21px; cursor: nwse-resize; }
@@ -2348,6 +2348,7 @@ body.m-swipe, body.m-swipe * { user-select: none !important; cursor: grabbing !i
 .ed-insp.pe.pe-sb.fold .sbi-top { display: none; }
 .sbi-top { flex: none; padding: 4px 36px 20px; border-bottom: 1px solid var(--line); }
 .sbi-top .mw-sb { width: 100%; margin: 0; }
+.ed-insp.pe-sb.sb-cut .sbi-pv { overflow: hidden; }
 /* 띠 배너 편집창은 화면 가득 — 뒤 화면과 겹쳐 보이지 않게 */
 .ed-insp.pe.pe-sb, .ed-insp.pe.pe-sb.top { top: 30px; bottom: 30px; max-height: none; height: auto; }
 .ed-insp.pe.pe-sb.fold { top: auto; max-height: 118px; }

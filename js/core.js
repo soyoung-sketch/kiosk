@@ -164,6 +164,7 @@
     if (!s || (s.v || 0) < 19) { s = KX.DATA.defaultState(); try { await dbSet('state', s); } catch (e) {} }
     KX.state = s; seen = (s._ping && s._ping.t) || 0;
     if (KX.DATA.cafe3 && KX.DATA.cafe3(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
+    if (KX.DATA.salad2 && KX.DATA.salad2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.addCoffee && KX.DATA.addCoffee(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     // 날씨: 처음 샘플이 '비'로 고정돼 있었어요 — 한 번만 실제 날씨(자동)로 바꿔요
     if (s.store && !s.store.wxAuto) { if (s.store.weatherMode !== 'off') s.store.weatherMode = 'auto'; s.store.weatherPick = 'auto'; s.store.wxAuto = 1; try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }

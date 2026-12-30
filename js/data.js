@@ -270,17 +270,34 @@
         })
       };
     })(),
+    // 2026-12 image/이미지 메뉴/kiosk_transparent_salad_24 폴더의 사진 · 이름 · 가격 · 설명 (열량은 확인된 값만, 0 = 표시 안 함)
     salad: {
-      cats: [['c1', L(['샐러드 볼', 'Salad bowls', 'サラダボウル', '沙拉碗'])], ['c2', L(['랩 · 롤', 'Wraps & rolls', 'ラップ', '卷'])], ['c3', L(['주스', 'Juice', 'ジュース', '果汁'])]],
+      cats: [['c1', L(['샐러드볼', 'Salad bowls', 'サラダボウル', '沙拉碗'])], ['c2', L(['랩', 'Wraps', 'ラップ', '卷饼'])], ['c4', L(['롤', 'Rice paper rolls', '生春巻き', '春卷'])], ['c3', L(['주스', 'Juices', 'ジュース', '果汁'])]],
       items: [
-        ['m1', 'c1', ['두부 그린볼', 'Tofu green bowl', '豆腐グリーンボウル', '豆腐绿碗'], 10900, 'dau-hu', ['vegan', 'best'], ['구운 두부와 제철 잎채소', 'Seared tofu & seasonal greens'], ['dress', 'protein'], 410],
-        ['m2', 'c1', ['그릴 새우볼', 'Grilled shrimp bowl', 'グリルシュリンプボウル', '烤虾沙拉'], 12900, 'tom-nuong', ['best'], ['불향 입힌 새우와 퀴노아', 'Charred shrimp & quinoa'], ['dress', 'protein'], 450],
-        ['m3', 'c1', ['오징어 그릴볼', 'Grilled squid bowl', 'イカのグリルボウル', '烤鱿鱼沙拉'], 12500, 'muc-nuong', ['new'], ['', ''], ['dress', 'protein'], 430],
-        ['m4', 'c2', ['프레시 롤', 'Fresh rolls', '生春巻き', '鲜春卷'], 7900, 'goi-cuon', ['vegan'], ['', ''], [], 260],
-        ['m5', 'c2', ['반미 랩', 'Banh mi wrap', 'バインミーラップ', '法棍卷'], 8500, 'banh-mi', [], ['', ''], [], 480],
-        ['m6', 'c3', ['그린 스무디', 'Green smoothie', 'グリーンスムージー', '绿色奶昔'], 6500, 'sinh-to', ['best'], ['', ''], [], 180],
-        ['m7', 'c3', ['코코넛 워터', 'Coconut water', 'ココナッツウォーター', '椰子水'], 5000, 'nuoc-dua', ['vegan'], ['', ''], [], 90],
-        ['m8', 'c3', ['생수', 'Water', '水', '矿泉水'], 1500, 'nuoc-suoi', [], ['', ''], [], 0]
+        ['m2', 'c1', ['그릴 새우볼', 'Grilled shrimp bowl', 'グリルシュリンプボウル', '烤虾沙拉碗'], 12900, 'salad/shrimp_bowl', ['best'], ['노릇하게 구운 새우에 아보카도와 퀴노아를 곁들였어요.', 'Grilled shrimp with avocado & quinoa'], ['dress', 'protein'], 450],
+        ['m1', 'c1', ['두부 그린볼', 'Tofu green bowl', '豆腐グリーンボウル', '豆腐绿碗'], 10900, 'salad/tofu_bowl', ['vegan', 'best'], ['구운 두부와 아삭한 오이에 아몬드와 흑임자로 고소함을 더했어요.', 'Seared tofu, cucumber, almonds & black sesame'], ['dress', 'protein'], 410],
+        ['m3', 'c1', ['오징어 그릴볼', 'Grilled squid bowl', 'イカのグリルボウル', '烤鱿鱼沙拉碗'], 12500, 'salad/squid_bowl', [], ['그릴에 구운 오징어와 방울토마토에 상큼한 레몬을 곁들였어요.', 'Grilled squid, cherry tomatoes & lemon'], ['dress', 'protein'], 430],
+        ['s104', 'c1', ['치킨 시저볼', 'Chicken Caesar bowl', 'チキンシーザーボウル', '鸡肉凯撒沙拉碗'], 11500, 'salad/chicken_caesar_bowl', ['new'], ['구운 닭가슴살과 로메인에 파르메산 치즈와 바삭한 크루통을 올렸어요.', 'Grilled chicken, romaine, parmesan & croutons'], ['dress', 'protein'], 0],
+        ['s105', 'c1', ['연어 아보카도볼', 'Salmon avocado bowl', 'サーモンアボカドボウル', '三文鱼牛油果碗'], 13900, 'salad/salmon_avocado_bowl', ['new'], ['도톰한 생연어와 부드러운 아보카도에 풋콩과 적양파를 곁들였어요.', 'Fresh salmon, avocado, edamame & red onion'], ['dress', 'protein'], 0],
+        ['s106', 'c1', ['불고기 현미볼', 'Bulgogi brown rice bowl', 'プルコギ玄米ボウル', '烤牛肉糙米碗'], 12900, 'salad/bulgogi_bowl', ['new'], ['고소한 현미밥에 달큰한 소불고기와 버섯을 올렸어요.', 'Brown rice with beef bulgogi & mushrooms'], ['dress', 'protein'], 0],
+        ['s201', 'c2', ['치킨 시저 랩', 'Chicken Caesar wrap', 'チキンシーザーラップ', '鸡肉凯撒卷饼'], 8500, 'salad/chicken_caesar_wrap', ['best'], ['구운 닭가슴살과 로메인, 토마토를 시저 드레싱과 함께 말았어요.', 'Grilled chicken, romaine & tomato with Caesar dressing'], [], 0],
+        ['s202', 'c2', ['스파이시 새우 랩', 'Spicy shrimp wrap', 'スパイシーシュリンプラップ', '香辣虾卷饼'], 9500, 'salad/spicy_shrimp_wrap', ['spicy'], ['탱글한 새우와 아삭한 적양배추에 매콤한 칠리 마요를 더했어요.', 'Shrimp & red cabbage with chili mayo'], [], 0],
+        ['s203', 'c2', ['불고기 치즈 랩', 'Bulgogi cheese wrap', 'プルコギチーズラップ', '烤牛肉芝士卷饼'], 9500, 'salad/bulgogi_cheese_wrap', [], ['소불고기와 볶은 양파에 체더치즈를 녹여 통밀 토르티야에 말았어요.', 'Bulgogi, onion & melted cheddar in whole wheat'], [], 0],
+        ['s204', 'c2', ['에그 베이컨 랩', 'Egg bacon wrap', 'エッグベーコンラップ', '鸡蛋培根卷饼'], 7900, 'salad/egg_bacon_wrap', [], ['부드러운 스크램블 에그와 바삭한 베이컨에 토마토를 더했어요.', 'Scrambled eggs, crispy bacon & tomato'], [], 0],
+        ['s205', 'c2', ['연어 아보카도 랩', 'Salmon avocado wrap', 'サーモンアボカドラップ', '三文鱼牛油果卷饼'], 10500, 'salad/salmon_avocado_wrap', [], ['훈제연어와 아보카도, 크림치즈를 시금치 토르티야에 말았어요.', 'Smoked salmon, avocado & cream cheese in spinach tortilla'], [], 0],
+        ['s206', 'c2', ['단호박 두부 랩', 'Pumpkin tofu wrap', 'かぼちゃ豆腐ラップ', '南瓜豆腐卷饼'], 8500, 'salad/pumpkin_tofu_wrap', [], ['달콤한 단호박과 구운 두부, 적양배추를 통밀 토르티야에 말았어요.', 'Sweet pumpkin, seared tofu & red cabbage'], [], 0],
+        ['m4', 'c4', ['프레시 롤', 'Fresh rolls', '生春巻き', '鲜蔬春卷'], 7900, 'salad/fresh_roll', ['vegan'], ['아삭한 오이와 당근, 적양배추, 파프리카를 라이스페이퍼에 말았어요.', 'Cucumber, carrot, red cabbage & bell pepper in rice paper'], [], 260],
+        ['s302', 'c4', ['통새우 롤', 'Shrimp rolls', 'えび生春巻き', '鲜虾春卷'], 8900, 'salad/shrimp_roll', ['best'], ['통새우와 가는 쌀국수에 싱그러운 잎채소와 당근을 곁들였어요.', 'Whole shrimp, rice noodles, greens & carrot'], [], 0],
+        ['s303', 'c4', ['닭가슴살 롤', 'Chicken rolls', 'チキン生春巻き', '鸡胸肉春卷'], 8500, 'salad/chicken_roll', [], ['구운 닭가슴살과 오이, 노란 파프리카를 라이스페이퍼에 말았어요.', 'Grilled chicken, cucumber & yellow pepper'], [], 0],
+        ['s304', 'c4', ['훈제연어 롤', 'Smoked salmon rolls', 'スモークサーモン生春巻き', '烟熏三文鱼春卷'], 9900, 'salad/salmon_roll', [], ['훈제연어와 크림치즈에 아삭한 오이와 양파를 더했어요.', 'Smoked salmon, cream cheese, cucumber & onion'], [], 0],
+        ['s305', 'c4', ['크래미 아보카도 롤', 'Crab stick avocado rolls', 'カニカマアボカド生春巻き', '蟹柳牛油果春卷'], 8900, 'salad/crab_avocado_roll', [], ['결이 부드러운 게맛살과 아보카도에 채 썬 당근을 더했어요.', 'Crab stick, avocado & shredded carrot'], [], 0],
+        ['s306', 'c4', ['소불고기 롤', 'Bulgogi rolls', 'プルコギ生春巻き', '烤牛肉春卷'], 8900, 'salad/bulgogi_roll', [], ['달짝지근한 소불고기와 적양배추를 함께 말아 고소한 참깨를 더했어요.', 'Beef bulgogi, red cabbage & sesame'], [], 0],
+        ['s401', 'c3', ['오렌지 주스', 'Orange juice', 'オレンジジュース', '橙汁'], 4900, 'salad/orange_juice', ['best'], ['오렌지 과육이 씹히는 상큼한 주스예요.', 'Refreshing orange juice with pulp'], [], 0],
+        ['s402', 'c3', ['케일 사과 주스', 'Kale apple juice', 'ケールりんごジュース', '羽衣甘蓝苹果汁'], 5500, 'salad/kale_apple_juice', [], ['싱그러운 케일에 청사과의 새콤달콤한 맛을 더했어요.', 'Fresh kale with green apple'], [], 0],
+        ['s403', 'c3', ['딸기 바나나 주스', 'Strawberry banana juice', 'いちごバナナジュース', '草莓香蕉汁'], 5900, 'salad/strawberry_banana_juice', [], ['새콤한 딸기와 잘 익은 바나나를 부드럽게 갈았어요.', 'Strawberries blended with ripe banana'], [], 0],
+        ['s404', 'c3', ['망고 파인애플 주스', 'Mango pineapple juice', 'マンゴーパインジュース', '芒果菠萝汁'], 5900, 'salad/mango_pineapple_juice', [], ['달콤한 망고에 상큼한 파인애플을 더해 진하게 갈았어요.', 'Sweet mango blended with pineapple'], [], 0],
+        ['s405', 'c3', ['블루베리 바나나 주스', 'Blueberry banana juice', 'ブルーベリーバナナジュース', '蓝莓香蕉汁'], 5900, 'salad/blueberry_banana_juice', [], ['블루베리와 바나나를 함께 갈아 부드럽고 달콤해요.', 'Blueberries blended with banana'], [], 0],
+        ['s406', 'c3', ['수박 주스', 'Watermelon juice', 'すいかジュース', '西瓜汁'], 5500, 'salad/watermelon_juice', [], ['시원한 수박 주스에 한입 크기의 수박 과육을 넣었어요.', 'Chilled watermelon juice with fruit pieces'], [], 0]
       ]
     },
     western: {
@@ -353,6 +370,35 @@
     const ids = new Set(fresh.items.map((i) => i.id));
     const walk = (o) => { if (!o || typeof o !== 'object') return; if (typeof o.item === 'string' && o.item && !ids.has(o.item)) { o.item = 'k203'; if (o.title && o.title.ko) o.title = { ko: '말차라떼' }; } Object.values(o).forEach(walk); };
     walk(st.home); walk(st.pages);
+    return true;
+  };
+  // 2026-12 샐러드 메뉴를 새 사진 24종으로 바꿨어요 — 예전 샐러드 견본을 쓰던 매장은 한 번만 바꿔 줘요 (예전 메뉴는 _menuBakS 에 보관)
+  D.salad2 = function (st) {
+    if (!st || !st.menu || st._salad2) return false;
+    st._salad2 = true;
+    const MP = { 'dau-hu': 'tofu_bowl', 'tom-nuong': 'shrimp_bowl', 'muc-nuong': 'squid_bowl', 'sinh-to': 'kale_apple_juice', 'nuoc-suoi': 'orange_juice' };
+    const old = st.menu.items || [], has = (n) => old.some((i) => i.name && i.name.ko === n);
+    const mine = has('두부 그린볼') && has('그릴 새우볼');
+    if (mine) {
+      st._menuBakS = KX.clone({ categories: st.menu.categories, items: old, groups: st.menu.groups });
+      const fresh = D.buildMenu('salad'), byName = {}; old.forEach((i) => { if (i.name) byName[i.name.ko] = i; });
+      const gone = ['반미 랩', '그린 스무디', '코코넛 워터', '생수'];
+      const names = new Set(fresh.items.map((i) => i.name.ko));
+      // 이름이 같은 메뉴는 가격 · 품절 같은 설정을 그대로 두고 사진과 설명만 바꿔요
+      const items = fresh.items.map((f) => { const o = byName[f.name.ko]; return o ? Object.assign({}, o, { cat: f.cat, img: f.img, cut: '', imgs: undefined, desc: o.desc && o.desc.ko ? o.desc : f.desc }) : f; });
+      // 직접 만든 메뉴는 그대로 남겨요
+      old.forEach((i) => { const n = i.name && i.name.ko; if (!names.has(n) && gone.indexOf(n) < 0) items.push(i); });
+      items.forEach((i, k) => (i.order = k));
+      const cats = fresh.categories.slice(); (st.menu.categories || []).forEach((c) => { if (!cats.some((x) => x.id === c.id)) cats.push(c); });
+      const groups = (st.menu.groups || []).slice(); fresh.groups.forEach((g) => { if (!groups.some((x) => x.id === g.id)) groups.push(g); });
+      const goneIds = new Set(old.filter((i) => i.name && gone.indexOf(i.name.ko) > -1).map((i) => i.id));
+      st.menu.categories = cats; st.menu.items = items; st.menu.groups = groups;
+      const fix = (o) => { if (!o || typeof o !== 'object') return; if (typeof o.item === 'string' && goneIds.has(o.item)) o.item = items[0].id; Object.values(o).forEach(fix); };
+      fix(st.pages);
+    }
+    // 없앤 예전 사진을 쓰던 곳(홈 화면 사진 등)은 새 사진으로
+    const swap = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { const v = o[k]; if (typeof v === 'string') { const m = /^assets\/menu\/([a-z-]+)\.jpg$/.exec(v), n = m && (MP[m[1]] || (mine && m[1] === 'goi-cuon' ? 'fresh_roll' : '')); if (n) o[k] = 'assets/menu/salad/' + n + '.jpg'; } else swap(v); }); };
+    swap(st);
     return true;
   };
   D.buildMenu = function (setId) {
@@ -460,7 +506,7 @@
         W('clock', 17, 1, 6, 3, { style: 'mini', tone: 'light' }),
         W('text', 1, 5, 15, 7, { eyebrow: L(['FRESH DAILY', 'FRESH DAILY', 'FRESH DAILY', 'FRESH DAILY']), text: L(['오늘도\n가볍고 든든하게', 'Light, fresh\nand filling', '今日も\n軽やかに', '今天也\n轻盈又饱足']), size: 76, weight: 800, align: 'left', color: 'white' }),
         W('regen', 16, 5, 7, 8, { pose: 'c04_heart', bubble: L(['샐러드 추천해 드릴게요!', 'Let me pick a salad!', 'おすすめしますよ！', '我来推荐沙拉！']) }),
-        W('rotator', 1, 13, 22, 14, { slides: slides(['dau-hu', 'tom-nuong', 'goi-cuon']), interval: 4, effect: 'circle', radius: 44, dots: true, caption: true }),
+        W('rotator', 1, 13, 22, 14, { slides: slides(['salad/salmon_avocado_bowl', 'salad/shrimp_bowl', 'salad/bulgogi_bowl']), interval: 4, effect: 'circle', radius: 44, dots: true, caption: true }),
         W('best', 1, 27, 22, 7, { count: 3, skin: 'white' }),
         W('ordertype', 1, 34, 22, 5, { style: 'tiles' })
       ]
