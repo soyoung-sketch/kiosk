@@ -165,6 +165,7 @@
     KX.state = s; seen = (s._ping && s._ping.t) || 0;
     if (KX.DATA.cafe3 && KX.DATA.cafe3(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.salad2 && KX.DATA.salad2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
+    if (KX.DATA.retail2 && KX.DATA.retail2(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     if (KX.DATA.addCoffee && KX.DATA.addCoffee(s)) { try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
     // 날씨: 처음 샘플이 '비'로 고정돼 있었어요 — 한 번만 실제 날씨(자동)로 바꿔요
     if (s.store && !s.store.wxAuto) { if (s.store.weatherMode !== 'off') s.store.weatherMode = 'auto'; s.store.weatherPick = 'auto'; s.store.wxAuto = 1; try { await dbSet('state', s); } catch (e) { /* 저장 못 함 */ } }
@@ -248,6 +249,8 @@
     // 부분 편집창(.ed-insp.pe)이 떠 있을 때 여는 창은 그 위로 (사진 고르기 등이 가려지지 않게)
     // 설정 창 위로 띄울 창(확인 등)만 — 닫히는 중인 설정 창(.in 빠짐)은 세지 않아요 (장바구니 펼친 모습이 새 설정 창을 덮던 문제)
     if (document.querySelector('.ed-insp.pe.in')) { ov.style.zIndex = 870; sh.style.zIndex = 871; }
+    // 뒤 화면에서 쓰던 글자 칸은 놓아 줘요 (화면 키보드가 새 창을 가리지 않게)
+    const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) ae.blur(); if (KX.vkb && KX.vkb.open) KX.vkb.hide();
     root.appendChild(ov); root.appendChild(sh);
     requestAnimationFrame(() => { ov.classList.add('in'); sh.classList.add('in'); });
     let closed = false;

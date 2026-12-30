@@ -105,7 +105,7 @@
         if (sDeco && KX.strip && KX.strip.decoHtml) n.insertAdjacentHTML('beforeend', KX.strip.decoHtml(sDeco));
         if (!s.empty) KX.banner.resolve(s).then((src) => {
           if (!src) return;
-          n.firstChild.style.backgroundSize = 'cover'; n.firstChild.style.backgroundPosition = 'center';
+          n.firstChild.style.backgroundSize = 'cover'; if (/assets\/menu\/[a-z]+-cut\//.test(src)) { n.firstChild.style.backgroundSize = 'contain'; n.firstChild.style.backgroundRepeat = 'no-repeat'; if (!sBg) n.firstChild.style.backgroundColor = /stationery/.test(src) ? '#eef2f8' : '#f8efe7'; } n.firstChild.style.backgroundPosition = 'center';
           n.firstChild.style.backgroundImage = 'url("' + src + '")';
           // 배경으로 깔 때: 사진 아래쪽 밝기를 재서 어두우면 어두운 그라데이션·버튼으로
           if (p.bgfull) KX.bottomTone(src).then((tone) => { n.dataset.tone = tone; if (nodes[i] === n) applyTone(); });
@@ -652,7 +652,7 @@
       const it = p.item && KX.state.menu.items.find((i) => i.id === p.item);
       const photo = p.photo || (it && it.img) || '';
       const chips = String(KX.tx(p.chips) || '').split(/[\/·]/).map((s) => s.trim()).filter(Boolean);
-      el.innerHTML = '<button class="w-promo tile sk-' + (p.skin || 'dark') + '"><div class="pt">' + code(KX.tx(p.code) || 'EVENT') + '<h3></h3><p></p>' + (chips.length ? '<div class="feat">' + chips.map((c) => '<span>' + esc(c) + '</span>').join('') + '</div>' : '') + '</div><div class="pm">' + (photo.indexOf('emoji:') === 0 || (!photo && it) ? KX.thumb(it || { id: 'x', img: photo }) : photo ? '<i class="thumb" style="background-image:url(&quot;' + photo + '&quot;)"></i>' : '') + '</div></button>';
+      el.innerHTML = '<button class="w-promo tile sk-' + (p.skin || 'dark') + '"><div class="pt">' + code(KX.tx(p.code) || 'EVENT') + '<h3></h3><p></p>' + (chips.length ? '<div class="feat">' + chips.map((c) => '<span>' + esc(c) + '</span>').join('') + '</div>' : '') + '</div><div class="pm">' + (photo.indexOf('emoji:') === 0 || (!photo && it) ? KX.thumb(it || { id: 'x', img: photo }) : photo ? '<i class="thumb ' + KX.pkOf(photo) + '" style="background-image:url(&quot;' + photo + '&quot;)"></i>' : '') + '</div></button>';
       $('h3', el).innerHTML = esc(KX.tx(p.title)).replace(/\n/g, '<br>');
       // 직접 고른 색 (auto 면 타일 색 그대로)
       const cv = (v) => ({ white: '#FFFFFF', ink: 'var(--ink)', ac: 'var(--ac)' }[v] || (/^#/.test(v || '') ? v : ''));
@@ -731,6 +731,8 @@
   };
 
   /* 메뉴 사진(또는 이모지 자리) 공용 */
+  // 통째로 보여줄 상품 사진: pk 크림 바탕(카페 · 샐러드) · pkb 옅은 회청 바탕(문구, 투명 사진)
+  KX.pkOf = (s) => (/^assets\/menu\/stationery-cut\//.test(s || '') ? 'pk pkb ' : /^assets\/menu\/((cafe|salad)\/|[a-z]+-cut\/)/.test(s || '') ? 'pk ' : '');
   KX.thumb = function (item, cls) {
     const s = (item && item.img) || '';
     if (s.indexOf('emoji:') === 0) {
@@ -742,7 +744,7 @@
     const th = KX.state && KX.state.menu && KX.state.menu.photoTheme;
     if (th && item.cut && KX.themeBg) return '<i class="thumb th ' + (cls || '') + '" style="background-image:url(&quot;' + item.cut + '&quot;),url(&quot;' + KX.themeBg(th) + '&quot;)"></i>';
     // 바탕이 고른 상품 사진(카페 사진 묶음)은 잘리지 않게 통째로 보여줘요 — 바탕색을 사진 바탕과 맞춰요
-    const pk = /^assets\/menu\/(cafe|salad)\//.test(s) ? 'pk ' : '';
+    const pk = KX.pkOf(s);
     return '<i class="thumb ' + pk + (cls || '') + '" style="background-image:url(&quot;' + s + '&quot;)"></i>';
   };
 

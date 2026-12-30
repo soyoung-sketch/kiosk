@@ -312,18 +312,34 @@
         ['m7', 'c3', ['아이스티', 'Iced tea', 'アイスティー', '冰茶'], 3000, 'tra-da', [], ['', ''], [], 60]
       ]
     },
+    // 2026-12 image/이미지 메뉴/kiosk_transparent_stationery_24 폴더의 사진 · 이름 · 가격 · 설명 (사진은 투명 바탕)
     retail: {
-      cats: [['c1', L(['필기구', 'Pens', '筆記用具', '书写工具'])], ['c2', L(['노트 · 다이어리', 'Notebooks', 'ノート', '笔记本'])], ['c3', L(['꾸미기', 'Deco', 'デコ', '装饰'])], ['c4', L(['선물', 'Gifts', 'ギフト', '礼品'])]],
+      cats: [['c1', L(['필기구', 'Writing', '筆記用具', '书写工具'])], ['c2', L(['노트 · 메모', 'Paper goods', 'ノート・メモ', '笔记本·便签'])], ['c3', L(['미술용품', 'Art supplies', '画材', '美术用品'])], ['c4', L(['사무용품', 'Office supplies', '事務用品', '办公用品'])]],
       items: [
-        ['m1', 'c1', ['젤 볼펜 0.5', 'Gel pen 0.5', 'ゲルペン0.5', '中性笔0.5'], 1800, 'emoji:🖊️', ['best'], ['', ''], [], 0],
-        ['m2', 'c1', ['형광펜 5색 세트', 'Highlighter set', '蛍光ペン5色', '荧光笔5色'], 4500, 'emoji:🖍️', [], ['', ''], [], 0],
-        ['m3', 'c1', ['샤프 + 지우개', 'Pencil & eraser', 'シャーペンセット', '自动铅笔套装'], 3500, 'emoji:✏️', [], ['', ''], [], 0],
-        ['m4', 'c2', ['도트 노트 A5', 'Dot notebook A5', 'ドットノートA5', '点阵本A5'], 5900, 'emoji:📓', ['best'], ['', ''], ['wrap'], 0],
-        ['m5', 'c2', ['2027 다이어리', '2027 Planner', '2027手帳', '2027手账'], 14900, 'emoji:📔', ['new'], ['', ''], ['wrap'], 0],
-        ['m6', 'c3', ['리젠이 스티커팩', 'Regeni sticker pack', 'ステッカーパック', '贴纸包'], 3000, 'emoji:🌟', ['new', 'best'], ['', ''], [], 0],
-        ['m7', 'c3', ['마스킹 테이프', 'Masking tape', 'マスキングテープ', '和纸胶带'], 2500, 'emoji:🎀', [], ['', ''], [], 0],
-        ['m8', 'c4', ['선물 상자', 'Gift box', 'ギフトボックス', '礼盒'], 4000, 'emoji:🎁', [], ['', ''], ['wrap'], 0],
-        ['m9', 'c4', ['포토 엽서 세트', 'Postcard set', 'ポストカード', '明信片套装'], 6000, 'emoji:💌', [], ['', ''], ['wrap'], 0]
+        ['t101', 'c1', ['블랙 젤펜', 'Black gel pen', 'ブラックゲルペン', '黑色中性笔'], 1500, 'assets/menu/stationery-cut/gel_pen.webp', ['best'], ['검은색 잉크와 미끄럼을 줄이는 요철 그립이 특징인 노크식 젤펜이에요.', 'Click gel pen with a textured grip'], [], 0],
+        ['t102', 'c1', ['하늘색 샤프', 'Sky blue mechanical pencil', '水色シャープペン', '天蓝自动铅笔'], 2000, 'assets/menu/stationery-cut/sharp_pencil.webp', [], ['하늘색 몸통에 손가락이 닿는 부분을 골지로 마감한 샤프예요.', 'Sky blue body with a ribbed grip'], [], 0],
+        ['t103', 'c1', ['연필 세트', 'Pencil set', '鉛筆セット', '铅笔套装'], 1500, 'assets/menu/stationery-cut/pencil_set.webp', [], ['끝에 지우개가 달린 노란색 나무 연필 3자루가 한 세트예요.', 'Three yellow wooden pencils with erasers'], [], 0],
+        ['t104', 'c1', ['파스텔 형광펜 세트', 'Pastel highlighter set', 'パステル蛍光ペンセット', '粉彩荧光笔套装'], 4500, 'assets/menu/stationery-cut/highlighter_set.webp', ['best'], ['노랑, 분홍, 민트, 보라 4색으로 중요한 문장을 구분해 보세요.', 'Four pastels: yellow, pink, mint & purple'], [], 0],
+        ['t105', 'c1', ['지우개', 'Eraser', '消しゴム', '橡皮'], 800, 'assets/menu/stationery-cut/eraser.webp', [], ['파란 종이 케이스를 씌운 흰색 지우개로 연필 자국을 지워요.', 'White eraser in a blue paper sleeve'], [], 0],
+        ['t106', 'c1', ['민트 수정테이프', 'Mint correction tape', 'ミント修正テープ', '薄荷绿修正带'], 2000, 'assets/menu/stationery-cut/correction_tape.webp', [], ['투명창으로 남은 테이프를 확인할 수 있는 민트색 수정테이프예요.', 'See the remaining tape through the clear window'], [], 0],
+        ['t201', 'c2', ['스프링 노트', 'Spiral notebook', 'リングノート', '线圈笔记本'], 2500, 'assets/menu/stationery-cut/spiral_notebook.webp', ['best'], ['하늘색 표지를 뒤로 접어 좁은 책상에서도 필기할 수 있어요.', 'Folds flat for small desks'], [], 0],
+        ['t202', 'c2', ['밴드 다이어리', 'Band diary', 'バンド手帳', '绑带手账'], 7900, 'assets/menu/stationery-cut/band_diary.webp', ['new'], ['연보라색 밴드로 표지를 고정하고 리본으로 읽던 쪽을 표시해요.', 'Elastic band closure & ribbon bookmark'], ['wrap'], 0],
+        ['t203', 'c2', ['점착 메모지', 'Sticky notes', '付箋メモ', '便利贴'], 1500, 'assets/menu/stationery-cut/sticky_memo.webp', [], ['할 일을 적어 책상이나 모니터 옆에 붙이는 노란색 정사각 메모지예요.', 'Yellow square notes for your desk or monitor'], [], 0],
+        ['t204', 'c2', ['모눈 메모패드', 'Grid memo pad', '方眼メモパッド', '方格便签本'], 2500, 'assets/menu/stationery-cut/grid_pad.webp', [], ['민트색 모눈에 맞춰 계산식을 쓰거나 도안을 그려 보세요.', 'Mint grid for sums and sketches'], [], 0],
+        ['t205', 'c2', ['인덱스 탭', 'Index tabs', 'インデックス付箋', '索引贴'], 2000, 'assets/menu/stationery-cut/index_tabs.webp', [], ['파스텔 6색으로 책이나 노트에서 다시 볼 페이지를 표시해요.', 'Six pastel tabs to mark your pages'], [], 0],
+        ['t206', 'c2', ['미니 수첩', 'Mini notebook', 'ミニ手帳', '迷你记事本'], 1800, 'assets/menu/stationery-cut/mini_notebook.webp', [], ['작은 꽃무늬가 있는 분홍색 수첩으로 위로 넘기며 쓸 수 있어요.', 'Pink flip-up notebook with a flower'], [], 0],
+        ['t301', 'c3', ['색연필 세트', 'Color pencil set', '色鉛筆セット', '彩色铅笔套装'], 6000, 'assets/menu/stationery-cut/color_pencils.webp', ['best'], ['여러 색의 색연필을 한눈에 고를 수 있는 남색 케이스에 담았어요.', 'Colorful pencils in a navy case'], ['wrap'], 0],
+        ['t302', 'c3', ['사인펜 세트', 'Marker set', 'サインペンセット', '水彩笔套装'], 5000, 'assets/menu/stationery-cut/marker_set.webp', [], ['반투명 케이스에 여러 색의 사인펜을 세워 두고 골라 쓸 수 있어요.', 'Markers standing in a clear case'], ['wrap'], 0],
+        ['t303', 'c3', ['고체 수채물감', 'Watercolor palette', '固形水彩絵の具', '固体水彩颜料'], 8500, 'assets/menu/stationery-cut/watercolor.webp', ['new'], ['12색 고체 물감과 색을 섞는 칸이 한 팔레트에 담겨 있어요.', '12 colors with mixing wells'], ['wrap'], 0],
+        ['t304', 'c3', ['수채화 붓 세트', 'Watercolor brush set', '水彩筆セット', '水彩画笔套装'], 4500, 'assets/menu/stationery-cut/brush_set.webp', [], ['가는 선부터 넓은 면까지 그릴 수 있는 붓 3자루를 모았어요.', 'Three brushes from fine to wide'], ['wrap'], 0],
+        ['t305', 'c3', ['스케치북', 'Sketchbook', 'スケッチブック', '素描本'], 3000, 'assets/menu/stationery-cut/sketchbook.webp', [], ['수채화 풍경 표지와 위쪽 스프링이 있는 가로형 스케치북이에요.', 'Landscape sketchbook with a top spiral'], [], 0],
+        ['t306', 'c3', ['마스킹테이프 세트', 'Masking tape set', 'マスキングテープセット', '和纸胶带套装'], 3900, 'assets/menu/stationery-cut/masking_tape.webp', [], ['체크, 도트, 꽃무늬 테이프 3종으로 카드와 다이어리를 꾸며 보세요.', 'Check, dot & flower tapes'], ['wrap'], 0],
+        ['t401', 'c4', ['문구 가위', 'Scissors', 'はさみ', '剪刀'], 3000, 'assets/menu/stationery-cut/scissors.webp', [], ['주황색 손잡이가 달린 문구 가위로 색종이나 인쇄물을 오려요.', 'Craft scissors with orange handles'], [], 0],
+        ['t402', 'c4', ['스테이플러', 'Stapler', 'ホッチキス', '订书机'], 4500, 'assets/menu/stationery-cut/stapler.webp', [], ['여러 장의 서류를 한 번에 묶는 파란색 탁상용 스테이플러예요.', 'Blue desktop stapler'], [], 0],
+        ['t403', 'c4', ['테이프 디스펜서', 'Tape dispenser', 'テープカッター', '胶带座'], 4000, 'assets/menu/stationery-cut/tape_dispenser.webp', [], ['투명 테이프를 필요한 만큼 당겨 자를 수 있는 민트색 디스펜서예요.', 'Mint dispenser for clear tape'], [], 0],
+        ['t404', 'c4', ['고체풀', 'Glue stick', 'スティックのり', '固体胶'], 1000, 'assets/menu/stationery-cut/glue_stick.webp', [], ['밑부분을 돌려 필요한 만큼 꺼내 쓰는 스틱형 종이용 풀이에요.', 'Twist-up glue for paper'], [], 0],
+        ['t405', 'c4', ['컬러 집게클립', 'Color binder clips', 'カラーダブルクリップ', '彩色长尾夹'], 2500, 'assets/menu/stationery-cut/binder_clips.webp', [], ['분홍, 하늘, 노랑 3색 집게로 서류를 주제별로 나눠 보관해요.', 'Pink, blue & yellow clips'], [], 0],
+        ['t406', 'c4', ['지퍼 필통', 'Zipper pencil case', 'ファスナーペンケース', '拉链笔袋'], 5500, 'assets/menu/stationery-cut/pencil_case.webp', ['best'], ['필기구와 지우개를 한곳에 담을 수 있는 연보라빛 패브릭 필통이에요.', 'Lavender fabric pencil case'], ['wrap'], 0]
       ]
     }
   };
@@ -399,6 +415,30 @@
     // 없앤 예전 사진을 쓰던 곳(홈 화면 사진 등)은 새 사진으로
     const swap = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { const v = o[k]; if (typeof v === 'string') { const m = /^assets\/menu\/([a-z-]+)\.jpg$/.exec(v), n = m && (MP[m[1]] || (mine && m[1] === 'goi-cuon' ? 'fresh_roll' : '')); if (n) o[k] = 'assets/menu/salad/' + n + '.jpg'; } else swap(v); }); };
     swap(st);
+    return true;
+  };
+  // 2026-12 문구 상품을 새 사진 24종으로 바꿨어요 — 예전 문구 견본(그림글자)을 쓰던 매장은 한 번만 바꿔 줘요 (예전 상품은 _menuBakR 에 보관)
+  const RT = { t0: '2027 다이어리\n입고했어요', c0: '14,900원 / 선물 포장', title: L(['다이어리\n신상 입고', 'New diaries\nare in', '新作手帳\n入荷', '新款手账\n上新']), chips: L(['7,900원 / 선물 포장', '₩7,900 / Gift wrap', '₩7,900', '₩7,900']) };
+  D.retail2 = function (st) {
+    if (!st || !st.menu || st._retail2) return false;
+    st._retail2 = true;
+    const old = st.menu.items || [], gone = ['젤 볼펜 0.5', '형광펜 5색 세트', '샤프 + 지우개', '도트 노트 A5', '2027 다이어리', '리젠이 스티커팩', '마스킹 테이프', '선물 상자', '포토 엽서 세트'];
+    const mine = (i) => !(i.name && gone.indexOf(i.name.ko) > -1);
+    if (old.filter((i) => !mine(i)).length < 3) return true; // 문구 견본이 아니면 그대로
+    st._menuBakR = KX.clone({ categories: st.menu.categories, items: old, groups: st.menu.groups });
+    const fresh = D.buildMenu('retail'), goneIds = new Set(old.filter((i) => !mine(i)).map((i) => i.id));
+    // 직접 만든 상품 · 분류는 그대로 남겨요
+    const items = fresh.items.concat(old.filter(mine)); items.forEach((i, k) => (i.order = k));
+    const oc = st.menu.categories || [], cats = fresh.categories.concat(oc.filter((c) => !fresh.categories.some((x) => x.id === c.id)));
+    const groups = (st.menu.groups || []).slice(); fresh.groups.forEach((g) => { if (!groups.some((x) => x.id === g.id)) groups.push(g); });
+    st.menu.categories = cats; st.menu.items = items; st.menu.groups = groups;
+    const fix = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.item === 'string' && goneIds.has(o.item)) o.item = 't202';
+      if (o.title && o.title.ko === RT.t0) { o.title = KX.clone(RT.title); if (o.chips && o.chips.ko === RT.c0) o.chips = KX.clone(RT.chips); if (!o.photo && !o.item) o.item = 't202'; }
+      Object.values(o).forEach(fix);
+    };
+    fix(st.pages);
     return true;
   };
   D.buildMenu = function (setId) {
@@ -550,7 +590,7 @@
         W('shape', 1, 4, 22, 17, { color: '#4B74FF', color2: '#2149E8', radius: 44, opacity: 1 }),
         W('text', 2, 6, 13, 10, { eyebrow: L(['SELF CHECKOUT', 'SELF CHECKOUT', 'SELF CHECKOUT', 'SELF CHECKOUT']), text: L(['필요한 건\n여기서\n셀프 계산!', 'Grab it,\nscan it,\ndone!', 'セルフで\nかんたん\nお会計！', '自助结账\n简单\n又快速！']), size: 80, weight: 850, align: 'left', color: 'white' }),
         W('regen', 13, 7, 10, 14, { pose: 'c05_jump', bubble: L(['', '', '', '']) }),
-        W('promo', 1, 21, 11, 8, { skin: 'white', code: L(['NEW ARRIVAL', 'NEW ARRIVAL', 'NEW ARRIVAL', 'NEW ARRIVAL']), title: L(['2027 다이어리\n입고했어요', '2027 planners\nare in', '2027手帳\n入荷', '2027手账\n上新']), sub: L(['', '', '', '']), chips: L(['14,900원 / 선물 포장', '₩14,900 / Gift wrap', '₩14,900', '₩14,900']), photo: '', item: '' }),
+        W('promo', 1, 21, 11, 8, { skin: 'white', code: L(['NEW ARRIVAL', 'NEW ARRIVAL', 'NEW ARRIVAL', 'NEW ARRIVAL']), title: KX.clone(RT.title), sub: L(['', '', '', '']), chips: KX.clone(RT.chips), photo: '', item: 't202' }),
         W('clock', 12, 21, 11, 8, { style: 'tile', skin: 'dark' }),
         W('start', 1, 29, 22, 6, { skin: 'dark', action: 'menu', label: L(['상품 고르기', 'Browse items', '商品を選ぶ', '选择商品']) }),
         W('lang', 1, 36, 14, 3, { style: 'pills' }),

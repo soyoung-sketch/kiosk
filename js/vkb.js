@@ -113,7 +113,7 @@
     if (k === 'sym') { commit(); sym = !sym; shift = false; draw(); return; }
     if (k === 'space') return type(' ');
     if (k === 'enter') return enter();
-    if (k === 'hide') { commit(); el && el.blur(); return; }
+    if (k === 'hide') { const t = el; hide(); if (t) t.blur(); return; } // 글자 칸이 이미 없어졌어도 꼭 닫혀요
     if (!sym && lang === 'ko' && /[ㄱ-ㅣ]/.test(k)) { hangul(k); if (shift) { shift = false; draw(); } return; }
     type(!sym && lang === 'en' && shift ? k.toUpperCase() : k);
     if (shift && !sym) { shift = false; draw(); }
@@ -144,7 +144,7 @@
     kb = document.createElement('div'); kb.className = 'vkb';
     // 누를 때 글자 칸의 포커스를 뺏지 않아요
     kb.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); const b = e.target.closest('.vk'); if (!b || !el) return;
+      e.preventDefault(); const b = e.target.closest('.vk'); if (!b) return; if (!el || !el.isConnected) return hide();
       b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120);
       key(b.dataset.k);
     });
@@ -158,7 +158,7 @@
     lastIm = t.getAttribute('inputmode'); t.setAttribute('inputmode', 'none');
     if (t.type === 'password' || t.type === 'tel') sym = true;
     draw(); document.documentElement.classList.add('vkb-on');
-    requestAnimationFrame(() => { kb.classList.add('open'); setTimeout(() => { lift(t); /* 키보드에 가릴 때만 살짝 올려요 (괜히 화면이 움직이지 않게) */ const kt = kb.getBoundingClientRect().top, r = t.getBoundingClientRect(); if (r.bottom > kt - 10 || r.top < 0) t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 300); });
+    requestAnimationFrame(() => { if (el !== t) return; /* 그 사이에 닫혔으면 다시 띄우지 않아요 */ kb.classList.add('open'); setTimeout(() => { if (el !== t) return; lift(t); /* 키보드에 가릴 때만 살짝 올려요 (괜히 화면이 움직이지 않게) */ const kt = kb.getBoundingClientRect().top, r = t.getBoundingClientRect(); if (r.bottom > kt - 10 || r.top < 0) t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 300); });
   };
   // 글 쓰는 창(가운데 · 옆 창)이 키보드에 가리면, 키보드 위 빈 곳에 맞춰 창을 올리고 줄여요
   let lifted = null;
@@ -181,6 +181,14 @@
     commit(); restoreIm(); el = null; sym = false; shift = false;
     if (kb) kb.classList.remove('open'); document.documentElement.classList.remove('vkb-on'); unlift();
   };
+  // 글자 칸 말고 다른 곳을 누르면 내려요 (끌기 · 문지르기처럼 포커스가 안 바뀌는 곳도)
+  let outP = false;
+  document.addEventListener('pointerdown', (e) => { const t = e.target; outP = !!(el && t.closest && !t.closest('.vkb') && !ok(t) && !(t.closest('label') && t.closest('label').contains(el)) && !t.isContentEditable); }, true);
+  document.addEventListener('pointerup', () => { if (!outP) return; outP = false; const was = el; setTimeout(() => { if (el && el === was) { const t = el; hide(); t.blur(); } }, 60); }, true);
+  // 진짜 키보드로 치면 화면 키보드는 필요 없으니 내려요 (글은 이어서 칠 수 있어요)
+  document.addEventListener('keydown', (e) => { if (el && e.isTrusted && (e.key.length === 1 || e.key === 'Process' || e.key === 'Backspace' || e.key === 'Delete')) hide(); }, true);
+  // 쓰던 글자 칸이 화면에서 사라졌거나(다시 그림 · 창 닫힘) 포커스를 잃으면 키보드도 내려요
+  setInterval(() => { if (!el && kb && kb.classList.contains('open')) hide(); if (el && (!el.isConnected || document.activeElement !== el) && !ok(document.activeElement)) hide(); }, 250);
   const on = () => !(KX.state && KX.state.settings && KX.state.settings.vkb === false);
   document.addEventListener('focusin', (e) => { if (on() && ok(e.target)) show(e.target); });
   document.addEventListener('focusout', (e) => { if (e.target === el) { clearTimeout(hideT); hideT = setTimeout(() => { if (!ok(document.activeElement)) hide(); }, 80); } });

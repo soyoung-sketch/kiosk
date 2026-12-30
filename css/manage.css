@@ -131,3 +131,4 @@
 .ma-top > .kb { padding: 0 1.1em; }
 /* 바탕이 고른 상품 사진(pk) — 잘리지 않게 통째로, 남는 곳은 사진 바탕색으로 */
 .thumb.pk { background-color: #f8efe7; background-size: contain; }
+.thumb.pkb { background-color: #eef2f8; }

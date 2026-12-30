@@ -456,6 +456,9 @@
     return '<div class="mw-sb ' + (cls || '') + '"' + dw + ' style="' + base + bg + '">' + bgLayersHtml(c) + '<div class="sb-c">' + layersHtml(c.layers || []) + '</div></div>';
   };
 
+  // 이제 없는 옛 1+1 그림(물결 · 반짝이 선)을 쓰던 배너: 빈 그림 표시 대신 감춰요
+  document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && /assets\/tpl\/ev_oneplus_(120|350)_cups/.test(t.src)) t.src = 'assets/tpl/ev_oneplus_600_cups.webp'; else if (t && t.tagName === 'IMG' && /assets\/tpl\/ev_/.test(t.src)) t.style.visibility = 'hidden'; }, true);
+
   /* ── 편집: 끌어서 옮기기 · 크기 · 각도 ─────────────────
      o: { sel() 지금 고른 id, select(id), save() 저장, live(L) 움직이는 중 } */
   // 여러 개 고르기(묶음) — 배너 설정마다 따로 기억해요 (다시 그려도 묶음이 그대로)
@@ -592,7 +595,17 @@
     // 지우기 키로 고른 것 모두 빼기
     const keyG = (ev) => {
       if (!box.isConnected) return document.removeEventListener('keydown', keyG);
-      if (G.size > 1 && (ev.key === 'Delete' || ev.key === 'Backspace') && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { ev.preventDefault(); delG(); }
+      if ((ev.key !== 'Delete' && ev.key !== 'Backspace') || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      // 글을 쓰는 중이면 글자만 지워요 (밀대 · 색 칸은 괜찮아요)
+      const ae = document.activeElement || {};
+      if (ae.isContentEditable || ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !/^(range|checkbox|radio|color|button)$/.test(ae.type))) return;
+      // 위에 다른 창(사진 고르기 · 지우개 등)이 떠 있으면 건드리지 않아요
+      const top = [...document.querySelectorAll('.sheet.in')].pop(); if (top && !top.contains(box)) return;
+      if (G.size > 1) { ev.preventDefault(); delG(); return; }
+      const i = (c.layers || []).findIndex((l) => l.id === o.sel()); if (i < 0) return;
+      ev.preventDefault();
+      if (c.layers[i].lock) return ui.toast('잠긴 레이어예요 · 자물쇠를 풀고 지워 주세요', 'warn');
+      c.layers.splice(i, 1); o.select(null); o.save(); o.refresh(); if (o._paint) o._paint();
     };
     document.addEventListener('keydown', keyG);
     requestAnimationFrame(paintG);
@@ -728,7 +741,7 @@
         };
         let on = null;
         view.addEventListener('pointerdown', (e) => {
-          if (e.button || on) return; e.preventDefault(); try { view.setPointerCapture(e.pointerId); } catch (er) { /* 없어도 돼요 */ }
+          if (e.button || on) return; e.preventDefault(); if (KX.vkb && KX.vkb.open) KX.vkb._key('hide'); try { view.setPointerCapture(e.pointerId); } catch (er) { /* 없어도 돼요 */ }
           const p = at(e);
           if (P.m === 'h') { on = { id: e.pointerId, h: 1, x: e.clientX, y: e.clientY, l: view.scrollLeft, t: view.scrollTop, s: p.s }; return; }
           snap(); on = { id: e.pointerId, x: p.x, y: p.y }; dab(p.x, p.y); ask();

@@ -2408,3 +2408,8 @@ body:has(.ed-insp.pe-sb:not(.fold)) .mw-sb.sb-ed:not(.sbi-pv) .sb-h, body:has(.e
 .er-u { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .er-u .kb { justify-content: center; }
 .er-u .kb:disabled { opacity: .4; }
+
+/* 문구 상품(투명 사진) — 옅은 회청 바탕 + 모양 그림자 */
+.mc-ph:has(.thumb.pkb), .it-hero:has(.thumb.pkb) { background: #eef2f8; }
+.mc-ph .thumb.pkb, .it-hero .thumb.pkb { background-color: transparent; filter: drop-shadow(0 8px 10px rgba(30,45,80,.16)); }
+.w-promo .pm .thumb.pk { background-size: contain; }
