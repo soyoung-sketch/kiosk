@@ -189,6 +189,9 @@
     return new Promise((res) => {
       // canReset: 처음 색으로 되돌리는 함수 — 있으면 샘플 줄 맨 앞에 '기본' 칸 (눌러도 창은 그대로, 바로 미리 보여요)
       let isDef = false, defB = null;
+      // '색 없음' — 바탕색 칸에만. 값은 'transparent' (투명)
+      let isNone = grad === 'transparent', noneB = null;
+      const live0 = onLive; onLive = (v) => { isNone = v === 'transparent'; if (noneB) noneB.classList.toggle('on', isNone); live0(v); };
       // 그라데이션: 시작 · 끝 두 색 + 방향. 고른 쪽 색을 아래 팔레트로 바꿔요
       const g0 = typeof grad === 'string' && grad.indexOf('gradient') > -1 ? grad.match(/(-?\d+)deg,\s*(#[0-9a-f]{6}),\s*(#[0-9a-f]{6})/i) : null;
       const G = { on: !!g0, a: g0 ? Number(g0[1]) : 135, c: g0 ? [g0[2], g0[3]] : [cur || '#FFB27A', '#FF6F91'], i: 0 };
@@ -204,7 +207,7 @@
         const gb = h('<div class="ecp-g"><div class="ecp-gm"></div><div class="ecp-gw"><div class="ecp-gp"></div><div class="ecp-gs"><button type="button" data-i="0"><i></i>시작 색</button><button type="button" data-i="1"><i></i>끝 색</button></div>' +
           '<label class="ecp-ga"><span>방향</span><input type="range" class="range" min="0" max="360" step="5"><em></em></label><div class="ecp-gq"></div></div></div>');
         $('.ecp-b', el).insertBefore(gb, cp.el);
-        const swapPanel = (hex) => { const n = ui.colorPanel(hex, null, onHex); cp.el.replaceWith(n.el); cp = n; if (defB) { const sw = $('.cp-sw', n.el); sw.insertBefore(defB, sw.firstChild); } };
+        const swapPanel = (hex) => { const n = ui.colorPanel(hex, null, onHex); cp.el.replaceWith(n.el); cp = n; const sw = $('.cp-sw', n.el); if (noneB) sw.insertBefore(noneB, sw.firstChild); if (defB) sw.insertBefore(defB, sw.firstChild); };
         paintG = () => {
           gb.classList.toggle('on', G.on);
           $('.ecp-gp', gb).style.background = gStr();
@@ -264,13 +267,19 @@
       cpop = api;
       $('.x', el).onclick = () => close(null);
       $('[data-a=no]', el).onclick = () => close(null);
+      if (grad) {
+        noneB = h('<button type="button" class="ecp-none" title="색 없음 (투명)" aria-label="색 없음"></button>');
+        noneB.onclick = () => { isDef = false; $$('button', noneB.parentElement).forEach((b) => b.classList.remove('on')); if (G.on) { G.on = false; paintG(); $$('.ecp-gm button', el).forEach((b, i) => b.classList.toggle('on', !i)); } onLive('transparent'); };
+        const sw = $('.cp-sw', el); sw.insertBefore(noneB, sw.firstChild);
+        if (isNone) { $$('button', sw).forEach((b) => b.classList.remove('on')); noneB.classList.add('on'); }
+      }
       // '기본' — 처음(초기) 색으로 되돌리기
       if (canReset) {
         defB = h('<button type="button" class="ecp-def" title="처음 색으로">기본</button>');
-        defB.onclick = () => { isDef = true; $$('button', defB.parentElement).forEach((b) => b.classList.remove('on')); defB.classList.add('on'); canReset(); };
+        defB.onclick = () => { isDef = true; isNone = false; $$('button', defB.parentElement).forEach((b) => b.classList.remove('on')); defB.classList.add('on'); canReset(); };
         const sw = $('.cp-sw', el); sw.insertBefore(defB, sw.firstChild);
       }
-      $('[data-a=ok]', el).onclick = () => close(isDef ? '__reset' : G.on && grad ? gStr() : cp.hex());
+      $('[data-a=ok]', el).onclick = () => close(isDef ? '__reset' : isNone ? 'transparent' : G.on && grad ? gStr() : cp.hex());
     });
   }
   function closeInsp() { if (cpop) cpop.close(null); inspId = null; if (insp) { const n = insp; insp = null; n.classList.remove('in'); setTimeout(() => n.remove(), 250); } }
@@ -641,7 +650,7 @@
     // 위젯에 배경색·글자색 칸이 없으면 공통 칸을 붙여요 (모든 위젯에서 색을 고를 수 있게)
     // 글자 칸 옆 글자색(f.col)도 글자색으로 쳐요 — 있으면 공통 '글자색' 칸은 안 붙여요
     const ks = def.fields.reduce((a, f) => a.concat(f.items ? f.items.map((x) => x.k) : [f.k], f.col ? [f.col] : []), []);
-    const hasBg = ['tbg', 'bg', 'bg1', 'onBg', 'fill', 'color2'].some((k) => ks.indexOf(k) > -1);
+    const hasBg = ['tbg', 'bg', 'bg1', 'onBg', 'fill', 'color2', 'wbg'].some((k) => ks.indexOf(k) > -1);
     const hasFg = ['fg', 'fg1', 'tc', 'tc1', 'tc2', 'onFg', 'color', 'wfg'].some((k) => ks.indexOf(k) > -1);
     const extra = [];
     if (!hasBg || !hasFg) extra.push({ type: 'head', l: '색' }, { type: 'colors', items: [].concat(hasBg ? [] : [{ k: 'wbg', l: '배경' }], hasFg ? [] : [{ k: 'wfg', l: '글자' }]) });
@@ -665,7 +674,7 @@
   /* ---------- 설정 항목 만들기 ---------- */
   // 이름 붙은 색(진한 색·포인트색 …)도 실제 #색으로 — 팔레트 시작점
   function hexOf(v) {
-    if (/^#/.test(v || '')) return v;
+    if (/^#/.test(v || '')) return v; if (v === 'transparent') return '#FFFFFF';
     const css = KX.colOf(v); if (!css) return (draft || KX.state).theme.accent;
     const t = document.createElement('i'); t.style.color = css; document.body.appendChild(t);
     const m = getComputedStyle(t).color.match(/\d+/g); t.remove();
@@ -690,8 +699,8 @@
         const b = h('<button type="button" class="cpc"><span></span><i></i></button>');
         $('span', b).textContent = x.l; b.title = x.l + ' 색';
         const paint = () => {
-          const v = props[x.k], on = v && v !== 'auto' && KX.colOf(v); $('i', b).className = on ? '' : 'cc-auto'; $('i', b).style.background = on ? KX.colOf(v) : '';
-          if (f.l) $('span', b).textContent = !on ? '기본 색' : String(v).indexOf('gradient') > -1 ? '그라데이션' : String(KX.colOf(v)).toUpperCase();
+          const v = props[x.k], on = v && v !== 'auto' && KX.colOf(v); $('i', b).className = v === 'transparent' ? 'cc-none' : on ? '' : 'cc-auto'; $('i', b).style.background = on && v !== 'transparent' ? KX.colOf(v) : '';
+          if (f.l) $('span', b).textContent = !on ? '기본 색' : v === 'transparent' ? '색 없음' : String(v).indexOf('gradient') > -1 ? '그라데이션' : String(KX.colOf(v)).toUpperCase();
         };
         b.onclick = async () => {
           const old = props[x.k];
@@ -816,7 +825,7 @@
     }
     else if (f.type === 'color') {
       // 샘플을 늘어놓지 않고 버튼 하나 — 누르면 팔레트(샘플 색 포함)가 열려요
-      const names = { ink: '진한 색', gray: '회색', ac: '포인트색', white: '흰색', none: '없음', auto: '기본' };
+      const names = { ink: '진한 색', gray: '회색', ac: '포인트색', white: '흰색', none: '없음', auto: '기본', transparent: '색 없음' };
       const def0 = f.opts && f.opts[0];
       const row = h('<div class="cpick"><button type="button" class="cp-btn"><i></i><span></span>' + KX.ic('edit') + '</button><button type="button" class="cp-reset" title="기본 색으로">기본</button></div>');
       const btn = $('.cp-btn', row), rs = $('.cp-reset', row);
@@ -825,7 +834,7 @@
       const toHex = hexOf;
       const paint = () => {
         const v = cur(), auto = v === 'auto' || !KX.colOf(v);
-        const i = $('i', btn); i.className = auto ? 'cc-auto' : ''; i.style.background = auto ? '' : KX.colOf(v);
+        const i = $('i', btn); i.className = auto ? 'cc-auto' : v === 'transparent' ? 'cc-none' : ''; i.style.background = auto || v === 'transparent' ? '' : KX.colOf(v);
         $('span', btn).textContent = names[v] || String(v).toUpperCase();
         if (String(v).indexOf('gradient') > -1) $('span', btn).textContent = '그라데이션';
         else if (auto && f.gradDef) { i.className = ''; i.style.background = f.gradDef(); $('span', btn).textContent = '기본 그라데이션'; }

@@ -893,3 +893,5 @@ body.dw-resizing-v, body.dw-resizing-v * { cursor: ns-resize !important; user-se
 .psrc-sheet { height: min(80vh, 820px); }
 .psrc-sheet .sh-body { flex: 1; min-height: 0; }
 .psrc.one .ck { display: none !important; }
+/* ---------- 색 없음(투명) ---------- */
+.ecp-none, i.cc-none { background: linear-gradient(to top right, transparent calc(50% - 1.5px), #E5484D calc(50% - 1.5px), #E5484D calc(50% + 1.5px), transparent calc(50% + 1.5px)), conic-gradient(#d9dce3 25%, #fff 0 50%, #d9dce3 0 75%, #fff 0) 0 0 / 12px 12px !important; }

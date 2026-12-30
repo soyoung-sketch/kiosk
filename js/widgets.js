@@ -83,6 +83,9 @@
       { k: 'interval', type: 'range', l: '넘어가는 시간', min: 2, max: 20, step: 1, unit: '초' },
       { k: 'effect', type: 'dd', l: '화면 전환 효과', opts: () => KX.DATA.effects },
       { k: 'radius', type: 'range', l: '모서리 둥글기', min: 0, max: 80, step: 4, unit: 'px' },
+      { type: 'head', l: '색' },
+      { type: 'colors', items: [{ k: 'wbg', l: '사진 배경' }, { k: 'wfg', l: '글자' }] },
+      { type: 'head', l: '보이기' },
       { k: 'caption', type: 'switch', l: '메뉴 이름 · 가격 자막' },
       { k: 'dots', type: 'switch', l: '진행 막대' },
       BLEED, SQUARE, BGFULL
@@ -94,6 +97,8 @@
       box.style.borderRadius = (p.bleed ? 0 : p.radius || 0) + 'px';
       const list = p.slides && p.slides.length ? p.slides : [{ empty: true }];
       const items = KX.state.menu.items;
+      // 사진 배경 '색 없음' — 바탕 · 그림자 없이 사진만 (배경 없는 사진이면 뒤 화면이 그대로 비쳐요)
+      const none = p.wbg === 'transparent' || (!!list[0].bg && list.every((s) => s.bg === 'transparent')) ? ' nobg' : '';
       const nodes = list.map((s) => {
         const n = h('<div class="rs"><div class="rs-img"></div></div>');
         if (s.empty) n.firstChild.innerHTML = '<div class="w-empty">' + KX.ic('image') + '<span>사진을 넣어 주세요</span></div>';
@@ -105,7 +110,7 @@
         if (sDeco && KX.strip && KX.strip.decoHtml) n.insertAdjacentHTML('beforeend', KX.strip.decoHtml(sDeco));
         if (!s.empty) KX.banner.resolve(s).then((src) => {
           if (!src) return;
-          n.firstChild.style.backgroundSize = 'cover'; if (/assets\/menu\/[a-z]+-cut\//.test(src)) { n.firstChild.style.backgroundSize = 'contain'; n.firstChild.style.backgroundRepeat = 'no-repeat'; if (!sBg) n.firstChild.style.backgroundColor = /stationery/.test(src) ? '#eef2f8' : '#f8efe7'; } n.firstChild.style.backgroundPosition = 'center';
+          n.firstChild.style.backgroundSize = 'cover'; if (/assets\/menu\/[a-z]+-cut\//.test(src)) { n.firstChild.style.backgroundSize = 'contain'; n.firstChild.style.backgroundRepeat = 'no-repeat'; if (!sBg && !p.wbg) n.firstChild.style.backgroundColor = /stationery/.test(src) ? '#eef2f8' : '#f8efe7'; } n.firstChild.style.backgroundPosition = 'center';
           n.firstChild.style.backgroundImage = 'url("' + src + '")';
           // 배경으로 깔 때: 사진 아래쪽 밝기를 재서 어두우면 어두운 그라데이션·버튼으로
           if (p.bgfull) KX.bottomTone(src).then((tone) => { n.dataset.tone = tone; if (nodes[i] === n) applyTone(); });
@@ -126,7 +131,7 @@
       if (p.dots && nodes.length > 1) { bar = h('<div class="rs-bar">' + nodes.map(() => '<i><b></b></i>').join('') + '</div>'); box.appendChild(bar); }
       let i = 0, timer = 0;
       const applyTone = () => box.classList.toggle('bg-dark', !!p.bgfull && nodes[i] && nodes[i].dataset.tone === 'dark');
-      const setFx = () => { const e = p.effect === 'random' ? effects[Math.floor(Math.random() * effects.length)] : p.effect || 'fade'; box.className = 'w-rot fx-' + e; box.style.setProperty('--iv', (p.interval || 5) + 's'); };
+      const setFx = () => { const e = p.effect === 'random' ? effects[Math.floor(Math.random() * effects.length)] : p.effect || 'fade'; box.className = 'w-rot fx-' + e + none; box.style.setProperty('--iv', (p.interval || 5) + 's'); };
       const show = (n, first) => {
         const prev = nodes[i];
         setFx();
@@ -781,13 +786,14 @@
     // 모든 위젯 공통 배경색 · 글자색 (위젯에 따로 색 칸이 없을 때 편집창에 붙어요)
     if (w.props) {
       const bg = colOf(w.props.wbg), fg = colOf(w.props.wfg);
-      if (bg) { body.style.setProperty('--w-bg', bg); body.classList.add('wc-bg'); }
+      if (bg) { body.style.setProperty('--w-bg', bg); body.classList.add('wc-bg'); body.classList.toggle('bg-none', bg === 'transparent'); }
       if (fg) { body.style.setProperty('--w-fg', fg); body.classList.add('wc-fg'); }
     }
     // 타일 위젯 공통 — 직접 고른 색 · 작은 코드 (CSS 변수라 나중에 바뀌는 글자에도 그대로)
     if (def && def.tileCol && w.props) {
       const p = w.props;
       [['bg', 'tbg'], ['fg', 'fg'], ['n', 'nc'], ['s', 'sc'], ['c', 'cc'], ['p', 'pc']].forEach(([k, pk]) => { const v = colOf(p[pk]); if (v) { body.style.setProperty('--t-' + k, v); body.classList.add('tc-' + k); } });
+      if (p.tbg === 'transparent') body.classList.add('bg-none');
       if (p.showC === false) body.classList.add('no-c');
       // 부분별 크기 (CSS 변수라 안에서 다시 그려도 그대로 · 전체 글자 크기와 곱해요)
       const fz = p.fz || 1;
